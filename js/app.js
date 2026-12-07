@@ -2,10 +2,11 @@
    Prototipo de arriendos para estudiantes foráneos (ESPOL / Guayaquil).
    Archivo generado al refactorizar el HTML monolítico en módulos. */
 /* ===================== EVENTS ===================== */
-const GATED=new Set(['contact','visit','confirmVisit','review','star','fav','shareRent','shInv','shOpen','inviteFriend','addFriend','addFr2','rmFriend','invAccept','invReject','zoneOpine','zoneSend','linkWiz','savePhone','delAcct','delAcct2','support','reportBug','sendBug','sendChat','openChat','cancelVisit','reVisit','editL','toggleL','tenant','remind','reply','readMsg','sendLink']);
+const GATED=new Set(['contact','visit','confirmVisit','review','star','fav','shareRent','shInv','shOpen','inviteFriend','addFriend','addFr2','rmFriend','invAccept','invReject','zoneOpine','zoneSend','linkWiz','savePhone','support','reportBug','sendBug','sendChat','openChat','cancelVisit','reVisit','editL','toggleL','tenant','remind','reply','readMsg','sendLink']);
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act,id=+a.dataset.id;
   if(needLogin()&&(GATED.has(act)||(act==='go'&&a.dataset.v==='publicar'))){e.preventDefault();loginGate();return;}
   switch(act){
+  case 'theme':e.preventDefault();window.toggleTheme&&window.toggleTheme();break;
   case 'go':e.preventDefault();closeModal();$('#menu')?.classList.remove('on');if(a.dataset.v==='registro'||a.dataset.v==='ingresar'){regRole='estudiante';sstep='pick';authUni=null;agentPay=false;agentTab=(a.dataset.v==='ingresar'?'login':'register');}go(a.dataset.v);break;
   case 'agentSignup':regRole='agente';go('registro');break;
   case 'role':e.preventDefault();regRole=a.dataset.r;sstep='pick';authUni=null;agentPay=false;reAuth();break;
@@ -20,12 +21,12 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
   case 'ssoBack':sstep='pick';authUni=null;reAuth();break;
   case 'ssoGo':submitSso();break;
   case 'sw':S.notify=!S.notify;a.classList.toggle('on',S.notify);break;
-  case 'demo':S.preview=true;if(a.dataset.r==='agente'){S.verif='ok';S.subscribed=true;}S.user=a.dataset.r==='agente'?{name:'Carlos Ríos',email:'carlos.rios@nidu.ec',role:'agente'}:{name:'Juan Pablo Arenas',email:'jparenas@espol.edu.ec',role:'estudiante',uni:'espol',phone:'098 123 4567'};S.prof=true;store();toast(`Entraste como ${S.user.name}`);go(S.user.role==='agente'?'agente':'explorar');break;
+  case 'demo':S.preview=true;if(a.dataset.r==='agente'){S.verif='ok';S.subscribed=true;S.subUntil=null;S.subRenew=inDays(PLAN_FREE_DAYS).toISOString();}S.user=a.dataset.r==='agente'?{name:'Carlos Ríos',email:'carlos.rios@nidu.ec',role:'agente'}:{name:'Juan Pablo Arenas',email:'jparenas@espol.edu.ec',role:'estudiante',uni:'espol',phone:'098 123 4567'};S.prof=true;store();toast(`Entraste como ${S.user.name}`);go(S.user.role==='agente'?'agente':'explorar');break;
   case 'forgot':e.preventDefault();toast('Te enviaríamos un enlace para restablecerla (demo)');break;
   case 'menu':openMenu('menu');break;
   case 'bell':openMenu('bell');break;
   case 'logout':S.user=null;S.preview=false;store();toast('Sesión cerrada');go('inicio');break;
-  case 'switchRole':S.user.role=S.user.role==='agente'?'estudiante':'agente';if(S.user.role==='agente'&&!S.verif)S.verif='ok';store();go(S.user.role==='agente'?'agente':'explorar');break;
+  case 'switchRole':S.user.role=S.user.role==='agente'?'estudiante':'agente';if(S.user.role==='agente'&&!S.verif)S.verif='ok';if(S.user.role==='agente'&&!S.subscribed&&!S.subUntil){S.subscribed=true;S.subRenew=inDays(PLAN_FREE_DAYS).toISOString();}store();go(S.user.role==='agente'?'agente':'explorar');break;
   case 'favs':onlyFav=true;$('#menu').classList.remove('on');go('explorar');break;
   case 'budget':e.preventDefault();$('#menu')?.classList.remove('on');modal(`${mhead(`Tu presupuesto mensual`)}<div class="mb"><div class="budget" style="margin:0"><div class="v" id="mbv">$${S.budget}<small> /mes</small></div><input class="rng" id="mb" type="range" min="80" max="400" step="5" value="${S.budget}" style="--p:${(S.budget-80)/320*100}%"><div class="minmax"><span>$80</span><span>$400</span></div></div><p style="color:var(--ink2);font-size:13.5px;margin-top:12px">Usamos tu presupuesto para decirte si cada arriendo es justo, promedio o caro para ti.</p></div><div class="mf"><button class="btn pri" data-act="saveBudget">Guardar</button></div>`);const r=$('#mb');r.oninput=()=>{$('#mbv').innerHTML=`$${r.value}<small> /mes</small>`;r.style.setProperty('--p',(r.value-80)/320*100+'%');};break;
   case 'saveBudget':S.budget=+$('#mb').value;store();closeModal();toast(`Presupuesto actualizado a $${S.budget}`);render();break;
@@ -47,7 +48,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
   case 'review':if(!S.user){toast('Inicia sesión para opinar');go('ingresar');break;}reviewModal();break;
   case 'star':S.rvStar=+a.dataset.v;paintStars();break;
   case 'report':reportModal();break;
-  case 'sendReport':closeModal();toast('Gracias. Revisaremos el anuncio en menos de 24 horas');break;
+  case 'sendReport':closeModal();toast('Gracias. Tu reporte quedó registrado (en este prototipo no se envía a nadie)');break;
   case 'toCost':e.preventDefault();$('#costo').scrollIntoView({behavior:'smooth',block:'start'});break;
   case 'qBudget':S.f.max=S.f.max<=S.budget?350:S.budget;renderExplore();break;
   case 'qType':{const t=a.dataset.t;S.f.types.has(t)?S.f.types.delete(t):S.f.types.add(t);renderExplore();break;}
@@ -68,7 +69,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
   case 'openChat':openChat(id);break;
   case 'sendChat':sendChat(id);break;
   case 'call':{const A=agentOf(S.sel);toast(A?`Teléfono de ${A.n}: ${A.ph}`:'Teléfono no disponible');break;}
-  case 'zoomImg':{const k=a.dataset.k;modal(`${mhead(`${esc(a.dataset.c||'Foto')}`)}<div style="height:420px">${k?room(k,S.sel.pal):`<img src="${S.sel.imgs[+a.dataset.i]}" style="width:100%;height:100%;object-fit:contain;background:#000">`}</div>`,true);break;}
+  case 'zoomImg':{const k=a.dataset.k;modal(`${mhead(`${esc(a.dataset.c||'Foto')}`)}<div style="height:420px">${k?room(k,S.sel.pal):`<img src="${S.sel.imgs[+a.dataset.i]}" alt="${esc((a.dataset.c||'Foto')+' de '+S.sel.t)}" style="width:100%;height:100%;object-fit:contain;background:#000">`}</div>`,true);break;}
   case 'aTab':S.aTab=a.dataset.t;renderAgent();break;
   case 'toggleL':{const l=L.find(x=>x.id===id);l.st=!l.st;toast(l.st?'Arriendo activado: visible para estudiantes':'Arriendo pausado: ya no aparece en el mapa');renderAgent();break;}
   case 'readMsg':readMsg(+a.dataset.i);break;
@@ -103,12 +104,42 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
   case 'savePhone':{const ph=$('#spPhone').value.trim();if(!/^\d{10}$/.test(ph)){vfld('#spPhone',false);toast('El teléfono debe tener exactamente 10 dígitos');break;}smsVerify(ph,()=>{S.user.phone=ph;store();toast('Teléfono verificado y actualizado');});break;}
   case 'reportBug':modal(`${mhead(`Reportar un error`)}<div class="mb"><div class="fld"><label>¿Qué salió mal?</label><textarea class="inp" rows="4" placeholder="Describe el error que viste en la app…"></textarea></div></div><div class="mf"><button class="btn pri" data-act="sendBug">Enviar reporte</button></div>`);break;
   case 'sendBug':closeModal();toast('Gracias. Enviamos tu reporte al equipo de NidU');break;
-  case 'support':modal(`${mhead(`Servicio al cliente`)}<div class="mb"><p style="color:var(--ink2)">Estamos para ayudarte. En este prototipo los canales son de demostración.</p><div style="display:grid;gap:8px;margin-top:10px;color:var(--ink2)"><div>${ic('i-mail','sm')} ayuda@nidu.ec</div><div>${ic('i-phone','sm')} 04 500 0000</div><div>${ic('i-msg','sm')} Chat en la app (9:00–18:00)</div></div></div><div class="mf"><button class="btn pri" data-act="close">Entendido</button></div>`);break;
-  case 'delAcct':modal(`${mhead(`Eliminar cuenta`)}<div class="mb"><p style="color:var(--ink2)">¿Seguro que quieres eliminar tu cuenta? Perderás tus favoritos, amigos y vinculaciones. Esta acción no se puede deshacer.</p></div><div class="mf"><button class="btn ghost" data-act="close">Cancelar</button><button class="btn pri" style="background:var(--bad);box-shadow:none" data-act="delAcct2">Eliminar definitivamente</button></div>`);break;
-  case 'delAcct2':S.user=null;S.friends=new Set();S.fav=new Set();S.links=[];store();closeModal();toast('Tu cuenta fue eliminada (demo)');go('inicio');break;
-  }});
-document.addEventListener('change',e=>{const up=e.target.dataset.up;if(up){const f=e.target.files[0];if(f){S.upl[up]=true;const lb=e.target.closest('.upl');lb.classList.add('done');lb.classList.remove('bad');lb.querySelector('span').textContent='✓ '+f.name;if(up==='ced')$('#cedErr').style.display='none';}return;}const c=e.target.dataset.chg;if(!c)return;if(c==='uni'){S.uni=e.target.value;store();const v=location.hash.slice(1);if(v==='arriendo')renderDetail();else{go('explorar');renderExplore();}}if(c==='sort'){S.f.sort=e.target.value;paintResults();}if(c==='orig'){S.orig=e.target.value;store();renderDetail();document.getElementById('costo').scrollIntoView({block:'center'});}});
+  case 'support':modal(`${mhead(`Servicio al cliente`)}<div class="mb"><p style="color:var(--ink2)">Estamos para ayudarte. Este es un prototipo y el correo es el único canal de contacto.</p><div style="display:grid;gap:8px;margin-top:10px;color:var(--ink2)"><div>${ic('i-mail','sm')} <a href="mailto:${CONTACT_MAIL}">${CONTACT_MAIL}</a></div></div><p class="mini" style="margin-top:12px">NidU es un proyecto estudiantil: respondemos cuando el equipo puede, sin horario ni plazo garantizado.</p></div><div class="mf"><button class="btn pri" data-act="close">Entendido</button></div>`);break;
+  case 'delAcct':delAcctModal();break;
+  case 'delAcct2':wipeAccount();closeModal();toast('Tu cuenta y tus datos fueron eliminados de este navegador');go('inicio');break;
+  case 'viewData':viewDataModal();break;
+  case 'dlData':downloadData();break;
+  case 'mktToggle':{S.marketing=!S.marketing;S.marketingAt=new Date().toISOString();store();toast(S.marketing?'Recibirás novedades y promociones por correo':'Listo: no recibirás correos de marketing');if(location.hash==='#perfil')renderStudentProfile();else renderAgent();const b=$('#mktSw');if(b)b.focus();break;}
+  case 'unsubMkt':e.preventDefault();if(!S.marketing){toast('Ya estás dado de baja del marketing. Solo recibes correos necesarios');break;}S.marketing=false;S.marketingAt=new Date().toISOString();store();toast('Te diste de baja del marketing. Seguirás recibiendo solo los correos necesarios');if(location.hash==='#perfil')renderStudentProfile();else renderAgent();break;
+  case 'cancelSub':cancelSubModal();break;
+  case 'cancelSub2':{S.subUntil=subRenewDate().toISOString();S.subscribed=false;store();closeModal();toast('Suscripción cancelada. No se te cobrará la renovación');if(location.hash==='#agente')renderAgent();break;}
+  case 'reSub':reSubModal();break;
+  case 'reSub2':{S.subscribed=true;S.subUntil=null;S.subRenew=inDays(PLAN_FREE_DAYS).toISOString();store();closeModal();toast('Suscripción reactivada');if(location.hash==='#agente')renderAgent();break;}
+  case 'agentPerfil':$('#menu')?.classList.remove('on');S.aTab='perfil';go('agente');break;
+  case 'cPrefs':e.preventDefault();$('#menu')?.classList.remove('on');consentModal();break;
+  case 'cAccept':setConsent(true);closeModal();toast('Guardamos tu elección: cookies aceptadas');break;
+  case 'cReject':setConsent(false);closeModal();toast('Guardamos tu elección: solo cookies necesarias');break;
+  case 'cSave':setConsent($('#cAn')&&$('#cAn').classList.contains('on'));closeModal();toast('Preferencias guardadas');break;
+  case 'cToggle':a.classList.toggle('on');break;
+  case 'legalJump':{const t=document.getElementById(a.dataset.t);if(t){t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});const h=t.querySelector('h2');if(h)h.focus({preventScroll:true});}break;}
+  case 'legalBack':e.preventDefault();go(legalFrom&&!LEGALV.includes(legalFrom)?legalFrom:(S.user?(S.user.role==='agente'?'agente':'explorar'):'inicio'));break;
+  case 'skip':{e.preventDefault();const v=document.querySelector('.view.on');const t=v&&(v.querySelector('h1')||v);if(t){if(!t.hasAttribute('tabindex'))t.setAttribute('tabindex','-1');t.focus();t.scrollIntoView({block:'start'});}break;}
+  }syncSw();});
+document.addEventListener('change',e=>{const up=e.target.dataset.up;if(up){const f=e.target.files[0];if(f){const lb=e.target.closest('.upl,.upl2');progressPop('Subiendo documento',['Subiendo '+f.name,'Verificando archivo'],{okText:'Carga exitosa',okText2:f.name,onDone:()=>{S.upl[up]=true;if(lb&&lb.classList.contains('upl')){lb.classList.add('done');lb.classList.remove('bad');const sp=lb.querySelector('span');if(sp)sp.textContent='✓ '+f.name;}const er=$('#'+(up==='ced'?'cedErr':'docErr'));if(er)er.style.display='none';if(up==='ced'&&S.user&&S.user.role==='agente'&&S.verif==='pend'){startVerif();if(location.hash==='#agente')renderAgent();}}});}return;}
+if(e.target.id==='rgTerms'||e.target.id==='payAuto'){const bx=e.target.closest('.consent');if(bx)bx.classList.toggle('e',!e.target.checked);return;}const c=e.target.dataset.chg;if(!c)return;if(c==='uni'){S.uni=e.target.value;store();const v=location.hash.slice(1);if(v==='arriendo')renderDetail();else{go('explorar');renderExplore();}}if(c==='sort'){S.f.sort=e.target.value;paintResults();}if(c==='orig'){S.orig=e.target.value;store();renderDetail();document.getElementById('costo').scrollIntoView({block:'center'});}});
 document.addEventListener('input',e=>{if('phone' in e.target.dataset){const mx=+e.target.dataset.max||10;const v=e.target.value.replace(/\D/g,'').slice(0,mx);if(v!==e.target.value)e.target.value=v;e.target.closest('.fld')?.classList.remove('e');e.target.classList.remove('err');}if(e.target.id==='rgPass')pwUpdate(e.target.value);if(e.target.dataset.chg==='q'){S.f.q=e.target.value;if(location.hash!=='#explorar'){go('explorar');}else paintResults();}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if(e.key==='Enter'&&e.target.matches('.card'))e.target.click();});
+document.addEventListener('keydown',e=>{
+  const ovOn=$('#ov').classList.contains('on');
+  if(e.key==='Escape'){if(ovOn)closeModal();else $('#menu')?.classList.remove('on');return;}
+  if(e.key==='Tab'&&ovOn){const mo=$('#modal');const f=[...mo.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>x.offsetParent!==null);
+    if(!f.length){e.preventDefault();mo.focus();return;}const first=f[0],last=f[f.length-1],ae=document.activeElement;
+    if(!mo.contains(ae)||ae===mo){e.preventDefault();(e.shiftKey?last:first).focus();}
+    else if(e.shiftKey&&ae===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&ae===last){e.preventDefault();first.focus();}
+    return;}
+  if(e.key==='Enter'||e.key===' '){const t=e.target;if(!t||!t.matches)return;
+    if(t.matches('[data-act][role=button]:not(button):not(a)')){e.preventDefault();t.click();}
+    else if(t.matches('label.upl,label.upl2')){e.preventDefault();const i=t.querySelector('input[type=file]');if(i)i.click();}}
+});
 window.addEventListener('resize',()=>{});
+loadConsent();applyConsent();showConsent();syncSw();
 render();

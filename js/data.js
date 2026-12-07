@@ -5,7 +5,13 @@
 // Iniciales de un nombre (máx. 2). Centraliza un patrón repetido en todo el código.
 const initials=s=>String(s==null?'':s).split(' ').map(w=>w[0]).filter(Boolean).slice(0,2).join('');
 // Cabecera estándar de un modal (título + botón cerrar).
-const mhead=t=>`<div class="mh"><h3>${t}</h3><button class="iconbtn" data-act="close">${ic('i-x')}</button></div>`;
+const mhead=t=>`<div class="mh"><h3 id="mtitle">${t}</h3><button class="iconbtn" data-act="close" aria-label="Cerrar ventana" title="Cerrar">${ic('i-x')}</button></div>`;
+
+/* Datos legales y de contacto (un solo lugar para no repetirlos) */
+const LEGAL_VERSION='2026-12-01';          // versión vigente de Términos y Política de privacidad
+const CONTACT_MAIL='contacto@nidu.ec';     // correo de contacto del equipo (proyecto estudiantil)
+const PLAN_PRICE=5;                        // Plan Agente: USD al mes
+const PLAN_FREE_DAYS=30;                   // primer mes gratis
 
 
 /* ===================== DATA ===================== */
@@ -87,4 +93,8 @@ const S={user:null,uni:'espol',budget:180,notify:true,fav:new Set([3]),sel:null,
   myRating:{v:4.8,n:5},
   zoneOps:[{zone:'Mapasingue',r:2,t:'De noche la calle interna es oscura; mejor regresar temprano y por la avenida.',who:'Bryan S.',h:'hace 1 semana'},{zone:'Mapasingue',r:3,t:'De día tranquilo, de noche con cuidado.',who:'Ana L.',h:'hace 2 semanas'},{zone:'Prosperina',r:3,t:'Cerca de ESPOL hay movimiento; en las calles internas camino acompañado.',who:'Kevin M.',h:'hace 3 días'},{zone:'Urdesa',r:5,t:'Muy iluminada y con negocios abiertos hasta tarde.',who:'Daniela P.',h:'ayer'},{zone:'Samborondón',r:5,t:'Urbanización con guardia, me siento segura.',who:'Doménica V.',h:'hace 1 mes'},{zone:'Kennedy',r:4,t:'Hay Estación de Acción Segura y patrullaje, bien.',who:'Jorge V.',h:'hace 2 semanas'},{zone:'Centro',r:3,t:'En avenidas bien; en calles internas de noche no tanto.',who:'Fernanda T.',h:'hace 5 días'},{zone:'Sauces',r:3,t:'Normal, algunos robos esporádicos.',who:'Mateo S.',h:'hace 1 semana'}],
   myHistory:[{t:'Habitación amoblada en Prosperina',dur:'3 meses · actual',r:5,t2:'Muy cerca de ESPOL y el dueño responde rápido.'},{t:'Cuarto con baño privado',dur:'5 meses · 2025',r:4,t2:'Buena zona, aunque el agua caliente a veces fallaba.'},{t:'Residencia en Mapasingue',dur:'4 meses · 2024',r:3}],
+  consent:null,            // elección de cookies: {necessary:true,analytics:bool,at:ISO,v:versión}
+  accept:null,             // registro de aceptación de términos: {name,email,role,at,version,marketing}
+  marketing:false,marketingAt:null, // correos de marketing (opcional, separado de los términos)
+  subRenew:null,subUntil:null,
   pub:null, aTab:'panel'};

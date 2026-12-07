@@ -70,7 +70,8 @@ NidU-web/
 ├─ js/
 │  ├─ data.js          Datos de ejemplo, estado global (S) y helpers base
 │  ├─ ui.js            Mapa, enrutador y todas las vistas (funciones render*)
-│  └─ app.js           Manejo de eventos y arranque de la app
+│  ├─ app.js           Manejo de eventos y arranque de la app
+│  └─ enhance.js       Logo animado, tema claro/oscuro, revelados y contadores
 └─ resources/
    ├─ icon.png, word.png, …        Logotipos
    └─ nidu-mapa-navegacion.html    Mapa de navegación del prototipo
@@ -80,13 +81,23 @@ NidU-web/
 
 ## Tecnologías
 
-Solo **HTML, CSS y JavaScript** puro: sin frameworks, sin dependencias y **sin
-paso de compilación**. La única carga externa son las tipografías de Google
-Fonts. Por eso el proyecto funciona igual abierto como archivo local
-(`file://`) o publicado como sitio estático.
+Solo **HTML, CSS y JavaScript** puro: sin frameworks y **sin paso de
+compilación**. Las cargas externas son las tipografías de Google Fonts y una
+librería de *scroll* suave (Lenis) que se trae por CDN **solo si hay internet**;
+si no, la página usa el desplazamiento normal del navegador. Por eso el proyecto
+funciona igual abierto como archivo local (`file://`) o publicado como sitio
+estático.
 
-Los scripts se cargan en orden (`data.js` → `ui.js` → `app.js`) y comparten un
-mismo ámbito global.
+Los scripts se cargan en orden (`data.js` → `ui.js` → `app.js` → `enhance.js`) y
+comparten un mismo ámbito global.
+
+### Tema claro / oscuro
+
+Un botón (sol/luna) en la barra superior cambia entre tema **claro** (por
+defecto) y **oscuro** en toda la aplicación. La elección se recuerda en
+`localStorage` y se aplica antes de pintar la página para que no haya parpadeo.
+Los colores se manejan con variables CSS, así que el modo oscuro solo
+redefine esos *tokens* sin duplicar estilos.
 
 ## Cómo está organizado el código
 
@@ -98,6 +109,16 @@ mismo ámbito global.
 - **Eventos delegados** (en `app.js`): un solo manejador lee el atributo
   `data-act` de cada botón, así el HTML que se genera no necesita volver a
   enlazar eventos.
+
+- **Mejora progresiva** (en `enhance.js`): el logo animado del hero, el tema,
+  las animaciones de revelado al hacer *scroll* y los contadores son extras que
+  se activan si el navegador los soporta; si fallan, el contenido sigue visible
+  y usable.
+- **Pop-up de progreso** (`progressPop` en `ui.js`): al realizar acciones reales
+  —subir un documento o fotos, crear una cuenta (sobre todo de agente) o
+  publicar un arriendo— aparece un pequeño pop-up con una barra que avanza por
+  pasos y termina en "éxito" o "error". Da sensación de avance aunque el
+  prototipo no tarde de verdad.
 
 **Para agregar una pantalla nueva:** añade su `<section>` en `index.html`, su
 función `render*` en `ui.js`, y regístrala en la lista `VIEWS` y en la tabla del
@@ -118,6 +139,31 @@ enrutador. Para una acción nueva, añade un `data-act` al botón y su caso en
 
 Para una versión real (alta fidelidad) haría falta backend, base de datos,
 autenticación real, pasarela de pagos y un mapa con datos en vivo.
+
+---
+
+## Privacidad, legal y accesibilidad
+
+El prototipo incluye prácticas de cumplimiento para no inducir a error:
+
+- **Vistas legales:** Política de privacidad (`#privacidad`), Términos
+  (`#terminos`) y Créditos y licencias (`#creditos`), enlazadas desde el pie, el
+  menú y los formularios de registro.
+- **Consentimiento:** banner de cookies que no activa analítica ni rastreo sin
+  permiso (Aceptar / Rechazar / Preferencias), casilla obligatoria de aceptación
+  de términos al crear cuenta y casilla **separada** y opcional para marketing.
+  Se guarda un registro de quién aceptó, cuándo y con qué versión.
+- **Tus datos:** en el perfil (estudiante y agente) puedes **ver, descargar
+  (JSON) y eliminar** tu cuenta y tus datos.
+- **Suscripción del agente:** precio, mes gratis y renovación automática
+  informados con claridad, y **cancelación de un clic** (sin patrones oscuros).
+- **Accesibilidad:** textos alternativos en imágenes, navegación por teclado
+  (enlace para saltar al contenido, foco atrapado en modales, cierre con `Esc`).
+- **Honestidad:** las ilustraciones y algunos textos se marcan como generados
+  con IA / de ejemplo; no se usan logos de terceros.
+
+Los textos legales son un borrador honesto para un prototipo y **no constituyen
+asesoría legal**; conviene que un profesional confirme plazos y cláusulas.
 
 ---
 
