@@ -118,8 +118,6 @@
   }
 
   function boot() {
-    var hn = document.querySelector('.hero .nest');
-    if (hn) hn.classList.add('anim');
     syncLogos();
     // La barra superior de la app se re-genera al navegar: re-sincronizar sus logos.
     var top = document.getElementById('appTop');

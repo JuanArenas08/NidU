@@ -1,0 +1,96 @@
+/* Detalle del arriendo (React). Completa public/css/styles.css sin cambiar sus colores de marca. */
+
+/* ---------- Galería: aviso de IA con aire y fotos que llenan su recuadro ---------- */
+#detail .dgal { margin: 0; }
+#detail .gal { gap: 8px; }
+#detail .gal > div { outline-offset: 3px; }
+#detail .gal-img { position: absolute; inset: 0; }
+#detail .gal-img > svg, #detail .gal-img > img { width: 100%; height: 100%; display: block; object-fit: cover; }
+#detail .dgal-note { margin-top: 10px; font-size: 12px; color: var(--ink3); }
+
+/* ---------- Menú de secciones fijo (estilo panel) ---------- */
+#detail .dnav {
+  position: sticky; top: 76px; z-index: 20; display: flex; gap: 2px; padding: 4px; margin-bottom: 16px;
+  overflow-x: auto; scrollbar-width: none; border-radius: 14px; border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 6px 20px rgba(7, 39, 92, .06);
+}
+#detail .dnav::-webkit-scrollbar { display: none; }
+#detail .dnav button {
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 7px; flex: none;
+  min-height: 40px; padding: 0 14px; border-radius: 10px; font-weight: 600; font-size: 13.5px; color: var(--ink2);
+  transition: color .2s;
+}
+#detail .dnav button:hover { color: var(--head); }
+#detail .dnav button.on { color: var(--tone-blue-ink); }
+#detail .dnav button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+#detail .dnav-pill { position: absolute; inset: 0; z-index: -1; border-radius: 10px; background: var(--blue-50); }
+
+/* ---------- Resumen ---------- */
+#detail .crumb-here { color: var(--ink3); }
+#detail .dsum h1 { margin-top: 10px; }
+#detail .dsum-banner { margin: 14px 0 0; }
+#detail .specs { margin: 16px 0; }
+#detail .dtext { color: var(--ink2); }
+#detail .dnote { font-size: 12px; color: var(--ink3); margin-top: 12px; }
+#detail .dhint { font-size: 13px; color: var(--ink3); font-weight: 600; }
+#detail .tag.occ { background: var(--navy); color: #fff; }
+#detail .tag.t-good { background: var(--good-50); color: var(--good-ink); }
+#detail .tag.t-mid { background: var(--mid-50); color: var(--mid-ink); }
+#detail .tag.t-bad { background: var(--bad-50); color: var(--bad-ink); }
+
+/* ---------- Bloques ---------- */
+#detail .blk { scroll-margin-top: 136px; }
+#detail .vs-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--ink2); }
+#detail .dscore { display: flex; align-items: baseline; gap: 8px; color: var(--ink3); flex-wrap: wrap; }
+#detail .dzone { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
+#detail .dzone-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+#detail .dzone-h > span:first-child { display: flex; gap: 6px; align-items: center; font-weight: 800; color: var(--ink2); }
+#detail .dzone .dscore { margin-top: 8px; }
+#detail .dzone-a { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+#detail .safe { margin-top: 12px; }
+#detail .dreport { margin-top: 10px; padding: 0; color: var(--bad-ink); }
+#detail .svc { list-style: none; padding: 0; }
+#detail .svc li { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 14px; background: var(--bg); font-weight: 600; font-size: 14px; }
+#detail .svc li.no { opacity: .5; text-decoration: line-through; }
+#detail .conds { list-style: none; padding: 0; }
+#detail .conds li { display: flex; gap: 10px; align-items: center; color: var(--ink2); }
+#detail .drate { font-size: 40px; }
+#detail .rsum2 small { color: var(--ink3); }
+#detail .rv-who { flex: 1; min-width: 0; }
+#detail .dline { color: #0359C4; display: flex; gap: 4px; align-items: center; font-size: 11px; }
+
+/* ---------- Tarjeta de precio ---------- */
+#detail .pc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+#detail .pc-top .fav { position: static; }
+#detail .pc-cost { display: flex; justify-content: space-between; align-items: center; color: var(--ink); }
+#detail .pc-cost span { font-size: 13px; font-weight: 700; color: var(--ink2); text-transform: uppercase; letter-spacing: .02em; }
+#detail .pc-cost b { font-family: var(--hf); font-size: 20px; color: var(--head); }
+#detail .pc-actions { display: grid; gap: 10px; margin-top: 18px; }
+#detail .pc-actions .scam { margin-top: 0; }
+#detail .agent { cursor: pointer; }
+#detail .ag-who { flex: 1; min-width: 0; }
+#detail .ag-ok { color: var(--good-ink); }
+#detail .pc-safe { font-size: 12px; color: var(--ink3); margin-top: 14px; display: flex; gap: 6px; }
+#detail .mbar .price { font-size: 22px; }
+#detail .mbar .btn[disabled] { opacity: .7; }
+
+/* ---------- Celular: galería en carrusel de fotos iguales y menú compacto ---------- */
+@media (max-width: 767px) {
+  #detail .gal {
+    display: grid; grid-template-columns: none; grid-template-rows: none; grid-auto-flow: column; grid-auto-columns: 86%;
+    height: 240px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 20px; gap: 8px;
+  }
+  #detail .gal::-webkit-scrollbar { display: none; }
+  #detail .gal > div, #detail .gal > div:first-child { grid-row: auto; grid-column: auto; scroll-snap-align: start; border-radius: 18px; }
+  #detail .dnav { top: 64px; margin-inline: -2px; }
+  #detail .dnav button { padding: 0 11px; }
+  #detail .dsum h1 { font-size: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #detail .gal { scroll-behavior: auto; }
+}
+
+/* Iniciales legibles sobre cualquier color de avatar */
+#detail .rv .av { background-image: linear-gradient(rgba(0, 0, 0, .24), rgba(0, 0, 0, .24)); }

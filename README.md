@@ -16,10 +16,22 @@ estudiantes.
 
 ## Cómo probarlo
 
-No requiere instalar nada ni un servidor:
+Necesitas **Node.js 20 o superior**. En la carpeta del proyecto:
 
-1. Descomprime el proyecto.
-2. Abre **`index.html`** con doble clic en tu navegador.
+```bash
+npm install      # solo la primera vez
+npm run dev      # abre la web en http://localhost:5173
+```
+
+Para generar la versión lista para subir (GitHub Pages u otro hosting):
+
+```bash
+npm run build    # crea la carpeta dist/
+npm run preview  # revisa dist/ en el navegador
+```
+
+La carpeta `dist/` ya no se abre con doble clic: los navegadores bloquean los
+módulos de JavaScript desde `file://`. Usa `npm run preview` o súbela a un hosting.
 
 ### Formas de entrar
 
@@ -63,33 +75,73 @@ No requiere instalar nada ni un servidor:
 
 ```
 NidU-web/
-├─ index.html          Estructura de la página y sprite de íconos (SVG)
-├─ README.md           Este archivo
-├─ css/
-│  └─ styles.css       Estilos: tema, componentes y diseño responsive
-├─ js/
-│  ├─ data.js          Datos de ejemplo, estado global (S) y helpers base
-│  ├─ ui.js            Mapa, enrutador y todas las vistas (funciones render*)
-│  ├─ app.js           Manejo de eventos y arranque de la app
-│  └─ enhance.js       Logo animado, tema claro/oscuro, revelados y contadores
-└─ resources/
-   ├─ icon.png, word.png, …        Logotipos
-   └─ nidu-mapa-navegacion.html    Mapa de navegación del prototipo
+├─ index.html              Estructura de la app y sprite de íconos (SVG)
+├─ package.json            Dependencias y comandos (dev, build, preview)
+├─ vite.config.js          Configuración de Vite (React + Tailwind)
+├─ README.md               Este archivo
+├─ public/                 Se copia tal cual a dist/ (app sin compilar)
+│  ├─ css/styles.css       Estilos de la app: tema, componentes y responsive
+│  ├─ js/
+│  │  ├─ data.js           Datos de ejemplo, estado global (S) y helpers base
+│  │  ├─ ui.js             Mapa, enrutador y vistas (render*); expone window.NiduData
+│  │  ├─ app.js            Manejo de eventos y arranque de la app
+│  │  └─ enhance.js        Tema claro/oscuro, revelados y accesibilidad
+│  └─ resources/           Logotipos y mapa de navegación
+└─ src/landing/            Página de inicio en React
+   ├─ main.jsx             Punto de entrada (monta la portada en #landingRoot)
+   ├─ Landing.jsx          Orden de las secciones
+   ├─ sections/            Hero, Story, Benefits, Commute, Agents, Closer
+   ├─ components/          AnimatedIcon (íconos que se dibujan) e icons.js
+   ├─ data.js              Lee los datos del prototipo (window.NiduData)
+   ├─ motion.js            Curva y variantes de animación compartidas
+   ├─ smoothScroll.js      Scroll suave (Lenis) solo en la portada
+   └─ landing.css          Estilos de la portada (Tailwind solo lee esta carpeta y va en una capa)
+└─ src/app/                La app en React (migración por etapas, ver abajo)
+   ├─ main.jsx             Arranque: monta Explorar, el puente de iconos y las transiciones
+   ├─ store.js             Avisa a React cuando cambia el estado global S (bump/useTick)
+   ├─ legacy.js            Acceso a los datos y ayudantes de public/js
+   ├─ transitions.js       View Transitions: crossfade con desenfoque y elemento compartido
+   ├─ IslandHost.jsx       Convierte los iconos y fondos del HTML antiguo en componentes React
+   ├─ icons/               Iconos animados de Animate UI (registry/) y los propios (custom.jsx)
+   ├─ backgrounds/         Fondo degradado animado de Animate UI con colores de NidU
+   ├─ screens/explore/     Explorar: lista, chips de color, tarjetas, mapa y comparar
+   ├─ screens/detail/      Detalle: galería, menú de secciones, bloques, precio y ruta
+   ├─ screens/auth/        Inicio de sesión y registro
+   └─ app.css              Transiciones, tonos de acento y contraste
 ```
+
+### Migración a React (por etapas)
+
+1. **Hecho (v13):** Explorar en React, iconos animados en toda la app, transiciones
+   entre pantallas y pestañas, foto compartida al abrir un arriendo, chips de color,
+   fondo animado en el acceso y contraste revisado en claro y oscuro.
+2. **Hecho (v14):** Detalle del arriendo en React, con menú de secciones fijo (indicador que se
+   desliza), bloques que entran con desenfoque, galería arreglada (carrusel en celular) y ruta en
+   el mapa. **v14.1:** inicio de sesión y registro en React (selector de rol con indicador
+   deslizante, pasos con desenfoque, fondo animado). Los formularios internos (correo, datos,
+   pago) aún salen de `public/js` con los mismos ids y se migran en la etapa 4.
+3. Perfil del estudiante, amigos, zonas, visitas y mensajes.
+4. Panel del agente, publicar, pagos, páginas legales y modales; se retira el código antiguo.
+
+Mientras dura la migración, las pantallas antiguas siguen funcionando: React reemplaza
+`renderExplore`/`paintResults`/`paintCmp` y reutiliza los ayudantes de `public/js`.
 
 ---
 
 ## Tecnologías
 
-Solo **HTML, CSS y JavaScript** puro: sin frameworks y **sin paso de
-compilación**. Las cargas externas son las tipografías de Google Fonts y una
-librería de *scroll* suave (Lenis) que se trae por CDN **solo si hay internet**;
-si no, la página usa el desplazamiento normal del navegador. Por eso el proyecto
-funciona igual abierto como archivo local (`file://`) o publicado como sitio
-estático.
-
-Los scripts se cargan en orden (`data.js` → `ui.js` → `app.js` → `enhance.js`) y
-comparten un mismo ámbito global.
+- **App** (explorar, detalle, agente, perfil…): HTML, CSS y JavaScript puro en
+  `public/`, sin compilar.
+- **Página de inicio**: **React 19** + **Motion** (animaciones), con el contador
+  animado de **Animate UI**, íconos de **Lucide** animados, tipografía **Inter**
+  y utilidades de **Tailwind CSS 4**. La compila **Vite**.
+- Los scripts de la app se cargan primero (`data.js` → `ui.js` → `app.js` →
+  `enhance.js`); después React monta la portada y llama a `renderLanding()` para
+  dibujar el mapa del hero. La portada lee los datos desde `window.NiduData`, así
+  que muestra las mismas cifras que la app.
+- Referencia visual: páginas de producto de Apple (secciones a lo ancho que
+  alternan claro y oscuro, titulares grandes, botones en píldora), con los
+  colores de NidU.
 
 ### Tema claro / oscuro
 
@@ -110,8 +162,8 @@ redefine esos *tokens* sin duplicar estilos.
   `data-act` de cada botón, así el HTML que se genera no necesita volver a
   enlazar eventos.
 
-- **Mejora progresiva** (en `enhance.js`): el logo animado del hero, el tema,
-  las animaciones de revelado al hacer *scroll* y los contadores son extras que
+- **Mejora progresiva** (en `enhance.js`): el tema, las animaciones de
+  revelado al hacer *scroll* y los contadores son extras que
   se activan si el navegador los soporta; si fallan, el contenido sigue visible
   y usable.
 - **Pop-up de progreso** (`progressPop` en `ui.js`): al realizar acciones reales
@@ -164,6 +216,11 @@ El prototipo incluye prácticas de cumplimiento para no inducir a error:
 
 Los textos legales son un borrador honesto para un prototipo y **no constituyen
 asesoría legal**; conviene que un profesional confirme plazos y cláusulas.
+
+**Al modificar la web**, revisa que Privacidad, Términos y, sobre todo, Créditos y
+licencias sigan al día (tipografías, librerías, logotipos, datos que se piden).
+El correo de contacto vive en `CONTACT_MAIL` y la fecha visible se deriva de
+`LEGAL_VERSION`, ambos en `js/data.js`.
 
 ---
 

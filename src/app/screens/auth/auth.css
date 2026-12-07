@@ -1,0 +1,22 @@
+/* Acceso (React). Completa public/css/styles.css. */
+.auth .auth-legacy { display: contents; }
+.auth .auth-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.auth .auth-city { position: absolute; inset: auto 0 0 0; z-index: 1; line-height: 0; }
+.auth .auth-city svg.city { position: static; width: 100%; height: auto; }
+.auth .atop img:first-child { height: 46px; } .auth .atop img:last-child { height: 30px; }
+.auth .head .brand img.i { height: 34px; } .auth .head .brand img.w { height: 22px; }
+
+/* Selectores con indicador deslizante (rol y pestañas de agente) */
+.auth .auth-seg + .auth-seg { margin-top: 10px; }
+.auth .auth-seg button { position: relative; isolation: isolate; }
+.auth .auth-seg button.on { background: none; box-shadow: none; }
+.auth .seg-pill { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--surface); box-shadow: 0 2px 8px rgba(7, 39, 92, .12); }
+
+.auth .demo { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+.auth .auth-legal + .auth-legal { margin-top: 8px; }
+.auth .box { will-change: opacity, transform; }
+
+/* Sombra superior: el logotipo (con su "U" azul) siempre sobre azul marino, aunque el degradado se mueva */
+.auth .auth-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7, 39, 92, .92) 0%, rgba(7, 39, 92, .55) 14%, rgba(7, 39, 92, 0) 32%); }
+html[data-theme=dark] .auth .auth-bg::after { background: linear-gradient(180deg, rgba(5, 11, 24, .92) 0%, rgba(5, 11, 24, .55) 14%, rgba(5, 11, 24, 0) 32%); }
+.auth .unipick { grid-template-columns: minmax(0, 1fr); }

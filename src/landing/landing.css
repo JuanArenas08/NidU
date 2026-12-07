@@ -1,0 +1,156 @@
+/* NidU · estilos de la portada (Tailwind sin preflight para no alterar el resto de la app).
+   Colores = tokens de marca de public/css/styles.css; aquí solo tonos derivados por tema. */
+/* Tailwind solo lee la portada (source(none) + @source) y sus utilidades van en una capa:
+   así nunca pisan clases de la app con el mismo nombre (.block, .sticky, .flex, .grid, .hidden). */
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./";
+
+@theme inline {
+  --color-head: var(--head);
+  --color-ink: var(--ink);
+  --color-ink2: var(--ink2);
+  --color-ink3: var(--ink3);
+  --color-blue: var(--blue);
+  --color-navy: var(--navy);
+  --color-gold: var(--gold);
+  --color-good: var(--good);
+  --color-line: var(--line);
+  --color-surface: var(--surface);
+  --color-lp-gold: var(--lp-gold-ink);
+  --font-display: "Inter Variable", system-ui, -apple-system, sans-serif;
+}
+
+.lp {
+  --lp-gold-ink: #B87A00;          /* dorado del logo en tono más oscuro: legible sobre claro */
+  --lp-alt: #EAF0F8;               /* tile alterno claro */
+  --lp-dark: var(--navy);          /* tile oscuro */
+  --lp-ease: cubic-bezier(.16, 1, .3, 1);
+  --ink3: #5B6785;                 /* gris de textos pequeños: 4.5:1 mínimo sobre los tiles claros */
+  --lp-btn: var(--blue);           /* fondo de botones azules con texto blanco */
+  --lp-good-ink: #0A7048; --lp-mid-ink: #8A5300; --lp-bad-ink: #B3261E;   /* verde/ámbar/rojo para texto sobre claro */
+  display: block; overflow-x: clip;
+  font-family: var(--font-display); font-feature-settings: "ss03", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+html[data-theme=dark] .lp { --lp-gold-ink: var(--gold); --lp-alt: #0D1931; --lp-dark: #050B18;
+  --ink3: #9AA8C8; --lp-btn: #0469E6;
+  --lp-good-ink: var(--good); --lp-mid-ink: var(--mid); --lp-bad-ink: var(--bad); }  /* en oscuro el azul de marca profundo mantiene 5:1 con texto blanco */
+
+/* ---------- Ritmo de tiles (claro / alterno / oscuro) ---------- */
+.lp-tile { background: var(--bg); }
+.lp-tile-alt { background: var(--lp-alt); }
+/* Tile oscuro: redefine los tonos de texto en su ámbito para que títulos (.lp-h2) y párrafos (.lp-lead)
+   se lean igual en tema claro y oscuro (las clases sin capa le ganan a las utilidades text-* de Tailwind). */
+.lp-tile-dark { --head: #fff; --ink: #fff; --ink2: rgba(255,255,255,.78); --ink3: rgba(255,255,255,.62);
+  background: var(--lp-dark); color: #fff; }
+.lp-pad { padding-block: clamp(72px, 10vw, 128px); }
+.lp-wrap { max-width: 1120px; margin-inline: auto; padding-inline: clamp(20px, 4vw, 32px); }
+
+.lp :where(ul, ol) { list-style: none; padding: 0; }
+
+/* ---------- Tipografía (Inter como sustituto de SF Pro) ---------- */
+.lp h1, .lp h2, .lp h3 { font-family: var(--font-display); }
+.lp-display { font-weight: 650; letter-spacing: -.045em; line-height: 1; text-wrap: balance; }
+.lp-h2 { font-size: clamp(32px, 4.6vw, 56px); font-weight: 650; letter-spacing: -.035em; line-height: 1.05; color: var(--head); text-wrap: balance; }
+.lp-lead { font-size: clamp(17px, 1.5vw, 21px); line-height: 1.45; color: var(--ink2); text-wrap: pretty; }
+.lp-num { font-family: var(--font-display); font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.lp-mask { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .08em .1em; margin: 0 -.04em; }
+.tone-good, .lp .badge.good { color: var(--lp-good-ink); }
+.tone-mid, .lp .badge.mid { color: var(--lp-mid-ink); }
+.tone-bad, .lp .badge.bad { color: var(--lp-bad-ink); }
+
+/* ---------- Botones en píldora (estilo Apple: presión = escala) ---------- */
+.lp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 24px;
+  border-radius: 999px; font: 600 16px/1 var(--font-display); letter-spacing: -.01em; white-space: nowrap;
+  transition: transform .2s var(--lp-ease), background-color .2s, box-shadow .2s; cursor: pointer; }
+.lp-btn:active { transform: scale(.96); }
+.lp-btn-blue { background: var(--lp-btn); color: #fff; }
+.lp-btn-blue:hover { background: #0359C4; }
+.lp-btn-gold { background: var(--gold); color: var(--navy); }
+.lp-btn-gold:hover { background: #F2A400; }
+.lp-btn-ghost { color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.4); }
+.lp-btn-ghost:hover { background: rgba(255,255,255,.08); }
+.lp-btn .lp-arr { transition: transform .3s var(--lp-ease); }
+.lp-btn:hover .lp-arr { transform: translateX(3px); }
+
+/* ---------- Hero ---------- */
+.lp-search { display: grid; grid-template-columns: 1.5fr 1fr auto; gap: 4px; width: 100%; max-width: 700px; padding: 6px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px; text-align: left;
+  box-shadow: 0 10px 30px rgba(7,39,92,.08); }
+.lp-field { display: flex; flex-direction: column; justify-content: center; padding: 6px 20px; border-radius: 999px; cursor: pointer; transition: background .2s; min-width: 0; }
+.lp-field:hover, .lp-field:focus-within { background: var(--bg); }
+.lp-field span { font-size: 12px; font-weight: 600; color: var(--ink3); }
+.lp-field select, .lp-field input { border: 0; outline: 0; background: none; width: 100%; min-width: 0; padding: 1px 0;
+  font: 600 15.5px/1.3 var(--font-display); color: var(--ink); text-overflow: ellipsis; }
+.lp-field select option { color: #0B1B3F; }
+
+.lp-stage { position: relative; max-width: 1180px; margin: clamp(40px, 6vw, 64px) auto 0; height: clamp(340px, 50vw, 600px);
+  padding-inline: clamp(12px, 3vw, 32px); transform-origin: 50% 0; will-change: transform; }
+.lp-map { position: absolute; inset: 0 clamp(12px, 3vw, 32px); border-radius: clamp(22px, 3vw, 32px); overflow: hidden;
+  border: 1px solid var(--line); pointer-events: none; }
+.lp-chip { position: absolute; z-index: 2; display: flex; gap: 12px; align-items: center; padding: 12px 14px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+  box-shadow: 0 6px 24px rgba(7,39,92,.12); text-align: left; }
+.lp-chip.items-start { align-items: flex-start; }
+.lp-stage .lp-chip { margin-inline: clamp(12px, 3vw, 32px); }
+#heroCard .th { width: 64px; height: 64px; border-radius: 12px; overflow: hidden; flex: none; }
+
+/* ---------- Relato fijado ---------- */
+.lp-pin { position: sticky; top: 0; height: 100vh; height: 100svh; padding-top: 68px; }
+.lp-step { display: flex; gap: 14px; align-items: flex-start; width: 100%; text-align: left; padding: 12px 14px; border-radius: 18px;
+  opacity: .62; transition: opacity .35s var(--lp-ease), background-color .35s; }
+.lp-step:hover { opacity: .8; }
+.lp-step.on { opacity: 1; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.lp-step-ico { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 14px; background: var(--blue-50); color: var(--blue); }
+.lp-step.on .lp-step-ico { background: var(--lp-btn); color: #fff; }
+.lp-progress { height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; max-width: 320px; }
+.lp-progress i { display: block; height: 100%; background: var(--blue); transform-origin: 0 50%; }
+
+.lp-device { position: relative; height: min(440px, 58svh); width: 100%; max-width: 460px; justify-self: end; padding: 22px 22px 34px;
+  border-radius: 32px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(7,39,92,.14); overflow: hidden; }
+.lp-scene-in { display: flex; flex-direction: column; gap: 14px; height: 100%; }
+.lp-scene-t { font: 650 22px/1.2 var(--font-display); letter-spacing: -.02em; color: var(--head); }
+.lp-uni { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; padding: 11px 14px;
+  border-radius: 14px; border: 1px solid var(--line); font-size: 14px; font-weight: 500; color: var(--ink2); }
+.lp-uni.on { border-color: var(--blue); background: var(--blue-50); color: var(--head); font-weight: 600; }
+.lp-uni.on svg { color: var(--blue); flex: none; }
+.lp-meter { position: relative; height: 10px; border-radius: 999px; background: linear-gradient(90deg, var(--good), var(--gold) 58%, var(--bad)); }
+.lp-meter i { position: absolute; top: 50%; width: 20px; height: 20px; border-radius: 50%; background: var(--surface);
+  border: 3px solid var(--head); transform: translate(-50%, -50%); box-shadow: 0 2px 8px rgba(7,39,92,.28); }
+.lp-route { list-style: none; display: grid; }
+.lp-route li { position: relative; display: flex; gap: 14px; align-items: flex-start; padding-bottom: 20px; }
+.lp-route li:not(:last-child)::after { content: ""; position: absolute; left: 21px; top: 46px; bottom: 4px; width: 2px; background: var(--blue-100); }
+.lp-route-ico { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 14px; background: var(--blue-50); color: var(--blue); }
+
+/* ---------- Beneficios (tile oscuro) ---------- */
+.lp-feat { padding: 22px; border-radius: 24px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09);
+  transition: background-color .3s, transform .3s var(--lp-ease); }
+.lp-feat:hover { background: rgba(255,255,255,.08); transform: translateY(-2px); }
+.lp-feat-ico { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: rgba(76,141,255,.16); color: #7FB0FF; }
+.lp-feat-ico.gold { background: rgba(255,176,18,.14); color: var(--gold); }
+
+/* ---------- Tiempo de viaje ---------- */
+.lp-track { height: 14px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.lp-track i { display: block; height: 100%; width: 100%; border-radius: 999px; transform-origin: 0 50%; }
+.lp-track i.far { background: var(--ink3); }
+.lp-track i.near { background: var(--gold); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 767px) {
+  .lp-search { grid-template-columns: 1fr 1fr; border-radius: 24px; }
+  .lp-search .lp-btn { grid-column: 1 / -1; }
+  .lp-field { border-radius: 16px; padding: 6px 14px; }
+  .lp-pin { padding-top: 64px; }
+  .lp-pin .lp-wrap { align-content: center; gap: 14px; }
+  .lp-pin .lp-h2 { font-size: 26px; }
+  .lp-step { padding: 8px 10px; gap: 10px; }
+  .lp-step-ico { width: 36px; height: 36px; border-radius: 11px; }
+  .lp-step:not(.on) { display: none; }
+  .lp-device { height: min(400px, 52svh); justify-self: stretch; max-width: none; padding: 18px 18px 30px; border-radius: 26px; }
+  .lp-scene-t { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-stage { transform: none !important; }
+}

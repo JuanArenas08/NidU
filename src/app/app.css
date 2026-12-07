@@ -1,0 +1,96 @@
+/* NidU · estilos de la capa React de la app (etapa 1). Usa los tokens de public/css/styles.css. */
+
+/* ---------- Tonos de acento (colores de la marca; versión "ink" legible sobre fondos claros) ---------- */
+:root {
+  --tone-blue: var(--blue); --tone-blue-ink: #0359C4;
+  --tone-good: #0A7048; --tone-gold: #B87A00; --tone-gold-ink: #8A5300; --tone-bad: #B3261E;
+}
+html[data-theme=dark] {
+  --tone-blue-ink: #8AB6FF; --tone-good: var(--good); --tone-gold: var(--gold); --tone-gold-ink: var(--gold); --tone-bad: var(--bad);
+}
+
+/* ---------- Puente de iconos: el animado reemplaza al estático sin parpadeo ---------- */
+.aico { display: contents; }
+.aico.on > .ico-fb { display: none; }
+.themebtn .aico { line-height: 0; }
+#islandHost { display: none; }
+
+/* ---------- Transiciones entre pantallas: crossfade con desenfoque de movimiento ---------- */
+::view-transition-old(root) { animation: nidu-vt-out .22s cubic-bezier(.4, 0, 1, 1) both; }
+::view-transition-new(root) { animation: nidu-vt-in .36s cubic-bezier(.16, 1, .3, 1) both; }
+@keyframes nidu-vt-out { to { opacity: 0; filter: blur(8px); } }
+@keyframes nidu-vt-in { from { opacity: 0; filter: blur(10px); transform: translateY(8px); } }
+
+/* Pestañas: crossfade corto, sin desenfocar toda la página */
+html[data-vt=tab]::view-transition-old(root) { animation: nidu-fade-out .16s ease both; }
+html[data-vt=tab]::view-transition-new(root) { animation: nidu-fade-in .24s ease both; }
+@keyframes nidu-fade-out { to { opacity: 0; } }
+@keyframes nidu-fade-in { from { opacity: 0; } }
+
+/* La barra superior se mantiene nítida entre pantallas */
+.top { view-transition-name: nidu-top; }
+
+/* Elemento compartido: la foto del arriendo vuela entre la tarjeta y el detalle */
+::view-transition-group(nidu-hero) { animation-duration: .5s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+::view-transition-image-pair(nidu-hero) { overflow: hidden; border-radius: 18px; }
+::view-transition-old(nidu-hero), ::view-transition-new(nidu-hero) { width: 100%; height: 100%; object-fit: cover; animation-duration: .5s; }
+
+/* ---------- Explorar ---------- */
+#explore .list { position: relative; }
+#explore .card { transition: border-color .15s, box-shadow .15s; will-change: transform; }
+#explore .card .th .thimg { position: absolute; inset: 0; }
+#explore .card .th .thimg > * { width: 100%; height: 100%; display: block; object-fit: cover; }
+#explore .card .tag.vph { position: absolute; left: 6px; bottom: 6px; top: auto; }
+#explore .card .badge.occ { background: var(--navy); color: #fff; }
+#explore .card .meta .ico { color: var(--tone-blue); }
+#explore .card .meta2 .trip .ico { color: var(--tone-gold); }
+#explore #rcount { font-variant-numeric: tabular-nums; }
+#explore .maptoggle { transition: background-color .2s; }
+
+/* Chips con color propio */
+.chip[data-tone] { --t: var(--tone-blue); --t-ink: var(--tone-blue-ink); --t50: var(--blue-50); transition: border-color .2s, background-color .2s, color .2s; }
+.chip[data-tone=good] { --t: var(--tone-good); --t-ink: var(--tone-good); --t50: var(--good-50); }
+.chip[data-tone=gold] { --t: var(--tone-gold); --t-ink: var(--tone-gold-ink); --t50: var(--gold-50); }
+.chip[data-tone=bad] { --t: var(--tone-bad); --t-ink: var(--tone-bad); --t50: var(--bad-50); }
+.chip[data-tone] .ico { color: var(--t); }
+.chip[data-tone]:hover { border-color: var(--t); }
+.chip[data-tone].on { background: var(--t50); border-color: var(--t); color: var(--t-ink); }
+.chip[data-tone].on .ico { color: var(--t-ink); }
+
+/* Barra de comparar (Motion compone el centrado con x: -50%) */
+.cmpbar .cmp-go { background: #fff; color: var(--navy); }
+.cmpbar .cmp-clear { color: #fff; }
+.cmpbar .ico { color: var(--gold); }
+
+/* ---------- Fondo degradado animado (Animate UI) en el panel de acceso ---------- */
+.auth-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.nidu-gradient {
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(circle at 85% 12%, rgba(255, 176, 18, .30), transparent 42%),
+    linear-gradient(120deg, var(--navy) 0%, var(--blue) 32%, var(--navy2) 58%, #0B4FB0 78%, var(--navy) 100%);
+  background-size: 100% 100%, 400% 400%;
+}
+html[data-theme=dark] .nidu-gradient {
+  background-image:
+    radial-gradient(circle at 85% 12%, rgba(255, 176, 18, .22), transparent 42%),
+    linear-gradient(120deg, #050B18 0%, #0A4FB8 32%, #07275C 58%, #0B3A86 78%, #050B18 100%);
+}
+
+/* Texto solo para lectores de pantalla (lo usan los contadores de Animate UI) */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* ---------- Contraste de textos semánticos (mismos colores de marca, tono "ink" para texto) ---------- */
+:root { --good-ink: #0A7048; --mid-ink: #8A5300; --bad-ink: #B3261E; }
+html[data-theme=dark] { --good-ink: var(--good); --mid-ink: var(--mid); --bad-ink: var(--bad); }
+.badge.good, .sbadge.good, .tag.green { color: var(--good-ink); }
+.badge.mid, .sbadge.mid { color: var(--mid-ink); }
+.badge.bad, .sbadge.bad { color: var(--bad-ink); }
+.tag.blue { color: var(--tone-blue-ink); }
+html[data-theme=dark] .btn.pri { background: #0469E6; }
+
+/* Mapa (siempre claro): pines con tono oscuro del mismo color para leer el precio en blanco */
+:root { --pin-good: #0A7048; --pin-mid: #8A5300; --pin-bad: #B3261E; }
+.pin.good { --c: var(--pin-good); } .pin.mid { --c: var(--pin-mid); } .pin.bad { --c: var(--pin-bad); }
+.umark .l { color: var(--navy); }
+.mctl button, .mnote { color: var(--navy); }
