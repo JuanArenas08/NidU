@@ -3,7 +3,8 @@
 /* global S, L, UNIS, TYPES, SVC, ORIG, ZAVG, REV, MAPS, onlyFav, prevView, results, km, fair, zfair, safety,
    rating, cost, zoneStudent, thumb, room, how, busMin, money, initials, agentOf, initMap, uniMarkers, routePath,
    lineOf, drawRoute, paintSteps, busRow, store, regRole, sstep, authUni, agentPay, agentTab, UCOL, studentAuth,
-   agentLoginBody, agentRegBody, paymentBody, bindStudentAuth, cityArt, vfld, pwValid, toast */
+   agentLoginBody, agentRegBody, paymentBody, bindStudentAuth, cityArt, vfld, pwValid, toast,
+   FR, CONTACT_MAIL, myRentals, myTenant, invFrom, zoneComments, myVisits, visitStatus, simulateReply, fmtDate, topbar, go */
 export const G = {
   get S() { return S; },
   get L() { return L; },
@@ -55,4 +56,18 @@ export const G = {
   vfld: (sel, ok) => vfld(sel, ok),
   pwValid: (v) => pwValid(v),
   toast: (t) => toast(t),
+  /* Etapa 3: perfil, amigos, zonas, visitas y mensajes */
+  get FR() { return FR; },
+  get CONTACT_MAIL() { return CONTACT_MAIL; },
+  myRentals: () => myRentals(),
+  myTenant: (l) => myTenant(l),
+  invFrom: (i) => invFrom(i),
+  zoneComments: (z) => zoneComments(z),
+  myVisits: () => myVisits(),
+  visitStatus: (s) => visitStatus(s),
+  simulateReply: (cid, lid) => simulateReply(cid, lid),
+  fmtDate: (d) => fmtDate(d),
+  go: (v) => go(v),
+  /* Vuelve a pintar la barra superior antigua (contadores de mensajes y avisos). */
+  refreshTop: () => { const t = document.getElementById('appTop'); if (t) t.innerHTML = topbar(location.hash.slice(1)); },
 };

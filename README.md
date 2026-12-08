@@ -107,10 +107,16 @@ NidU-web/
    ├─ screens/explore/     Explorar: lista, chips de color, tarjetas, mapa y comparar
    ├─ screens/detail/      Detalle: galería, menú de secciones, bloques, precio y ruta
    ├─ screens/auth/        Inicio de sesión y registro
+   ├─ screens/student/     Perfil, amigos, zonas, visitas y mensajes del estudiante
    ├─ forms/               Tarjeta, vista previa animada, OTP, Delete Button y Rail TOC (StepRail) de Rare UI
    ├─ tutorial/            Tutorial del agente nuevo con el Step Player de Rare UI
    └─ app.css              Transiciones, tonos de acento y contraste
 ```
+
+### Cambios de la v17
+
+- Etapa 3 de la migración a React: perfil, amigos, zonas, visitas y mensajes (detalle en
+  «Migración a React»).
 
 ### Cambios de la v16.1
 
@@ -154,7 +160,12 @@ NidU-web/
    el mapa. **v14.1:** inicio de sesión y registro en React (selector de rol con indicador
    deslizante, pasos con desenfoque, fondo animado). Los formularios internos (correo, datos,
    pago) aún salen de `public/js` con los mismos ids y se migran en la etapa 4.
-3. Perfil del estudiante, amigos, zonas, visitas y mensajes.
+3. **Hecho (v17):** perfil del estudiante, amigos, zonas, visitas y mensajes en React, con estilo de
+   panel (indicadores con número animado, tarjetas que entran con desenfoque y salen al quitarlas).
+   Zonas con filtro por etiqueta y barra de puntaje; visitas con la fecha como calendario; mensajes
+   como bandeja de dos paneles (en celular, un panel a la vez) con respuesta en línea, Enter para
+   enviar, preguntas rápidas y «escribiendo…». Los modales (agregar amigo, invitar, vincularse,
+   opinar de una zona, reprogramar) siguen en `public/js` hasta la etapa 4.
 4. Panel del agente, publicar, pagos, páginas legales y modales; se retira el código antiguo.
 
 Mientras dura la migración, las pantallas antiguas siguen funcionando: React reemplaza

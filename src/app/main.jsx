@@ -1,4 +1,5 @@
-/* Arranque de la app en React (migración por etapas: 1 Explorar, 2 Detalle y acceso).
+/* Arranque de la app en React (migración por etapas: 1 Explorar, 2 Detalle y acceso,
+   3 perfil, amigos, zonas, visitas y mensajes).
    Corre después de public/js: toma Explorar, pone iconos animados en todo el HTML antiguo
    y envuelve el router con transiciones. */
 import { createRoot } from 'react-dom/client';
@@ -12,6 +13,8 @@ import TutorialHost from './tutorial/Tutorial.jsx';
 import Explore from './screens/explore/Explore.jsx';
 import Detail from './screens/detail/Detail.jsx';
 import Auth, { authView } from './screens/auth/Auth.jsx';
+import { Profile, Friends, Zones, Visits, Chats, chatView } from './screens/student/index.js';
+import './screens/student/student.css';
 import { bump, visits } from './store.js';
 import { G } from './legacy.js';
 import { transitionTo, installTabCrossfade, trackCards } from './transitions.js';
@@ -67,6 +70,30 @@ window.renderAuth = (mode) => {
   bump();
 };
 
+/* Etapa 3: pantallas del estudiante. Sin sesión se va a «Ingresar», igual que antes. */
+const studentRoots = {};
+function studentScreen(id, Comp, needsUser = true) {
+  return () => {
+    if (needsUser && !G.S.user) { G.go('ingresar'); return; }
+    if (!studentRoots[id]) {
+      studentRoots[id] = createRoot(document.getElementById(id));
+      flushSync(() => studentRoots[id].render(withMotion(<Comp />)));
+    }
+    bump();
+  };
+}
+window.renderStudentProfile = studentScreen('sprofile', Profile);
+window.renderFriends = studentScreen('friends', Friends);
+window.renderZones = studentScreen('zones', Zones, false);
+window.renderVisits = studentScreen('visits', Visits);
+window.renderChats = studentScreen('chats', Chats);
+/* Abrir una conversación (desde avisos o el detalle) ahora lleva a la bandeja con ese hilo abierto. */
+window.openChat = (id) => {
+  if (!G.S.chats.some((c) => c.id === id)) return;
+  chatView.active = id;
+  if (location.hash === '#mensajes') bump(); else G.go('mensajes');
+};
+
 /* 3. Router con transiciones (crossfade, desenfoque y elemento compartido). */
 const legacyRender = window.render;
 window.removeEventListener('hashchange', legacyRender);
@@ -81,4 +108,6 @@ installCardFields();
 const startView = document.querySelector('.view.on')?.dataset.view;
 if (startView === 'explorar') window.renderExplore();
 if (startView === 'arriendo') window.renderDetail();
+const STUDENT = { perfil: 'renderStudentProfile', amigos: 'renderFriends', zonas: 'renderZones', visitas: 'renderVisits', mensajes: 'renderChats' };
+if (STUDENT[startView]) window[STUDENT[startView]]();
 if (startView === 'registro' || startView === 'ingresar') window.renderAuth(startView === 'ingresar' ? 'login' : 'reg');

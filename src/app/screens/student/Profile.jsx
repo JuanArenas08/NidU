@@ -1,0 +1,165 @@
+/* Perfil del estudiante (etapa 3): cabecera, indicadores, arriendo actual, vinculaciones, historial y cuenta. */
+import { useState } from 'react';
+import { motion } from 'motion/react';
+import { useTick } from '../../store.js';
+import { G } from '../../legacy.js';
+import Icon from '../../icons/Icon.jsx';
+import { Avatar, Kpi, Stars, Thumb, rise } from './shared.jsx';
+
+function Renting({ l, i }) {
+  const t = G.myTenant(l);
+  const mates = t.mates || [];
+  return (
+    <motion.div className="sx-card" {...rise(i)}>
+      <div className="sx-row">
+        <Thumb l={l} size={52} />
+        <div className="sx-grow"><b>{l.t}</b><small>{l.zone} · ${l.price}/mes</small></div>
+        <span className={`badge ${mates.length ? 'blue' : 'good'}`}>{mates.length ? 'Con roomies' : 'Vives solo/a'}</span>
+      </div>
+      <dl className="sx-facts">
+        <div><dt>Desde</dt><dd>{t.since || '—'}</dd></div>
+        <div><dt>Tiempo</dt><dd>{t.months || 0} {t.months === 1 ? 'mes' : 'meses'}</dd></div>
+        <div><dt>{mates.length ? 'Roomies' : 'Compañía'}</dt><dd>{mates.length ? mates.join(', ') : 'Solitario'}</dd></div>
+        <div><dt>Próximo pago</dt><dd>{t.next || '—'}</dd></div>
+      </dl>
+    </motion.div>
+  );
+}
+
+function Account() {
+  const S = G.S;
+  const [phone] = useState(S.user.phone || '');
+  return (
+    <motion.section className="blk sx-side" {...rise(2)} aria-labelledby="sxAcc">
+      <h3 id="sxAcc">Tu cuenta</h3>
+      <div className="fld">
+        <label htmlFor="spPhone">Número de teléfono (para llamadas)</label>
+        <input className="inp" id="spPhone" type="tel" inputMode="numeric" data-phone placeholder="0991234567" defaultValue={phone} autoComplete="tel" />
+        <div className="errtxt">El teléfono debe tener exactamente 10 dígitos (solo números).</div>
+      </div>
+      <button type="button" className="btn pri sm" data-act="savePhone">Guardar teléfono</button>
+      <div className="sx-menu">
+        <button type="button" className="mi" data-act="reportBug"><Icon name="i-x" cls="sm" />Reportar un error</button>
+        <button type="button" className="mi" data-act="support"><Icon name="i-msg" cls="sm" />Contactar a servicio al cliente</button>
+      </div>
+      <p className="mini">Tu nombre y correo vienen de tu cuenta universitaria; si hay un error, escríbenos a {G.CONTACT_MAIL} y lo rectificamos.</p>
+    </motion.section>
+  );
+}
+
+function MailPrefs() {
+  const on = !!G.S.marketing;
+  return (
+    <motion.section className="blk sx-side" id="mailPrefs" {...rise(3)} aria-labelledby="sxMail">
+      <h3 id="sxMail">Preferencias de correo</h3>
+      <div className="switchrow">
+        <div className="t"><b>Novedades y promociones</b><small>Opcional. {on ? 'Hoy estás recibiéndolos.' : 'Hoy no los recibes.'} Puedes cambiarlo cuando quieras.</small></div>
+        <button type="button" className={`sw ${on ? 'on' : ''}`} id="mktSw" data-act="mktToggle" role="switch" aria-checked={on} aria-label="Recibir correos de marketing" />
+      </div>
+      <div className="switchrow">
+        <div className="t"><b>Correos necesarios del servicio</b><small>Confirmaciones, seguridad, visitas, mensajes y avisos de cobro.</small></div>
+        <span className="badge good">Siempre activos</span>
+      </div>
+      <button type="button" className="linkbtn" data-act="unsubMkt">Darse de baja de los correos de marketing</button>
+    </motion.section>
+  );
+}
+
+function MyData() {
+  return (
+    <motion.section className="blk sx-side" id="myData" {...rise(4)} aria-labelledby="sxData">
+      <h3 id="sxData">Privacidad y mis datos</h3>
+      <div className="sx-menu">
+        <button type="button" className="mi" data-act="viewData"><Icon name="i-eye" cls="sm" />Ver mis datos</button>
+        <button type="button" className="mi" data-act="dlData"><Icon name="i-list" cls="sm" />Descargar mis datos (JSON)</button>
+        <button type="button" className="mi sx-danger" data-act="delAcct"><Icon name="i-trash" cls="sm" />Eliminar mi cuenta</button>
+      </div>
+      <p className="mini sx-links">
+        <a href="#privacidad" data-act="go" data-v="privacidad">Política de privacidad</a>
+        <a href="#terminos" data-act="go" data-v="terminos">Términos</a>
+        <button type="button" className="linkbtn" data-act="cPrefs">Cookies y preferencias</button>
+      </p>
+    </motion.section>
+  );
+}
+
+export default function Profile() {
+  useTick();
+  const S = G.S;
+  if (!S.user) return null;
+  const name = S.user.name;
+  const from = (G.ORIG[S.orig] || G.ORIG.otra).n;
+  const uni = G.UNIS[S.uni].n;
+  const rt = S.myRating;
+  const ren = G.myRentals();
+  const pend = S.links.filter((x) => x.status !== 'done');
+  const revCount = S.myHistory.filter((h) => h.r).length;
+
+  return (
+    <div className="sx">
+      <div className="crumb">
+        <button type="button" data-act="go" data-v="explorar"><Icon name="i-back" cls="sm" />Volver a explorar</button>
+      </div>
+      <motion.header className="sx-hero" {...rise(0)}>
+        <Avatar name={name} size={76} />
+        <div className="sx-grow">
+          <div className="sx-hero-name"><h1>{name}</h1><span className="badge good"><Icon name="i-shield" cls="xs" />Cuenta universitaria</span></div>
+          <p>Viene de {from} · estudia en {uni}</p>
+          <div className="sx-rate"><Stars v={rt.v} cls="sm" /><b>{rt.v}</b><span>que te dan los arrendadores ({rt.n})</span></div>
+        </div>
+      </motion.header>
+
+      <div className="sx-kpis">
+        <Kpi icon="i-home" value={ren.length} label="Arrendando ahora" i={1} />
+        <Kpi icon="i-building" value={S.myHistory.length} label="Lugares" tone="gold" i={2} />
+        <Kpi icon="i-star" value={revCount} label="Opiniones" tone="good" i={3} />
+        <Kpi icon="i-users" value={S.friends.size} label="Amigos" tone="violet" i={4} />
+      </div>
+
+      <div className="sx-grid">
+        <div className="sx-main">
+          <motion.section className="blk" {...rise(2)} aria-labelledby="sxRent">
+            <h3 id="sxRent">Dónde estás arrendando</h3>
+            {ren.length
+              ? ren.map((l, i) => <Renting key={l.id} l={l} i={i} />)
+              : <p className="sx-muted">Ahora mismo no estás arrendando. Cuando te vincules a un arriendo, aparecerá aquí con quién vives y hasta cuándo.</p>}
+          </motion.section>
+
+          {pend.length > 0 && (
+            <motion.section className="blk sx-accent" {...rise(3)} aria-labelledby="sxLinks">
+              <h3 id="sxLinks">Solicitudes de vinculación <span className="count">{pend.length}</span></h3>
+              {pend.map((x) => {
+                const l = G.L.find((z) => z.id === x.lid);
+                return (
+                  <div className="sx-row sx-card" key={x.id}>
+                    <Thumb l={l} />
+                    <div className="sx-grow"><b>{l.t}</b><small>{G.agentOf(l).n} quiere vincularte. Sigue los pasos para pagar y subir el comprobante.</small></div>
+                    <button type="button" className="btn pri sm" data-act="linkWiz" data-id={x.id}>Continuar<Icon name="i-chev" cls="sm" /></button>
+                  </div>
+                );
+              })}
+            </motion.section>
+          )}
+
+          <motion.section className="blk" {...rise(4)} aria-labelledby="sxHist">
+            <h3 id="sxHist">Historial de arriendos y tus reseñas</h3>
+            <ol className="sx-timeline">
+              {S.myHistory.map((h, i) => (
+                <li key={i}>
+                  <div className="sx-row"><div className="sx-grow"><b>{h.t}</b><small>{h.dur}</small></div>
+                    {h.r ? <Stars v={h.r} /> : <span className="sx-muted sx-small">Sin reseña</span>}</div>
+                  {h.t2 && <p>{h.t2}</p>}
+                </li>
+              ))}
+            </ol>
+          </motion.section>
+        </div>
+        <aside className="sx-aside">
+          <Account />
+          <MailPrefs />
+          <MyData />
+        </aside>
+      </div>
+    </div>
+  );
+}
