@@ -28,7 +28,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
   case 'logout':S.user=null;S.preview=false;store();toast('Sesión cerrada');go('inicio');break;
   case 'switchRole':S.user.role=S.user.role==='agente'?'estudiante':'agente';if(S.user.role==='agente'&&!S.verif)S.verif='ok';if(S.user.role==='agente'&&!S.subscribed&&!S.subUntil){S.subscribed=true;S.subRenew=inDays(PLAN_FREE_DAYS).toISOString();}if(S.user.role==='agente'&&!S.payMethod)S.payMethod={brand:'VISA',last4:'4242',exp:'08/29',kind:'credito',demo:true};store();go(S.user.role==='agente'?'agente':'explorar');break;
   case 'favs':onlyFav=true;$('#menu').classList.remove('on');go('explorar');break;
-  case 'budget':e.preventDefault();$('#menu')?.classList.remove('on');modal(`${mhead(`Tu presupuesto mensual`)}<div class="mb"><div class="budget" style="margin:0"><div class="v" id="mbv">$${S.budget}<small> /mes</small></div><input class="rng" id="mb" type="range" min="80" max="400" step="5" value="${S.budget}" style="--p:${(S.budget-80)/320*100}%"><div class="minmax"><span>$80</span><span>$400</span></div></div><p style="color:var(--ink2);font-size:13.5px;margin-top:12px">Usamos tu presupuesto para decirte si cada arriendo es justo, promedio o caro para ti.</p></div><div class="mf"><button class="btn pri" data-act="saveBudget">Guardar</button></div>`);const r=$('#mb');r.oninput=()=>{$('#mbv').innerHTML=`$${r.value}<small> /mes</small>`;r.style.setProperty('--p',(r.value-80)/320*100+'%');};break;
+  case 'budget':e.preventDefault();$('#menu')?.classList.remove('on');modal(`${mhead(`Tu presupuesto mensual`)}<div class="mb"><div data-island="budget" class="bp-host" data-id="mb" data-value="${S.budget}"></div><p style="color:var(--ink2);font-size:13.5px;margin-top:12px">Usamos tu presupuesto para decirte si cada arriendo es justo, promedio o caro para ti.</p></div><div class="mf"><button class="btn pri" data-act="saveBudget">Guardar</button></div>`);break;
   case 'saveBudget':S.budget=+$('#mb').value;store();closeModal();toast(`Presupuesto actualizado a $${S.budget}`);render();break;
   case 'close':closeModal();break;
   case 'openL':{const l=L.find(x=>x.id===id);if(!l)return;S.sel=l;S.dir='ida';l.views++;$('#menu')?.classList.remove('on');closeModal();go('arriendo');break;}
@@ -81,7 +81,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
   case 'addFriend':addFriendModal();break;
   case 'addFr2':S.friends.add(a.dataset.k);store();closeModal();toast('Amigo agregado');if(location.hash==='#amigos')renderFriends();break;
   case 'rmFriend':S.friends.delete(a.dataset.k);store();renderFriends();break;
-  case 'inviteFriend':inviteModal(a.dataset.k);break;
+  case 'inviteFriend':{const f=FR[a.dataset.k];if(f&&f.renting){toast(`${f.n.split(' ')[0]} ya está arrendando (${f.renting.where}, hasta ${f.renting.until}). Podrás invitarle cuando termine su contrato`,'warning');break;}inviteModal(a.dataset.k);break;}
   case 'shareRent':if(isRenting()){toast('Ya tienes un arriendo activo. Solo puedes tener uno a la vez');break;}shareModal(id);break;
   case 'shInv':createInvite(a.dataset.k,id);break;
   case 'shOpen':createOpen(id);break;
@@ -119,6 +119,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
   case 'cancelSub2':{S.subUntil=subRenewDate().toISOString();S.subscribed=false;store();closeModal();toast('Suscripción cancelada. No se te cobrará la renovación');if(location.hash==='#agente')renderAgent();break;}
   case 'reSub':reSubModal();break;
   case 'reSub2':{S.subscribed=true;S.subUntil=null;S.subRenew=inDays(PLAN_FREE_DAYS).toISOString();store();closeModal();toast('Suscripción reactivada');if(location.hash==='#agente')renderAgent();break;}
+  case 'prevInfo':toast('Modo prueba: estás viendo NidU con datos de ejemplo. Crea tu cuenta o inicia sesión para guardar tus favoritos y escribir a los agentes','info');break;
   case 'agentGo':$('#menu')?.classList.remove('on');S.aTab=a.dataset.t;if(location.hash==='#agente')renderAgent();else go('agente');break;
   case 'agentPerfil':$('#menu')?.classList.remove('on');S.aTab='perfil';go('agente');break;
   case 'cPrefs':e.preventDefault();$('#menu')?.classList.remove('on');consentModal();break;

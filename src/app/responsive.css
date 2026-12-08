@@ -109,3 +109,15 @@
   #explore .card .cmpb { top: 50px; }
   #explore .results, #explore .list { padding-bottom: 84px; }
 }
+
+/* v22 · «Modo prueba»: en PC, pastilla con texto; en celular, solo el ojo (al tocarlo explica qué es)
+   y la universidad gana espacio para que «ESPOL» se lea completo. */
+.prevbadge { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; flex: none;
+  background: var(--gold-50); color: var(--on-gold); font-weight: 700; font-size: 12.5px; cursor: pointer; }
+.prevbadge:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+@media (max-width: 640px) {
+  .prevbadge { width: 40px; height: 40px; padding: 0; justify-content: center; }
+  .prevbadge .prevbadge-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .top .unisel { flex-shrink: 0; }
+  .top .unisel b { white-space: nowrap; font-size: 14px !important; }
+}

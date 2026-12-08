@@ -42,7 +42,7 @@ function Account() {
       <button type="button" className="btn pri sm" data-act="savePhone">Guardar teléfono</button>
       <PayMethod />
       <div className="sx-menu">
-        <button type="button" className="mi" data-act="reportBug"><Icon name="i-x" cls="sm" />Reportar un error</button>
+        <button type="button" className="mi sx-report" data-act="reportBug"><Icon name="i-x" cls="sm" />Reportar un error</button>
         <button type="button" className="mi" data-act="support"><Icon name="i-msg" cls="sm" />Contactar a servicio al cliente</button>
       </div>
       <p className="mini">Tu nombre y correo vienen de tu cuenta universitaria; si hay un error, escríbenos a {G.CONTACT_MAIL} y lo rectificamos.</p>

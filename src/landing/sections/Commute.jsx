@@ -1,6 +1,7 @@
 /* Tiempo de viaje: panel tipo dashboard con promedios de varias ciudades y de todas las universidades.
    Un solo color de acento (dorado = vivir cerca); el resto en tonos neutros para no saturar. */
-import { motion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import { motion, useInView } from 'motion/react';
 import { CountingNumber } from '@animate-ui/react/primitives/texts/counting-number';
 import { EASE, rise } from '../motion.js';
 import { CLASS_DAYS, COMMUTE_ORIGINS, FAR_AVG_MIN, NEAR_AVG_MIN, SAVED_MIN, UNI_COUNT } from '../data.js';
@@ -22,7 +23,25 @@ function Kpi({ value, unit, label, delay = 0, accent }) {
   );
 }
 
+/* Las barras se activan una sola vez para todo el gráfico. Además de «en pantalla», se revisa si el gráfico
+   ya quedó arriba (por un desplazamiento rápido o al recargar a media página): así nunca se quedan vacías. */
+function useShown(ref) {
+  const inView = useInView(ref, { once: true, amount: 0.1 });
+  const [past, setPast] = useState(false);
+  useEffect(() => {
+    if (past) return undefined;
+    const check = () => { const r = ref.current?.getBoundingClientRect(); if (r && r.top < innerHeight * 0.95) setPast(true); };
+    check();
+    addEventListener('scroll', check, { passive: true });
+    addEventListener('resize', check);
+    return () => { removeEventListener('scroll', check); removeEventListener('resize', check); };
+  }, [ref, past]);
+  return inView || past;
+}
+
 export default function Commute() {
+  const chart = useRef(null);
+  const shown = useShown(chart);
   return (
     <section className="lp-tile lp-pad" aria-labelledby="commute-h">
       <div className="lp-wrap">
@@ -38,7 +57,7 @@ export default function Commute() {
             <Kpi value={NEAR_AVG_MIN} unit="min" label={`al día viviendo cerca (promedio de ${UNI_COUNT} universidades)`} delay={0.12} />
           </div>
 
-          <figure className="lp-chart" aria-label={`Minutos de bus al día. Promedio lejos: ${hm(FAR_AVG_MIN)}. Viviendo cerca: ${NEAR_AVG_MIN} min.`}>
+          <figure ref={chart} className="lp-chart" aria-label={`Minutos de bus al día. Promedio lejos: ${hm(FAR_AVG_MIN)}. Viviendo cerca: ${NEAR_AVG_MIN} min.`}>
             <div className="lp-chart-grid" aria-hidden="true">
               {TICKS.map((t) => <span key={t} style={{ left: `${(t / MAX) * 100}%` }}>{t === 0 ? '0' : `${t / 60} h`}</span>)}
             </div>
@@ -47,10 +66,11 @@ export default function Commute() {
                 <li key={r.key} className={r.near ? 'is-near' : ''}>
                   <span className="lp-bar-label">{r.near ? r.name : `Desde ${r.name}`}</span>
                   <div className="lp-bar-track">
-                    <motion.i initial={{ scaleX: 0, filter: 'blur(4px)' }} whileInView={{ scaleX: r.min / MAX, filter: 'blur(0px)' }}
-                      viewport={{ once: true, margin: '-10% 0px' }} transition={{ duration: 1.1, ease: EASE, delay: 0.1 + i * 0.08 }} />
+                    <motion.i initial={{ scaleX: 0, filter: 'blur(4px)' }}
+                      animate={shown ? { scaleX: r.min / MAX, filter: 'blur(0px)' } : { scaleX: 0, filter: 'blur(4px)' }}
+                      transition={{ duration: 1.1, ease: EASE, delay: 0.1 + i * 0.08 }} />
                   </div>
-                  <b className="lp-bar-val lp-num"><CountingNumber number={r.min} inView inViewOnce transition={{ stiffness: 60, damping: 20 }} /> min</b>
+                  <b className="lp-bar-val lp-num"><CountingNumber number={shown ? r.min : 0} transition={{ stiffness: 60, damping: 20 }} /> min</b>
                 </li>
               ))}
             </ul>

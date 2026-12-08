@@ -88,7 +88,7 @@ const S={user:null,uni:'espol',budget:180,notify:true,fav:new Set([3]),sel:null,
    {t:'Novedades de NidU',s:'Lo nuevo para agentes en esta versión',h:'hoy',k:'app',r:'agente',d:[['i-grid','Panel renovado con indicadores y gráfico de vistas.'],['i-camera','Al publicar puedes quitar fotos y ves la vista previa fija.'],['i-check','Registro por pasos y tutorial para tu primer arriendo.'],['i-phone','Mejor en celular: tus arriendos se ven como tarjetas.']]},
    {t:'Comparar arriendos',s:'Compara hasta 3 arriendos lado a lado',h:'hace 1 semana',k:'app',r:'estudiante',d:[['i-list','Toca el ícono de lista en una tarjeta para agregarla.'],['i-swap','Ves precio, distancia, bus y seguridad en una sola tabla.']]}],
   msgs:[{n:'Juan Pablo Arenas',ini:'JP',col:'#0469E6',lid:1,m:'Hola, ¿la habitación sigue disponible? Soy estudiante foráneo y entro a ESPOL este semestre.',h:'10:24',u:true},{n:'José Andrade',ini:'JA',col:'#2F8F6B',lid:2,m:'¿Se puede visitar el sábado en la mañana?',h:'ayer',u:true},{n:'Valentina Cruz',ini:'VC',col:'#7C5CC4',lid:10,m:'¿El precio incluye el internet?',h:'lun',u:false}],
-  friends:new Set(['dome','mateo']),
+  friends:new Set(['dome','kevin']), /* uno arrendando y otro libre, para mostrar los dos casos al invitar */
   invites:[{id:1,lid:5,from:'valen',to:'me',status:'pending',h:'hace 1 h'}],
   links:[],
   groups:[],

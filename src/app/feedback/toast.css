@@ -35,3 +35,19 @@ html[data-theme=dark] .tst-card { box-shadow: 0 1px 1px rgba(0, 0, 0, .3), 0 8px
   body:has(#ov.on) .tst-stack { top: calc(12px + env(safe-area-inset-top)); bottom: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .tst-spin { animation-duration: 2s; } }
+
+/* Swipe Toast con «Deshacer» (React Bits) en los colores de NidU */
+.nidu-swipe { --st-offset: 24px; font-size: 14px; }
+.nidu-swipe .swipe-toast__card { border: 1px solid var(--line); box-shadow: 0 14px 40px rgba(7, 27, 63, .18); padding: 12px 12px 12px 14px; gap: 12px; }
+.nidu-swipe .swipe-toast__icon { display: grid; }
+.nidu-swipe .swipe-toast__title { font-weight: 700; color: var(--head); }
+.nidu-swipe .swipe-toast__desc { color: var(--ink2); }
+.nidu-swipe .swipe-toast__action { background: #0469E6; color: #fff; font-weight: 700; border-radius: 10px; min-height: 38px; padding: 0 14px; }
+.nidu-swipe .swipe-toast__action:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+@media (max-width: 600px) {
+  .nidu-swipe[data-inline='false'] { left: 12px; right: 12px; width: auto; bottom: calc(84px + env(safe-area-inset-bottom)); }
+}
+.nidu-swipe .swipe-toast__icon { width: 36px; height: 36px; display: block; }
+.nidu-swipe .swipe-toast__icon .tst-glyph svg { width: 18px; height: 18px; }
+.nidu-swipe .swipe-toast__action { height: auto; font-size: 13.5px; }
+.nidu-swipe .swipe-toast__close { width: 32px; height: 32px; }

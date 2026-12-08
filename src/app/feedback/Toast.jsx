@@ -7,6 +7,7 @@
    https://rareui.com en Créditos y licencias. Este aviso no debe quitarse. */
 import { useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import SwipeToast from '../kit/reactbits/SwipeToast.jsx';
 import './toast.css';
 
 const POP = { type: 'spring', stiffness: 520, damping: 30 };
@@ -125,10 +126,35 @@ function ToastCard({ t }) {
 
 const subscribe = (f) => { subs.add(f); return () => subs.delete(f); };
 
+/* ---------- aviso con «Deshacer» (Swipe Toast de React Bits + ícono de Rare UI) ----------
+   Un solo aviso a la vez, abajo. Se descarta deslizándolo hacia abajo, con la X o al terminar la barra. */
+let undoItem = null;
+const undoSubs = new Set();
+const emitUndo = () => undoSubs.forEach((f) => f());
+export function showUndo({ title, description, onUndo, duration = 8000 }) {
+  undoItem = { title, description, onUndo, duration, key: ++seq };
+  emitUndo();
+}
+const subscribeUndo = (f) => { undoSubs.add(f); return () => undoSubs.delete(f); };
+
+function UndoHost() {
+  const u = useSyncExternalStore(subscribeUndo, () => undoItem);
+  if (!u) return null;
+  return (
+    <SwipeToast key={u.key} className="nidu-swipe" title={u.title} description={u.description}
+      icon={<ToastIcon type="success" />} actionLabel="Deshacer" onAction={() => u.onUndo?.()}
+      onClose={() => { if (undoItem?.key === u.key) { undoItem = null; emitUndo(); } }}
+      duration={u.duration} background="var(--surface)" color="var(--head)" fuseColor="var(--blue)"
+      width={400} radius={18} closeButton />
+  );
+}
+
 export default function Toaster() {
   const list = useSyncExternalStore(subscribe, () => items);
   const reduced = useReducedMotion();
   return (
+    <>
+    <UndoHost />
     <section className="tst-stack" aria-label="Avisos">
       <ol role="status" aria-live="polite">
         <AnimatePresence initial={false}>
@@ -144,6 +170,7 @@ export default function Toaster() {
         </AnimatePresence>
       </ol>
     </section>
+    </>
   );
 }
 
@@ -165,6 +192,13 @@ export function installToasts() {
       if (opts.fail) {
         show('error', opts.failTitle || 'Ocurrió un error', { id, description: opts.failText || 'No pudimos completar la acción. Inténtalo de nuevo.' });
         opts.onFail?.();
+        return;
+      }
+      if (opts.undo) {
+        /* Con opción de deshacer: el aviso de carga se cambia por el Swipe Toast con «Deshacer». */
+        dismiss(id);
+        showUndo({ title: opts.okText || 'Listo', description: opts.okText2, onUndo: opts.undo, duration: opts.undoMs });
+        setTimeout(() => opts.onDone?.(), 120);
         return;
       }
       show('success', opts.okText || 'Listo', { id, description: opts.okText2 || 'Proceso completado con éxito.' });

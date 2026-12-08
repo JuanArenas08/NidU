@@ -28,6 +28,8 @@ export const G = {
   get UCOL() { return UCOL; },
   results: () => results(),
   km: (l) => km(l),
+  kmTo: (l, u) => km(l, u),
+  visibleL: () => visible(),
   fair: (p) => fair(p),
   zfair: (p, z) => zfair(p, z),
   safety: (z) => safety(z),

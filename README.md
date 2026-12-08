@@ -121,6 +121,15 @@ NidU-web/
    └─ app.css              Transiciones, tonos de acento y contraste
 ```
 
+### Cambios de la v22
+- **Celular, barra superior:** «Modo prueba» queda como un ícono de ojo (al tocarlo explica qué es) y la universidad se lee completa. En PC sigue la pastilla con texto.
+- **Aviso con «Deshacer»** (Swipe Toast de React Bits con el ícono animado de los avisos de Rare UI): al publicar un arriendo aparece «¡Arriendo publicado!» con «Deshacer», que lo retira y devuelve el formulario con todo lo escrito. Se descarta deslizándolo hacia abajo.
+- **Presupuesto animado** (`src/app/kit/BudgetPicker.jsx`, ilustración propia): la casita de NidU con monedas que suben o bajan con el monto y una casita por cada arriendo cercano que se enciende si entra en tu presupuesto. En el registro del estudiante y en «Tu presupuesto mensual».
+- **Eliminar cuenta:** solo «Mantén presionado para eliminar», con una ilustración propia animada (la casita triste con un signo de pregunta, `src/app/kit/ByeArt.jsx`).
+- **Amigos:** Kevin Mora (sin arriendo) reemplaza a Mateo en los amigos de ejemplo. Invitar a alguien que ya arrienda muestra un aviso en lugar de la ventana.
+- **Perfil:** «Reportar un error» en rojo suave.
+- **Portada:** las barras de «Recupera horas de tu semana» ya no se quedan vacías. Antes cada barra esperaba verse en pantalla con ancho cero; ahora el gráfico completo se activa una vez, también si ya pasó de largo.
+
 ### Cambios de la v21
 - **Componentes nuevos** (código copiado de sus repositorios y adaptado, en `src/app/kit/`):
   - **Hold Button** (React Bits): eliminar la cuenta se confirma manteniendo presionado.
