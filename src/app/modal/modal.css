@@ -1,0 +1,12 @@
+/* Entrada y salida de las ventanas emergentes con desenfoque de movimiento. */
+.ov { transition: background-color .2s, backdrop-filter .2s; }
+.ov.on { animation: nidu-ov-in .22s ease both; }
+.ov.on .modal.enter { animation: nidu-modal-in .34s cubic-bezier(.16, 1, .3, 1) both; }
+.ov.closing { animation: nidu-ov-out .19s ease both; }
+.ov.closing .modal { animation: nidu-modal-out .19s ease both; }
+.modal:focus { outline: none; }
+@keyframes nidu-ov-in { from { background-color: rgba(7, 27, 63, 0); backdrop-filter: blur(0); } }
+@keyframes nidu-ov-out { to { background-color: rgba(7, 27, 63, 0); backdrop-filter: blur(0); } }
+@keyframes nidu-modal-in { from { opacity: 0; transform: translateY(14px) scale(.96); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes nidu-modal-out { to { opacity: 0; transform: translateY(8px) scale(.97); filter: blur(6px); } }
+@media (prefers-reduced-motion: reduce) { .ov.on, .ov.on .modal.enter, .ov.closing, .ov.closing .modal { animation: none; } }

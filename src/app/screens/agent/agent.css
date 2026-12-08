@@ -1,0 +1,104 @@
+/* Panel del agente (etapa 4). Reutiliza .anav, .amain, .stats y .two del sistema y les suma
+   indicador deslizante, gráfico con colores del tema, filas de arriendos responsivas y pestañas en celular. */
+.anav > button { position: relative; padding: 0; }
+.anav .ag-tab { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; }
+.anav button.on { background: none; }
+.anav button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.ag-pill { position: absolute; inset: 0; border-radius: 12px; background: var(--blue-50); }
+.anav .count.soft { background: var(--blue-50); color: var(--tone-blue-ink); }
+.anav button.on .count.soft { background: var(--surface); }
+.anav .plan-k { opacity: .7; font-weight: 700; letter-spacing: .08em; font-size: 11px; }
+.anav .plan .k small { font-size: 13px; opacity: .7; font-family: var(--bf); }
+.anav .plan-l { opacity: .85; display: block; margin-top: 2px; }
+
+.amain .ahead h1 { font: 900 clamp(26px, 3vw, 32px)/1.1 var(--hf); color: var(--head); letter-spacing: -.025em; }
+.ag-state { display: flex; gap: 6px; align-items: center; font-weight: 700; font-size: 13px; margin-top: 6px; }
+.ag-state.good { color: var(--good-ink); } .ag-state.mid { color: var(--mid-ink); }
+.ag-vt { font-size: 13px; }
+.ag-h3s { font-size: 13px; color: var(--ink3); font-family: var(--bf); font-weight: 600; }
+.stats .k { font-variant-numeric: tabular-nums; }
+.stats .tr { color: var(--ink3); font-weight: 600; }
+
+/* Gráfico */
+.ag-chart rect { fill: color-mix(in srgb, var(--blue) 22%, var(--surface)); }
+.ag-chart rect.hi { fill: var(--blue); }
+.ag-chart .v { font: 700 12px var(--bf); fill: var(--ink2); }
+.ag-chart .d { font: 500 12px var(--bf); fill: var(--ink3); }
+
+/* Mensajes del agente */
+.ag-msg { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 12px; border-radius: 14px; transition: background-color .15s; }
+.ag-msg:hover { background: var(--bg); }
+.ag-msg:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.ag-msg .sx-row { justify-content: space-between; }
+.ag-msg .sx-row small { margin: 0; }
+.ag-msg.unread .sx-row b::after { content: ""; display: inline-block; width: 8px; height: 8px; background: var(--blue); border-radius: 50%; margin-left: 6px; vertical-align: middle; }
+
+/* Filas de arriendos: tabla en PC, tarjetas en celular */
+.ag-rows { display: grid; }
+.ag-rowi { display: grid; grid-template-columns: minmax(0, 2.4fr) 110px 110px 150px auto; gap: 14px; align-items: center; padding: 12px 4px; border-top: 1px solid var(--line); }
+.ag-rowi:first-child { border-top: 0; }
+.ag-l { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.ag-l b { display: block; font-size: 14.5px; color: var(--head); }
+.ag-l small { color: var(--ink3); font-size: 12.5px; }
+.ag-price { display: grid; gap: 4px; justify-items: start; }
+.ag-price b { font: 800 16px var(--hf); color: var(--head); }
+.ag-int { display: flex; gap: 12px; color: var(--ink2); font-size: 13px; font-weight: 600; }
+.ag-int span { display: inline-flex; align-items: center; gap: 4px; }
+.ag-sw { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: var(--ink2); cursor: pointer; }
+.ag-acts { display: flex; gap: 6px; justify-content: flex-end; align-items: center; }
+
+/* Perfil del agente */
+.ag-prof h2 { font: 800 24px var(--hf); color: var(--head); }
+.ag-prof-h small { color: var(--ink2); font-size: 14px; display: block; margin-top: 4px; }
+.ag-prof .sx-av { border-radius: 18px; }
+.ag-bio { color: var(--ink2); margin-top: 14px; }
+.ag-mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0 4px; }
+.ag-mini > div { background: var(--bg); border-radius: 14px; padding: 12px; text-align: center; }
+.ag-mini b { display: block; font: 900 22px var(--hf); color: var(--head); }
+.ag-mini small { color: var(--ink3); font-size: 12.5px; }
+.ag-sub { font-size: 17px !important; margin: 22px 0 12px !important; }
+.ag-contact { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; color: var(--ink2); font-size: 14.5px; }
+.ag-contact li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ag-contact .ico { color: var(--tone-blue-ink); flex: none; }
+.ag-items { display: grid; gap: 10px; }
+.ag-items .sx-card + .sx-card { margin-top: 0; }
+.ag-subtext { margin: 12px 0; font-size: 13.5px; }
+
+@media (max-width: 1180px) {
+  .ag-rowi { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "l st acts" "l price int"; }
+  .ag-l { grid-area: l; } .ag-st { grid-area: st; } .ag-acts { grid-area: acts; } .ag-price { grid-area: price; display: flex; align-items: center; gap: 8px; } .ag-int { grid-area: int; }
+}
+@media (max-width: 600px) {
+  .amain .ahead .btn { width: 100%; justify-content: center; }
+  .ag-rowi { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "l l" "price st" "int acts"; padding: 14px 0; gap: 10px; }
+  .ag-mini { grid-template-columns: repeat(2, 1fr); }
+  .ag-chart .v, .ag-chart .d { font-size: 16px; }
+}
+
+/* Publicar */
+[data-view=publicar] .wrap { max-width: 1180px; }
+.pubgrid .preview { position: sticky; top: 88px; }
+.pub-main .blk { margin-bottom: 18px; }
+.photos .add { cursor: pointer; font: inherit; font-weight: 700; font-size: 13px; }
+.photos .add:disabled { opacity: .45; cursor: not-allowed; }
+.photos .add:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.photos .ph-demo { opacity: .55; }
+.photos .ph-demo > svg { width: 100%; height: 100%; display: block; }
+.ph-x { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(7, 27, 63, .7); color: #fff; backdrop-filter: blur(4px); opacity: 0; transition: opacity .15s; }
+.ph:hover .ph-x, .ph-x:focus-visible { opacity: 1; }
+@media (hover: none) { .ph-x { opacity: 1; } }
+.pub-note { margin-top: 12px; }
+.pub-doctext { font-size: 13.5px; margin-bottom: 12px; }
+.pub-prevnote { margin: -8px 0 12px; }
+.pub-prev .card { pointer-events: none; }
+.typegrid button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+@media (max-width: 1000px) { .pubgrid .preview { position: static; } }
+
+/* Detalles del panel */
+.anav .plan .ring { position: absolute; border-radius: 50%; border: 22px solid rgba(255, 255, 255, .06); pointer-events: none; }
+.two > * { min-width: 0; }
+.ag-prof .sx-quotes .sx-row { flex-wrap: wrap; row-gap: 2px; }
+/* Contraste AA en textos azules y de aviso sobre fondos suaves */
+.photos .add, .typegrid button.on { color: var(--tone-blue-ink); }
+.hintbox.good { color: var(--good-ink); } .hintbox.mid { color: var(--mid-ink); } .hintbox.bad { color: var(--bad-ink); }

@@ -108,10 +108,37 @@ NidU-web/
    ├─ screens/detail/      Detalle: galería, menú de secciones, bloques, precio y ruta
    ├─ screens/auth/        Inicio de sesión y registro
    ├─ screens/student/     Perfil, amigos, zonas, visitas y mensajes del estudiante
+   ├─ screens/agent/       Panel del agente, su perfil y publicar o editar un arriendo
+   ├─ screens/legal/       Quiénes somos, Privacidad, Términos y Créditos
+   ├─ modal/               Entrada, salida y foco de las ventanas emergentes
+   ├─ responsive.css       Ajustes de celular, tablet y pantallas táctiles (auditoría v18.1)
+   ├─ mobileNav.js         Menú desplegable de la portada en celular y tablet
    ├─ forms/               Tarjeta, vista previa animada, OTP, Delete Button y Rail TOC (StepRail) de Rare UI
    ├─ tutorial/            Tutorial del agente nuevo con el Step Player de Rare UI
    └─ app.css              Transiciones, tonos de acento y contraste
 ```
+
+### Cambios de la v18.1 (revisión de diseño adaptable)
+
+Auditoría automática de todas las pantallas y ventanas en 360, 390, 768, 1024 y 1366 px
+(desbordes, textos que se salen, objetivos táctiles y contraste), más revisión visual. Cambios:
+
+- Portada: botón de menú en celular y tablet con los enlaces y «Iniciar sesión» (antes no había
+  forma de iniciar sesión desde el celular).
+- Ventanas emergentes: en celular salen desde abajo como hoja, con los botones fijos al final y a
+  todo el ancho; en PC el pie de botones también queda fijo al desplazarse.
+- Las estrellas al opinar de un arriendo o una zona ahora se pintan al elegir (antes quedaban vacías).
+- Detalle en tablet horizontal (1024 px): la tarjeta de precio ya no se sale de la pantalla.
+- Barra superior: sin desborde en tablet; «Iniciar sesión» pasa al menú de la cuenta.
+- Zonas: el nombre de la zona ya no se sale de la tarjeta.
+- Publicar en celular: el botón «Publicar arriendo» queda fijo abajo; tipos en dos columnas.
+- Pantallas táctiles: botones, íconos, pestañas y enlaces de al menos 40–44 px.
+- Contraste AA en la cifra dorada de «Recupera horas de tu semana».
+
+### Cambios de la v18
+
+- Etapa 4 de la migración a React: panel del agente, publicar, páginas legales y ventanas
+  emergentes (detalle en «Migración a React»). Se retiró el código antiguo de esas pantallas.
 
 ### Cambios de la v17
 
@@ -166,7 +193,15 @@ NidU-web/
    como bandeja de dos paneles (en celular, un panel a la vez) con respuesta en línea, Enter para
    enviar, preguntas rápidas y «escribiendo…». Los modales (agregar amigo, invitar, vincularse,
    opinar de una zona, reprogramar) siguen en `public/js` hasta la etapa 4.
-4. Panel del agente, publicar, pagos, páginas legales y modales; se retira el código antiguo.
+4. **Hecho (v18):** panel del agente (menú con indicador deslizante, saludo según la hora, indicadores
+   con número animado, gráfico de vistas que crece con colores del tema, filas de arriendos que en
+   celular se vuelven tarjetas, perfil y suscripción), publicar y editar (vista previa fija, quitar
+   fotos, aviso de precio animado, mapa), y las páginas legales y «Quiénes somos» (pestañas con
+   indicador e índice lateral con el riel de Rare UI que sigue la lectura). Las ventanas emergentes
+   entran y salen con desenfoque, atrapan el foco con Tab y lo devuelven al cerrar. Las funciones
+   antiguas que pintaban estas pantallas y las de la etapa 3 se retiraron de `public/js/ui.js`
+   (quedan vacías con una nota que apunta al archivo de React). Siguen en `public/js` la lógica de
+   datos, las acciones (`data-act`) y el contenido de las ventanas emergentes.
 
 Mientras dura la migración, las pantallas antiguas siguen funcionando: React reemplaza
 `renderExplore`/`paintResults`/`paintCmp` y reutiliza los ayudantes de `public/js`.

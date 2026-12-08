@@ -1,0 +1,27 @@
+/* Páginas legales y Quiénes somos (etapa 4): documento centrado y, en pantallas anchas, índice con el
+   riel de Rare UI que sigue la lectura. En pantallas angostas queda el índice dentro del documento. */
+.legal-top { max-width: 1120px; }
+.lg-lay { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 860px) 220px; gap: 28px; justify-content: center; padding: 0 20px; }
+.lg-lay .legal-doc { margin: 0 0 18px; max-width: none; }
+.lg-side { position: relative; }
+.lg-rail { position: sticky; top: 24px; padding: 16px 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); }
+.lg-rail .srail-btn { font-size: 13.5px; padding: 6px 8px 6px 26px; }
+.srail-free .srail-list li .srail-btn:not(:disabled) { cursor: pointer; opacity: .7; }
+.srail-free .srail-list li .srail-btn:not(:disabled):hover { opacity: 1; }
+.lg-toc-inline { display: none; }
+
+.lg-tabs a { position: relative; isolation: isolate; }
+.lg-tabs a.on { background: none; border-color: transparent; }
+.lg-tabs a > span { position: relative; z-index: 1; }
+.lg-pill { position: absolute; inset: -1.5px; border-radius: 999px; background: var(--blue-50); border: 1.5px solid var(--blue-100); z-index: 0; }
+.lg-tabs a.on { color: var(--tone-blue-ink); }
+.legal-sec h2:focus { outline: none; }
+.legal-sec h2:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: 6px; }
+.legal-foot { max-width: 1120px; }
+
+@media (max-width: 1180px) {
+  .lg-lay { grid-template-columns: minmax(0, 860px); }
+  .lg-side { display: none; }
+  .lg-toc-inline { display: block; }
+}
+@media (max-width: 600px) { .lg-lay { padding: 0; } }

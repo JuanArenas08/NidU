@@ -13,7 +13,7 @@ const hm = (m) => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} mi
 function Kpi({ value, unit, label, delay = 0, accent }) {
   return (
     <motion.div className="lp-kpi" {...rise(delay)}>
-      <b className={`lp-num ${accent ? 'text-lp-gold' : 'text-head'}`}>
+      <b className={`lp-num ${accent ? 'lp-gold-strong' : 'text-head'}`}>
         <CountingNumber number={value} inView inViewOnce transition={{ stiffness: 60, damping: 20 }} />
         <small>{unit}</small>
       </b>

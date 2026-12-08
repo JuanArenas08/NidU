@@ -157,7 +157,8 @@ html[data-theme=dark] .lp { --lp-gold-ink: var(--gold); --lp-alt: #0D1931; --lp-
 .lp-bars li.is-near { margin-top: 8px; padding-top: 18px; border-top: 1px solid var(--line); }
 .lp-bars li.is-near .lp-bar-label { color: var(--head); font-weight: 650; }
 .lp-bars li.is-near .lp-bar-track i { background: var(--gold); }
-.lp-bars li.is-near .lp-bar-val { color: var(--lp-gold-ink); }
+.lp-bars li.is-near .lp-bar-val { color: #8A5300; }
+html[data-theme=dark] .lp-bars li.is-near .lp-bar-val { color: var(--gold); }
 .lp-chart figcaption { margin-top: 22px; font-size: 12.5px; color: var(--ink3); }
 
 /* ---------- Agentes: lista con aire y precio ---------- */
@@ -255,3 +256,7 @@ html.logo-intro .lnav .brand .caret {
 @keyframes nidu-caret-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 @media (max-width: 600px) { .lnav .brand .wm { display: none; } }
 @media (prefers-reduced-motion: reduce) { html.logo-intro .lnav .brand .i, html.logo-intro .lnav .brand .w, html.logo-intro .lnav .brand .caret { animation: none; } html.logo-intro .lnav .brand .caret { display: none; } }
+
+/* Cifra destacada en dorado con contraste AA sobre fondo claro */
+.lp-gold-strong { color: #8A5300; }
+html[data-theme=dark] .lp-gold-strong { color: var(--gold); }

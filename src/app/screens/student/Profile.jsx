@@ -47,7 +47,7 @@ function Account() {
   );
 }
 
-function MailPrefs() {
+export function MailPrefs() {
   const on = !!G.S.marketing;
   return (
     <motion.section className="blk sx-side" id="mailPrefs" {...rise(3)} aria-labelledby="sxMail">
@@ -65,7 +65,7 @@ function MailPrefs() {
   );
 }
 
-function MyData() {
+export function MyData() {
   return (
     <motion.section className="blk sx-side" id="myData" {...rise(4)} aria-labelledby="sxData">
       <h3 id="sxData">Privacidad y mis datos</h3>

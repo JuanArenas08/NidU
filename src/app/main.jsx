@@ -1,5 +1,5 @@
 /* Arranque de la app en React (migración por etapas: 1 Explorar, 2 Detalle y acceso,
-   3 perfil, amigos, zonas, visitas y mensajes).
+   3 perfil, amigos, zonas, visitas y mensajes; 4 panel del agente, publicar, páginas legales y ventanas).
    Corre después de public/js: toma Explorar, pone iconos animados en todo el HTML antiguo
    y envuelve el router con transiciones. */
 import { createRoot } from 'react-dom/client';
@@ -15,6 +15,12 @@ import Detail from './screens/detail/Detail.jsx';
 import Auth, { authView } from './screens/auth/Auth.jsx';
 import { Profile, Friends, Zones, Visits, Chats, chatView } from './screens/student/index.js';
 import './screens/student/student.css';
+import Agent from './screens/agent/Agent.jsx';
+import Publish, { pubSession, ensurePub, syncPub } from './screens/agent/Publish.jsx';
+import Legal from './screens/legal/Legal.jsx';
+import { installModalShell } from './modal/modalShell.js';
+import { installLandingMenu } from './mobileNav.js';
+import './responsive.css';
 import { bump, visits } from './store.js';
 import { G } from './legacy.js';
 import { transitionTo, installTabCrossfade, trackCards } from './transitions.js';
@@ -94,6 +100,43 @@ window.openChat = (id) => {
   if (location.hash === '#mensajes') bump(); else G.go('mensajes');
 };
 
+/* Etapa 4: panel del agente, publicar y páginas legales. */
+let agentRoot = null;
+window.renderAgent = () => {
+  if (!agentRoot) {
+    agentRoot = createRoot(document.getElementById('agent'));
+    flushSync(() => agentRoot.render(withMotion(<Agent />)));
+  }
+  bump();
+};
+let publishRoot = null;
+let lastPub = null;
+window.renderPublish = () => {
+  /* Cada vez que se entra desde otra pantalla el formulario se arma de nuevo (borrador o edición). */
+  const P = ensurePub();
+  if (G.prevView !== 'publicar' || P !== lastPub) pubSession.n += 1;
+  lastPub = P;
+  if (!publishRoot) {
+    publishRoot = createRoot(document.getElementById('publish'));
+    flushSync(() => publishRoot.render(withMotion(<Publish />)));
+  }
+  bump();
+};
+window.pubPrev = syncPub;
+window.pubPhotos = bump;
+const legalRoots = {};
+window.renderLegal = (kind) => {
+  const id = `legal-${kind}`;
+  if (!document.getElementById(id)) return;
+  if (!legalRoots[id]) {
+    legalRoots[id] = createRoot(document.getElementById(id));
+    flushSync(() => legalRoots[id].render(withMotion(<Legal kind={kind} />)));
+  }
+  document.title = `${G.LEGAL_PAGES[kind].title} · NidU`;
+};
+installModalShell();
+installLandingMenu();
+
 /* 3. Router con transiciones (crossfade, desenfoque y elemento compartido). */
 const legacyRender = window.render;
 window.removeEventListener('hashchange', legacyRender);
@@ -110,4 +153,7 @@ if (startView === 'explorar') window.renderExplore();
 if (startView === 'arriendo') window.renderDetail();
 const STUDENT = { perfil: 'renderStudentProfile', amigos: 'renderFriends', zonas: 'renderZones', visitas: 'renderVisits', mensajes: 'renderChats' };
 if (STUDENT[startView]) window[STUDENT[startView]]();
+if (startView === 'agente') window.renderAgent();
+if (startView === 'publicar') window.renderPublish();
+if (['nosotros', 'privacidad', 'terminos', 'creditos'].includes(startView)) window.renderLegal(startView);
 if (startView === 'registro' || startView === 'ingresar') window.renderAuth(startView === 'ingresar' ? 'login' : 'reg');

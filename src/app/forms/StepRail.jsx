@@ -12,7 +12,7 @@ const TRAVEL_SPRING = { stiffness: 140, damping: 26, mass: 0.6 };
 const TURN_SPRING = { stiffness: 260, damping: 30 };
 const RAIL_X = 7;
 
-export default function StepRail({ steps, current, onSelect, title = 'Tu registro', tone = 'light', className = '' }) {
+export default function StepRail({ steps, current, onSelect, title = 'Tu registro', tone = 'light', className = '', free = false, kicker = (i) => `Paso ${i + 1}` }) {
   const reduce = useReducedMotion();
   const rows = useRef([]);
   const [ys, setYs] = useState([]);
@@ -41,7 +41,7 @@ export default function StepRail({ steps, current, onSelect, title = 'Tu registr
   const filled = ys.length > 1 ? ((ys[current] ?? top) - top) / (bottom - top || 1) : 0;
 
   return (
-    <nav className={`srail srail-${tone} ${className}`.trim()} aria-label={title}>
+    <nav className={`srail srail-${tone} ${free ? 'srail-free' : ''} ${className}`.trim()} aria-label={title}>
       <p className="srail-title">
         <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M2 4h12M2 8h8M2 12h10" /></svg>
         {title}
@@ -59,13 +59,13 @@ export default function StepRail({ steps, current, onSelect, title = 'Tu registr
         )}
         {steps.map((label, i) => {
           const state = i < current ? 'done' : i === current ? 'active' : 'todo';
-          const canGo = onSelect && i < current;
+          const canGo = onSelect && (free ? i !== current : i < current);
           return (
             <li key={label} ref={(el) => { rows.current[i] = el; }} data-state={state}>
               <span className="srail-dot" style={{ left: RAIL_X - 4 }} aria-hidden="true" />
               <button type="button" className="srail-btn" disabled={!canGo} aria-current={state === 'active' ? 'step' : undefined}
                 onClick={() => canGo && onSelect(i)}>
-                <small>Paso {i + 1}</small>{label}
+                {kicker && <small>{kicker(i)}</small>}{label}
               </button>
             </li>
           );

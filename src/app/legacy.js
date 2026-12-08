@@ -4,7 +4,9 @@
    rating, cost, zoneStudent, thumb, room, how, busMin, money, initials, agentOf, initMap, uniMarkers, routePath,
    lineOf, drawRoute, paintSteps, busRow, store, regRole, sstep, authUni, agentPay, agentTab, UCOL, studentAuth,
    agentLoginBody, agentRegBody, paymentBody, bindStudentAuth, cityArt, vfld, pwValid, toast,
-   FR, CONTACT_MAIL, myRentals, myTenant, invFrom, zoneComments, myVisits, visitStatus, simulateReply, fmtDate, topbar, go */
+   FR, CONTACT_MAIL, myRentals, myTenant, invFrom, zoneComments, myVisits, visitStatus, simulateReply, fmtDate, topbar, go,
+   AGENTS, ZONEXY, PLAN_PRICE, PLAN_FREE_DAYS, LEGAL_PAGES, LEGAL_UPDATED, mine, myMsgs, selfKey, agentListings,
+   agentReviews, planLine, subRenewDate, cardHTML, nearestUni, nearestZone, pubPin, progressPop */
 export const G = {
   get S() { return S; },
   get L() { return L; },
@@ -68,6 +70,25 @@ export const G = {
   simulateReply: (cid, lid) => simulateReply(cid, lid),
   fmtDate: (d) => fmtDate(d),
   go: (v) => go(v),
+  /* Etapa 4: panel del agente, publicar y páginas legales */
+  get AGENTS() { return AGENTS; },
+  get ZONEXY() { return ZONEXY; },
+  get PLAN_PRICE() { return PLAN_PRICE; },
+  get PLAN_FREE_DAYS() { return PLAN_FREE_DAYS; },
+  get LEGAL_PAGES() { return LEGAL_PAGES; },
+  get LEGAL_UPDATED() { return LEGAL_UPDATED; },
+  mine: () => mine(),
+  myMsgs: () => myMsgs(),
+  selfKey: () => selfKey(),
+  agentListings: (k) => agentListings(k),
+  agentReviews: (k) => agentReviews(k),
+  planLine: () => planLine(),
+  subRenewDate: () => subRenewDate(),
+  cardHTML: (l, o) => cardHTML(l, o),
+  nearestUni: (x, y) => nearestUni(x, y),
+  nearestZone: (x, y) => nearestZone(x, y),
+  pubPin: () => pubPin(),
+  progressPop: (t, st, o) => progressPop(t, st, o),
   /* Vuelve a pintar la barra superior antigua (contadores de mensajes y avisos). */
   refreshTop: () => { const t = document.getElementById('appTop'); if (t) t.innerHTML = topbar(location.hash.slice(1)); },
 };
