@@ -119,6 +119,12 @@ NidU-web/
    └─ app.css              Transiciones, tonos de acento y contraste
 ```
 
+### Cambios de la v19.1
+
+- El mapa de la portada no aparecía cuando el navegador o GitHub Pages guardaban una copia vieja de
+  `public/js/ui.js`. Ahora los scripts clásicos y `styles.css` se piden con `?v=versión` (plugin
+  `nidu-bust-legacy` en `vite.config.js`), así cada versión descarga sus propios archivos.
+
 ### Cambios de la v19
 
 - Portada: el buscador se reemplaza por una frase que rota (Animate UI: «cerca de tu campus», «a tu
