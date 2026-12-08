@@ -121,6 +121,19 @@ NidU-web/
    └─ app.css              Transiciones, tonos de acento y contraste
 ```
 
+### Cambios de la v24.1
+- **Explorar:**
+  - La lista se puede estirar arrastrando su borde derecho (también con las flechas del teclado). Va de 440 px, el ancho de siempre, hasta la mitad de la ventana. Doble clic vuelve al ancho original y el ancho se recuerda (`SideResizer.jsx`).
+  - Los íconos de favorito y comparar ya no se montan sobre el texto de la tarjeta.
+  - «Zonas por estudiantes» se cambió por **«Más económico»**, que ordena de menor a mayor precio.
+  - El orden («Más cercanos», «Menor precio»…) pasó a Filtros. Filtros ahora va por secciones separadas y con chips simples.
+- **Arriendo compartido:**
+  - Antes de empezar pide **teléfono guardado** (obligatorio) y método de pago. Si no hay método, se puede seguir y pagar por transferencia.
+  - En el paso de pago aparece el último método usado, «Agregar otro método de pago» o «Transferencia bancaria».
+  - Sin método registrado sale un aviso. No se puede continuar sin elegir una opción.
+  - Con tarjeta se paga deslizando (Slide Commit). Al agregar el método desde el perfil se vuelve al pago.
+  - Se quitó el formulario de tarjeta suelto.
+
 ### Cambios de la v24
 - **Skeleton (coss ui) al cargar:** con conexión lenta, la página ya no queda en blanco mientras descarga la app (unos 900 KB). `public/boot/skeleton.js` dibuja al instante una vista previa con la forma de la pantalla que se abre (portada, explorar, detalle, acceso, perfil, panel del agente o páginas legales), en tema claro u oscuro, y se desvanece cuando la app está lista. Los logotipos de las universidades también muestran el Skeleton mientras cargan (`src/app/kit/coss/Skeleton.jsx`).
 - **Detalle del arriendo, menú de secciones:** ya no se queda pegado arriba al bajar. Cada pestaña abre su apartado y lleva hasta él.

@@ -37,6 +37,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
   case 'closePop':a.closest('.popup').remove();break;
   case 'setUni':if(S.user&&S.user.role==='estudiante'){toast('Tu universidad queda fija según tu cuenta');break;}S.uni=a.dataset.u;store();if(location.hash==='#explorar')renderExplore();else if(location.hash==='#arriendo')renderDetail();$('#appTop').innerHTML=topbar(location.hash.slice(1));toast(`Mostrando distancias a ${UNIS[S.uni].n}`);break;
   case 'filters':filtersModal();break;
+  case 'qCheap':S.f.sort=S.f.sort==='precio'?'cerca':'precio';store();renderExplore();break;
+  case 'tSort':S.f.sort=a.dataset.v;document.querySelectorAll('#modal [data-act=tSort]').forEach(b=>{const on=b.dataset.v===S.f.sort;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});store();break;
   case 'qSafe':S.f.safe=S.f.safe>=4?0:4;renderExplore();break;
   case 'tSafe':S.f.safe=+a.dataset.v;a.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===a));modal.cnt&&modal.cnt();break;
   case 'tVph':S.f.vph=!S.f.vph;a.classList.toggle('on',S.f.vph);modal.cnt&&modal.cnt();break;
@@ -90,7 +92,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
   case 'flowSign':{const ok=$('#flowChk')&&$('#flowChk').checked;const nm=($('#flowSignName')&&$('#flowSignName').value.trim())||'';if(!ok||!nm){vfld('#flowSignName',false);toast('Firma con tu nombre y acepta las reglas');break;}flowG.members.find(m=>m.me).signed=true;flowStep=2;renderSharedFlow();break;}
   case 'flowPayKind':flowPay=a.dataset.k;renderSharedFlow();break;
   case 'flowBack':flowStep--;renderSharedFlow();break;
-  case 'flowPay':flowG.members.find(m=>m.me).paid=true;flowStep=3;renderSharedFlow();break;
+  case 'flowPay':if(!flowPay){toast('Elige cómo pagar tu parte');break;}flowG.members.find(m=>m.me).paid=true;flowStep=3;renderSharedFlow();break;
   case 'flowFinish':finalizeGroup(flowG);break;
   case 'smsOk':{const c=(($('#smsCode')&&$('#smsCode').value)||'').trim();if(!/^\d{6}$/.test(c)){vfld('#smsCode',false);toast('Ingresa los 6 dígitos del código');break;}const cb=smsCb;smsCb=null;closeModal();if(cb)cb();break;}
   case 'pwToggle':{const i=a.parentNode.querySelector('input');if(!i)break;const show=i.type==='password';i.type=show?'text':'password';a.classList.toggle('on',show);a.setAttribute('aria-pressed',String(show));a.setAttribute('aria-label',show?'Ocultar contraseña':'Mostrar contraseña');i.focus();break;}

@@ -3,7 +3,8 @@
    Acepta tarjeta de crédito o de débito (cuenta de ahorros o corriente), con la misma tarjeta animada del registro
    de agente (isla cardpreview) y el formato de src/app/forms/card.js. Solo se guardan marca, últimos 4 dígitos,
    vencimiento y tipo. Al guardar se confirma con un Status Mark (React Bits). */
-/* global S, modal, mhead, closeModal, ic, esc, store, toast, vfld, go, payMethodFrom, pmText, wizLink, renderWiz, wizStep */
+/* global S, modal, mhead, closeModal, ic, esc, store, toast, vfld, go, payMethodFrom, pmText, wizLink, renderWiz, wizStep,
+   flowG, flowStep, flowPay, renderSharedFlow, sharedNext, sharedReady */
 
 function form() {
   modal(`${mhead('Método de pago')}<form class="mb pmform" id="pmForm" novalidate>
@@ -35,15 +36,25 @@ function form() {
 }
 
 function saved() {
+  /* Al terminar, vuelve a donde se pidió el método: pago del arriendo, pago compartido o requisitos del compartido. */
+  const inFlow = flowG && flowStep === 2 && !flowG.members.find((m) => m.me)?.paid;
+  if (inFlow || sharedNext) {
+    modal(`${mhead('Método de pago')}<div class="mb paydone"><div data-island="status" data-status="done" data-label="Método de pago guardado"></div><p>${esc(pmText(S.payMethod))}. Ya puedes continuar con el arriendo compartido.</p></div>
+      <div class="mf"><button class="btn ghost" data-act="close">Más tarde</button><button class="btn pri" id="pmCont">Continuar</button></div>`);
+    document.getElementById('pmCont').addEventListener('click', () => {
+      if (inFlow) { flowPay = 'saved'; renderSharedFlow(); } else { const n = sharedNext; sharedReady(n); }
+    });
+    return;
+  }
   const pending = wizLink && wizLink.status !== 'done';
   modal(`${mhead('Método de pago')}<div class="mb paydone"><div data-island="status" data-status="done" data-label="Método de pago guardado"></div><p>${esc(pmText(S.payMethod))}. ${pending ? 'Ya puedes continuar con el pago de tu arriendo.' : 'Lo usarás cuando pagues tu arriendo.'}</p></div>
     <div class="mf">${pending ? '<button class="btn ghost" data-act="close">Más tarde</button><button class="btn pri" id="pmCont">Continuar con el pago</button>' : '<button class="btn pri" data-act="close">Listo</button>'}</div>`);
   document.getElementById('pmCont')?.addEventListener('click', () => { wizStep = 2; renderWiz(); });
 }
 
-/* from = 'wiz': viene del pago del arriendo; se abre en el perfil, como pidió el equipo. */
+/* from = 'wiz' (pago del arriendo) o 'flow' (arriendo compartido): se abre en el perfil y luego se vuelve al pago. */
 export function payMethodModal(from) {
-  if (from === 'wiz' && location.hash !== '#perfil') {
+  if ((from === 'wiz' || from === 'flow') && location.hash !== '#perfil') {
     closeModal();
     go('perfil');
     setTimeout(form, 450);

@@ -121,3 +121,31 @@
   .top .unisel { flex-shrink: 0; }
   .top .unisel b { white-space: nowrap; font-size: 14px !important; }
 }
+
+/* v24.1 · Explorar: la lista se puede estirar (asa en su borde derecho), de 440 px a la mitad de la ventana */
+@media (min-width: 1001px) {
+  .explore { grid-template-columns: var(--side-w, 440px) 1fr; }
+  .explore .side { position: relative; }
+  .side-resizer { position: absolute; top: 0; right: -6px; bottom: 0; width: 12px; z-index: 30; cursor: col-resize; touch-action: none;
+    display: grid; place-items: center; }
+  .side-resizer span { width: 4px; height: 44px; border-radius: 4px; background: var(--line); transition: background .2s, height .2s; }
+  .side-resizer:hover span, .side-resizer:focus-visible span, html.side-dragging .side-resizer span { background: var(--blue); height: 64px; }
+  .side-resizer:focus-visible { outline: none; }
+  html.side-dragging, html.side-dragging * { cursor: col-resize !important; user-select: none !important; }
+}
+@media (max-width: 1000px) { .side-resizer { display: none; } }
+
+/* Tarjeta: el texto deja espacio a favorito y comparar en todas las pantallas (antes chocaba con «Opinión: segura») */
+.card .cbody { padding-right: 34px; min-width: 0; }
+.card .cbody .meta, .card .cbody > div { min-width: 0; }
+
+/* Filtros: secciones separadas, chips simples */
+.fmodal .fsec { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.fmodal .fsec:first-child { padding-top: 0; }
+.fmodal .fsec:last-child { border-bottom: 0; padding-bottom: 4px; }
+.fmodal .fsec-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; font-size: 14px; font-weight: 700; color: var(--head); }
+.fmodal .fsec-v { font-size: 13.5px; font-weight: 700; color: var(--tone-blue-ink, var(--blue)); }
+.fmodal .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.fmodal .chip { min-height: 36px; padding: 0 12px; font-size: 13px; }
+.fmodal .hist { height: 46px; }
+.fmodal .minmax { font-size: 12px; }

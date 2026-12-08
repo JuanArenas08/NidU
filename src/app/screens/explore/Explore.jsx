@@ -3,18 +3,15 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { CountingNumber } from '@animate-ui/react/primitives/texts/counting-number';
-import { useTick, bump } from '../../store.js';
+import { useTick } from '../../store.js';
 import { G } from '../../legacy.js';
 import Icon from '../../icons/Icon.jsx';
 import FilterBar from './FilterBar.jsx';
 import Card from './Card.jsx';
 import MapPane from './MapPane.jsx';
 import CompareBar from './CompareBar.jsx';
+import SideResizer from './SideResizer.jsx';
 
-const SORTS = [
-  ['cerca', 'Más cercanos'], ['precio', 'Menor precio'], ['total', 'Menor costo real'],
-  ['seguro', 'Mayor índice de seguridad (est.)'], ['valor', 'Mejor valorados'],
-];
 const LEGEND = [['good', 'Justo'], ['mid', 'Algo alto'], ['bad', 'Caro para ti']];
 
 function Empty() {
@@ -52,11 +49,9 @@ export default function Explore() {
           </h2>
           <p>Comparados con tu presupuesto de <b style={{ color: 'var(--ink)' }}>${S.budget}/mes</b> · <a href="#explorar" data-act="budget">cambiar</a></p>
           <FilterBar />
+          {/* El orden («Más cercanos», «Menor precio»…) está dentro de Filtros (v24.1) */}
           <div className="legend">
             {LEGEND.map(([k, t]) => <span key={k} title="Color del pin según tu presupuesto"><i style={{ background: `var(--pin-${k})` }} />{t}</span>)}
-            <select value={S.f.sort} aria-label="Ordenar resultados" onChange={(e) => { S.f.sort = e.target.value; bump(); }}>
-              {SORTS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
-            </select>
           </div>
         </div>
         <motion.div className="list" id="rlist" layoutScroll>
@@ -66,6 +61,7 @@ export default function Explore() {
           {!n && <Empty />}
           <p className="aino">Los arriendos son de ejemplo. Las ilustraciones de habitaciones están generadas con IA y no son fotos reales.</p>
         </motion.div>
+        <SideResizer />
       </aside>
       <MapPane list={list} />
       <button className="btn dark maptoggle" type="button" onClick={toggleMap}>

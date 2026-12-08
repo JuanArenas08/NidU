@@ -84,3 +84,19 @@ html[data-theme=dark] .bp-h.on { color: #5B9BFF; }
 /* Ilustraciones propias: techo y birrete azul marino en claro; azul claro en oscuro para que se vean sobre el fondo */
 html[data-theme=dark] .art-roof { stroke: #8DB8FF; }
 html[data-theme=dark] .art-cap { fill: #8DB8FF; }
+
+/* Requisitos y pago del arriendo compartido (v24.1) */
+.req { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; border: 1.5px solid color-mix(in srgb, var(--bad) 35%, var(--line)); margin-bottom: 8px; }
+.req.ok { border-color: var(--line); }
+.req-ic { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--bad-50); color: var(--bad-ink); }
+.req.ok .req-ic { background: var(--good-50); color: var(--good-ink); }
+.req-t { flex: 1; min-width: 0; display: grid; }
+.req-t b { color: var(--head); font-size: 14.5px; }
+.req-t small { color: var(--ink3); font-size: 12.5px; }
+.paywarn { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; margin-bottom: 12px;
+  background: var(--mid-50); color: var(--mid-ink); font-size: 13.5px; }
+.paywarn b { color: inherit; }
+button.rs-opt { width: 100%; text-align: left; font: inherit; }
+.rs-add { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; justify-self: start; min-height: 36px; }
+.rs-or { display: flex; align-items: center; gap: 10px; color: var(--ink3); font-size: 12.5px; }
+.rs-or::before, .rs-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
