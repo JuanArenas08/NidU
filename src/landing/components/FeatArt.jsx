@@ -8,7 +8,7 @@ const EASE = [0.16, 1, 0.3, 1];
 
 function Frame({ children, label }) {
   return (
-    <svg className="lp-art" viewBox="0 0 160 110" role="img" aria-label={label}>
+    <svg className="lp-feat-svg" viewBox="0 0 160 110" role="img" aria-label={label}>
       <defs>
         <linearGradient id="fa-blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#4C8DFF" /><stop offset="1" stopColor="#0469E6" /></linearGradient>
         <linearGradient id="fa-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FFD66B" /><stop offset="1" stopColor="#F29A00" /></linearGradient>

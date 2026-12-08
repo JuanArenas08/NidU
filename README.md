@@ -121,6 +121,9 @@ NidU-web/
    └─ app.css              Transiciones, tonos de acento y contraste
 ```
 
+### Cambios de la v23.2
+- **Portada, «¿Tienes arriendos cerca de una universidad?»:** la tarjeta animada de la derecha (y la ilustración de Quiénes somos) se veía angosta. Las ilustraciones de beneficios usaban la misma clase `.lp-art` y le ponían 210 px de ancho; ahora usan `.lp-feat-svg`.
+
 ### Cambios de la v23.1
 - **Atajo por universidad:** desde «Ver arriendos cerca de…» en los paneles de la portada, la ventana de entrada dice «Entra con tu cuenta de U. de Guayaquil» (por ejemplo) y tanto «Crear cuenta» como «Iniciar sesión» llevan directo al inicio de sesión de esa universidad. Los botones normales de «Iniciar sesión» y «Registrarse» siguen mostrando la lista de universidades.
 - **«Lo que necesitas saber antes de mudarte»:** los íconos pequeños se cambiaron por ilustraciones propias (`src/landing/components/FeatArt.jsx`), en el estilo de la galleta de cookies: medidor de precio, mapa con escudo, recibo del mes, casa con dos llaves y teléfono con aviso. Cada una se anima una vez al aparecer.
