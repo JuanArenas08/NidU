@@ -31,5 +31,7 @@ html[data-theme=dark] .tst-card { box-shadow: 0 1px 1px rgba(0, 0, 0, .3), 0 8px
   .tst-stack { left: 14px; right: 14px; width: auto; bottom: calc(14px + env(safe-area-inset-bottom)); }
   /* encima de la barra fija del detalle y del botón de publicar */
   body:has([data-view=arriendo].on) .tst-stack, body:has([data-view=publicar].on) .tst-stack { bottom: calc(86px + env(safe-area-inset-bottom)); }
+  /* con una hoja inferior abierta, los avisos pasan arriba para no tapar sus botones */
+  body:has(#ov.on) .tst-stack { top: calc(12px + env(safe-area-inset-top)); bottom: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .tst-spin { animation-duration: 2s; } }

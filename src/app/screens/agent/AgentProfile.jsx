@@ -80,6 +80,7 @@ export function Subscription() {
         <div><dt>Plan</dt><dd>Plan Agente</dd></div>
         <div><dt>Precio</dt><dd>${P}.00 al mes</dd></div>
         <div><dt>Primer mes</dt><dd>Gratis ({G.PLAN_FREE_DAYS} días)</dd></div>
+        {S.payMethod && <div><dt>Método de pago</dt><dd>{S.payMethod.brand} •••• {S.payMethod.last4}</dd></div>}
         <div><dt>{act ? 'Próxima renovación' : 'Cobros'}</dt><dd>{act ? `${G.fmtDate(rd)} por $${P}.00` : 'Ninguno'}</dd></div>
       </dl>
       {!act && S.subUntil && <p className="mini">Puedes seguir usando el panel hasta el {G.fmtDate(S.subUntil)}.</p>}

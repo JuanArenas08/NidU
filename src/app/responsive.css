@@ -95,3 +95,17 @@
   #explore .card .fav, #explore .card .cmpb { min-width: 40px; min-height: 40px; display: grid; place-items: center; }
   .rseg button, .seg button { min-height: 44px; }
 }
+
+/* v20 · Tarjeta de arriendo en celular: etiquetas de la foto sólidas y legibles en ambos temas,
+   y el texto deja espacio a la derecha para favorito y comparar (antes se montaban sobre «de ESPOL»). */
+.card .th .tag { box-shadow: 0 2px 8px rgba(7, 27, 63, .18); }
+.card .th .tag.tnew { background: var(--gold); color: var(--navy); }
+.card .th .tag.vph { left: 6px; right: auto; bottom: 6px; top: auto; background: var(--blue); color: #fff; white-space: nowrap; }
+@media (max-width: 560px) {
+  .card .cbody { padding-right: 34px; }
+  .card .th .tag { font-size: 11px; padding: 3px 7px; }
+  .card .th .tag.vph { padding: 5px; border-radius: 8px; }
+  .card .th .tag.vph .vph-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #explore .card .cmpb { top: 50px; }
+  #explore .results, #explore .list { padding-bottom: 84px; }
+}

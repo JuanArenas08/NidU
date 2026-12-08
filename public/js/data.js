@@ -8,7 +8,7 @@ const initials=s=>String(s==null?'':s).split(' ').map(w=>w[0]).filter(Boolean).s
 const mhead=t=>`<div class="mh"><h3 id="mtitle">${t}</h3><button class="iconbtn" data-act="close" aria-label="Cerrar ventana" title="Cerrar">${ic('i-x')}</button></div>`;
 
 /* Datos legales y de contacto (un solo lugar para no repetirlos) */
-const LEGAL_VERSION='2026-12-01';          // versión vigente de Términos y Política de privacidad
+const LEGAL_VERSION='2026-12-08';          // versión vigente de Términos y Política de privacidad
 const LEGAL_UPDATED=new Date(LEGAL_VERSION+'T12:00:00').toLocaleDateString('es-EC',{day:'numeric',month:'long',year:'numeric'}); // fecha visible, derivada de la versión
 const CONTACT_MAIL='jparenas@espol.edu.ec'; // correo de contacto del equipo
 const PLAN_PRICE=5;                        // Plan Agente: USD al mes

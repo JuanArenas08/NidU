@@ -27,8 +27,11 @@ export default function AgentsArt() {
         <div className="lp-mock-bar"><i /><i /><i /><span>Tus arriendos</span></div>
         <div className="lp-mock-row">
           <div className="lp-mock-th" dangerouslySetInnerHTML={{ __html: roomSvg('cuarto', 1) }} />
-          <div className="lp-mock-info"><b>Suite cerca de la U</b><small>Prosperina · 1.2 km</small><em>$210<small>/mes</small></em></div>
-          <AnimatePresence>{step >= 1 && <motion.span key="pub" className="lp-pill lp-pill-good" {...pop}>Publicado</motion.span>}</AnimatePresence>
+          <div className="lp-mock-info">
+            {/* La etiqueta ocupa su lugar desde el inicio (solo cambia la opacidad): así no tapa el título en celular. */}
+            <motion.span className="lp-pill lp-pill-good" initial={false} animate={{ opacity: step >= 1 ? 1 : 0, scale: step >= 1 ? 1 : 0.9 }} transition={{ duration: 0.3, ease: EASE }}>Publicado</motion.span>
+            <b>Suite cerca de la U</b><small>Prosperina · 1.2 km</small><em>$210<small>/mes</small></em>
+          </div>
         </div>
         <div className="lp-mock-chat">
           <AnimatePresence>

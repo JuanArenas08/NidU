@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/
 import { CountingNumber } from '@animate-ui/react/primitives/texts/counting-number';
 import AnimatedIcon from '../components/AnimatedIcon.jsx';
 import { EASE } from '../motion.js';
-import { BUDGET, NEAR_COUNT, SAMPLE, SAMPLE_TRIP, UNIS, ZONE_AVG, fairForBudget, fairForZone, meterPct, roomSvg } from '../data.js';
+import { BUDGET, SAMPLE, nearCount, pickUni, SAMPLE_TRIP, UNIS, ZONE_AVG, fairForBudget, fairForZone, meterPct, roomSvg } from '../data.js';
 
 const STEPS = [
   { icon: 'cap', title: 'Elige tu universidad', text: 'Dinos dónde estudias y cuánto puedes pagar. Tu campus queda como punto de partida.' },
@@ -12,21 +12,33 @@ const STEPS = [
   { icon: 'bus', title: 'Mira cómo llegar', text: 'Ruta en bus de ida y de regreso, con el tiempo de viaje y el aviso del último bus.' },
 ];
 
+/* Paso 1 interactivo: al tocar una universidad cambia el número de arriendos cercanos y el botón
+   abre la app con esa universidad como punto de partida, ordenada por los más cercanos. */
 function SceneUni() {
+  const [uni, setUni] = useState('espol');
+  const n = nearCount(uni);
+  const open = () => { pickUni(uni); };
   return (
     <div className="lp-scene-in">
-      <b className="lp-scene-t">¿Dónde estudias?</b>
-      <ul className="grid gap-2">
+      <b className="lp-scene-t" id="lpUniT">¿Dónde estudias?</b>
+      <ul className="grid grid-cols-[minmax(0,1fr)] gap-2" role="list" aria-labelledby="lpUniT">
         {Object.entries(UNIS).map(([k, u]) => (
-          <li key={k} className={`lp-uni ${k === 'espol' ? 'on' : ''}`}>
-            <span className="truncate">{u.full}</span>
-            {k === 'espol' && <AnimatedIcon name="check" size={18} stroke={2.6} />}
+          <li key={k}>
+            <button type="button" className={`lp-uni ${k === uni ? 'on' : ''}`} aria-pressed={k === uni} onClick={() => setUni(k)}>
+              <span className="truncate">{u.full}</span>
+              {k === uni && <AnimatedIcon name="check" size={18} stroke={2.6} />}
+            </button>
           </li>
         ))}
       </ul>
-      <p className="mt-auto text-[15px] text-ink2">
-        <b className="lp-num text-head"><CountingNumber number={NEAR_COUNT} inView /> arriendos</b> a menos de 4 km de tu campus
-      </p>
+      <div className="lp-uni-res mt-auto">
+        <p className="text-[15px] text-ink2" aria-live="polite">
+          <b className="lp-num text-head"><CountingNumber number={n} inView /> arriendos</b> a menos de 4 km de {UNIS[uni].n}
+        </p>
+        <button type="button" className="lp-uni-go" data-act="go" data-v="explorar" onClick={open}>
+          Ver los más cercanos<AnimatedIcon name="arrow" size={16} stroke={2.4} />
+        </button>
+      </div>
     </div>
   );
 }
@@ -123,15 +135,15 @@ export default function Story() {
             <div className="lp-progress mt-5" aria-hidden="true"><motion.i style={{ scaleX: scrollYProgress }} /></div>
           </div>
 
-          <div className="lp-device" aria-hidden="true">
+          <div className="lp-device" aria-hidden={step !== 0 ? 'true' : undefined}>
             <AnimatePresence mode="wait">
-              <motion.div key={step} className="h-full"
+              <motion.div key={step} className="min-h-0 flex-1"
                 initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                 exit={{ opacity: 0, y: -18, filter: 'blur(6px)' }} transition={{ duration: 0.45, ease: EASE }}>
                 <Scene />
               </motion.div>
             </AnimatePresence>
-            <span className="absolute bottom-3 left-5 text-[11.5px] text-ink3">Datos de ejemplo</span>
+            <span className="lp-device-note">Datos de ejemplo</span>
           </div>
         </div>
       </div>

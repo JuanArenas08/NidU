@@ -21,6 +21,8 @@ import Legal from './screens/legal/Legal.jsx';
 import { installModalShell } from './modal/modalShell.js';
 import { installLandingMenu } from './mobileNav.js';
 import './responsive.css';
+import './account/menu.css';
+import { installResub } from './account/resub.js';
 import './feedback/feedback.css';
 import Toaster, { installToasts } from './feedback/Toast.jsx';
 import { bump, visits } from './store.js';
@@ -139,6 +141,7 @@ window.renderLegal = (kind) => {
 installModalShell();
 installLandingMenu();
 installToasts();
+installResub();
 const toastEl = document.createElement('div');
 toastEl.id = 'toastHost';
 document.body.append(toastEl);

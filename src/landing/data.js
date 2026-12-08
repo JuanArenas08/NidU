@@ -6,7 +6,10 @@ export const SAMPLE = D.L[0]; // Habitación amoblada en Prosperina
 export const BUDGET = 180;
 export const UNIS = D.UNIS;
 export const ZONE_AVG = D.ZAVG[SAMPLE.zone];
-export const NEAR_COUNT = D.visible().filter((l) => D.km(l, 'espol') < 4).length;
+export const nearCount = (uni) => D.visible().filter((l) => D.km(l, uni) < 4).length;
+export const NEAR_COUNT = nearCount('espol');
+/** Deja la universidad elegida en la portada como punto de partida de la app (ordenada por cercanía). */
+export const pickUni = (uni) => D.pickUni(uni);
 export const SAMPLE_KM = D.km(SAMPLE, 'espol');
 export const SAMPLE_TRIP = D.how(SAMPLE_KM);
 export const NEAR_DAILY_MIN = D.busMin(SAMPLE_KM) * 2;

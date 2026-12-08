@@ -113,11 +113,22 @@ NidU-web/
    ├─ modal/               Entrada, salida y foco de las ventanas emergentes
    ├─ responsive.css       Ajustes de celular, tablet y pantallas táctiles (auditoría v18.1)
    ├─ mobileNav.js         Menú desplegable de la portada en celular y tablet
+   ├─ account/             Menú de la cuenta (menu.css) y reactivar la suscripción (resub.js)
    ├─ feedback/            Avisos (Toast) y campana de notificaciones de Rare UI
    ├─ forms/               Tarjeta, vista previa animada, OTP, Delete Button y Rail TOC (StepRail) de Rare UI
    ├─ tutorial/            Tutorial del agente nuevo con el Step Player de Rare UI
    └─ app.css              Transiciones, tonos de acento y contraste
 ```
+
+### Cambios de la v20
+- **Portada:** en «Cómo funciona» las universidades se pueden tocar; cambia el número de arriendos cercanos y «Ver los más cercanos» abre la app con esa universidad, ordenada por cercanía. «Datos de ejemplo» va en su propia línea (ya no tapa el texto en celular).
+- **Portada, sección de agentes:** la etiqueta «Publicado» va sobre el título y ya no lo tapa en celular.
+- **Panel del agente en celular:** la fila de pestañas mide lo que su contenido (antes se estiraba hasta media pantalla) y la pestaña activa queda siempre a la vista. El saludo, la verificación y «Publicar arriendo» solo salen en «Panel»; las demás pestañas muestran su título.
+- **Menú de la cuenta:** tarjeta compacta al estilo de Apple o Microsoft: encabezado que lleva al perfil, cuatro accesos en cuadrícula, dos ajustes y lo legal como enlaces pequeños al pie.
+- **Tarjeta de arriendo en celular:** «Nuevo» y «Fotos revisadas» con fondo sólido en ambos temas (en celular, «Fotos revisadas» queda como icono con su texto para lectores de pantalla) y el texto deja espacio a favorito y comparar.
+- **Reactivar suscripción (como Netflix):** ya no es un solo clic. Eliges el método de pago registrado o uno nuevo, aceptas otra vez la renovación automática y, si es nuevo, ingresas la tarjeta. Solo se recuerdan la marca, los últimos 4 dígitos y el vencimiento. La suscripción del perfil muestra el método de pago.
+- **Avisos:** con una hoja inferior abierta en celular, los avisos salen arriba para no tapar sus botones.
+- **Legal:** Política de privacidad (Pagos) y Términos (Suscripción) explican qué se recuerda de la tarjeta y cómo se reactiva. Versión del 8 de diciembre de 2026.
 
 ### Cambios de la v19.1
 

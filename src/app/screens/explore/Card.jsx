@@ -33,10 +33,10 @@ export default function Card({ l, i }) {
       whileHover={{ y: -2, transition: { duration: 0.2 } }} whileTap={{ scale: 0.985 }}>
       <div className="th">
         <div className="thimg" dangerouslySetInnerHTML={{ __html: G.thumb(l) }} />
-        {l.isNew && <span className="tag">Nuevo</span>}
-        {l.vph && <span className="tag blue vph"><Icon name="i-camera" cls="xs" />Fotos revisadas</span>}
+        {l.isNew && <span className="tag tnew">Nuevo</span>}
+        {l.vph && <span className="tag blue vph" title="Fotos revisadas"><Icon name="i-camera" cls="xs" /><span className="vph-t">Fotos revisadas</span></span>}
       </div>
-      <div>
+      <div className="cbody">
         <h4>{l.t}</h4>
         <div className="meta"><Icon name="i-pin" cls="xs" />{l.zone} · {d} km de {U.n}</div>
         <div className="meta2">

@@ -1,0 +1,53 @@
+/* Menú de la cuenta (v20): tarjeta compacta al estilo de las cuentas de Apple o Microsoft.
+   Encabezado con avatar que lleva al perfil, cuatro accesos en cuadrícula, ajustes y lo legal al pie. */
+.menu { width: 320px; padding: 10px; }
+.menu .mhead2 { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px; border-radius: 14px; text-align: left; }
+.menu .mhead2:hover { background: var(--bg); }
+.menu .mav { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--navy); color: #fff;
+  font: 800 16px/1 var(--hf); }
+html[data-theme=dark] .menu .mav { background: var(--blue); }
+.menu .mwho { display: grid; min-width: 0; gap: 1px; }
+.menu .mwho b { color: var(--head); font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu .mwho small { color: var(--ink3); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu .mlink { display: inline-flex; align-items: center; gap: 2px; margin-top: 3px; color: var(--tone-blue-ink, var(--blue)); font-size: 13px; font-weight: 600; }
+
+.menu .mtiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.menu .mt { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 76px; padding: 12px;
+  border-radius: 14px; background: var(--bg); color: var(--head); font-weight: 600; font-size: 13.5px; text-align: left; line-height: 1.2;
+  transition: background .15s, transform .15s; }
+.menu .mt > svg { color: var(--blue); }
+.menu .mt:hover { background: var(--blue-50); }
+.menu .mt:active { transform: scale(.97); }
+.menu .mt em { position: absolute; top: 10px; right: 10px; min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--gold);
+  color: var(--navy); font: 800 11.5px/18px var(--bf); text-align: center; font-style: normal; }
+.menu .mval { margin-left: auto; color: var(--ink3); font-weight: 500; font-size: 13px; }
+
+.menu .mrow { display: grid; grid-template-columns: 1fr; border-top: 1px solid var(--line); margin-top: 6px; padding-top: 6px; }
+.menu .mrow .mi { font-weight: 500; color: var(--ink2); }
+.menu .mout, .menu .mrow .mout { color: var(--bad); }
+
+.menu .mfoot { display: flex; flex-wrap: wrap; gap: 2px 4px; border-top: 1px solid var(--line); margin-top: 6px; padding: 8px 4px 2px; }
+.menu .mfoot button { padding: 6px 6px; border-radius: 8px; color: var(--ink3); font-size: 12.5px; font-weight: 500; }
+.menu .mfoot button:hover { color: var(--head); background: var(--bg); }
+.menu .mfoot button + button::before { content: none; }
+.menu button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+@media (max-width: 560px) {
+  .menu { left: 12px; right: 12px; width: auto; }
+}
+
+/* Reactivar suscripción: opciones de método de pago como tarjetas con radio */
+.rs .paysum { margin-bottom: 14px; }
+.rs-pm { border: 0; padding: 0; margin: 0 0 14px; display: grid; gap: 8px; }
+.rs-pm legend { font-weight: 700; color: var(--head); margin-bottom: 8px; padding: 0; }
+.rs-opt { position: relative; display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 14px; border: 1.5px solid var(--line);
+  background: var(--surface); cursor: pointer; transition: border-color .15s, background .15s; }
+.rs-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.rs-opt.on { border-color: var(--blue); background: var(--blue-50); }
+.rs-opt:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
+.rs-ic { flex: none; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--bg); color: var(--blue); }
+.rs-t { display: grid; min-width: 0; gap: 2px; }
+.rs-t b { color: var(--head); font-size: 14.5px; }
+.rs-t small { color: var(--ink3); font-size: 12.5px; }
+.rs-dot { margin-left: auto; flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line); }
+.rs-opt.on .rs-dot { border: 6px solid var(--blue); }

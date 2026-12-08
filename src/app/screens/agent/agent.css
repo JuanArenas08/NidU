@@ -102,3 +102,11 @@
 /* Contraste AA en textos azules y de aviso sobre fondos suaves */
 .photos .add, .typegrid button.on { color: var(--tone-blue-ink); }
 .hintbox.good { color: var(--good-ink); } .hintbox.mid { color: var(--mid-ink); } .hintbox.bad { color: var(--bad-ink); }
+
+/* Celular: la fila de pestañas mide lo que su contenido (antes la cuadrícula la estiraba al alto de la pantalla). */
+@media (max-width: 1000px) {
+  .agentlay { grid-template-rows: auto 1fr; align-content: start; }
+  .anav { align-items: center; }
+}
+/* Encabezado compacto de las pestañas que no son el panel */
+.ahead.ahead-sm h1 { font-size: clamp(22px, 4vw, 28px); }

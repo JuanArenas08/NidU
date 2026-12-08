@@ -1,6 +1,7 @@
 /* Panel del agente (etapa 4): menú lateral con indicador deslizante, saludo, verificación, indicadores,
    gráfico de vistas, mensajes, tabla de arriendos y perfil. Las acciones (pestañas, pausar, editar,
    leer mensaje, suscripción) siguen pasando por app.js con data-act; aquí solo se pinta. */
+import { useEffect } from 'react';
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import { CountingNumber } from '@animate-ui/react/primitives/texts/counting-number';
 import { useTick } from '../../store.js';
@@ -17,6 +18,12 @@ const DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'; };
 
 function Tabs({ tab, counts }) {
+  /* En celular las pestañas se desplazan de lado: la activa siempre queda a la vista. */
+  useEffect(() => {
+    const on = document.querySelector('.anav button[aria-current=page]');
+    const nav = on?.parentElement;
+    if (on && nav && nav.scrollWidth > nav.clientWidth) nav.scrollBy({ left: on.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' });
+  }, [tab]);
   return (
     <LayoutGroup id="agside">
       {TABS.map(([k, t, ic]) => (
@@ -156,18 +163,25 @@ export default function Agent() {
         </div>
       </nav>
       <main className="amain">
-        <motion.div className="ahead" {...rise(0)}>
-          <div>
-            <p>{greet()},</p>
-            <h1>{name}</h1>
-            {S.verif === 'ok'
-              ? <div className="ag-state good"><Icon name="i-shield" cls="sm" />Identidad revisada (simulación)</div>
-              : <div className="ag-state mid"><Icon name="i-clock" cls="sm" />{S.verif === 'pend' ? 'Verificación pendiente' : 'Verificación en curso'}</div>}
+        {tab === 'panel' ? (
+          <motion.div className="ahead" {...rise(0)}>
+            <div>
+              <p>{greet()},</p>
+              <h1>{name}</h1>
+              {S.verif === 'ok'
+                ? <div className="ag-state good"><Icon name="i-shield" cls="sm" />Identidad revisada (simulación)</div>
+                : <div className="ag-state mid"><Icon name="i-clock" cls="sm" />{S.verif === 'pend' ? 'Verificación pendiente' : 'Verificación en curso'}</div>}
+            </div>
+            <button type="button" className="btn pri" data-act="go" data-v="publicar"><Icon name="i-plus" cls="sm" />Publicar arriendo</button>
+          </motion.div>
+        ) : (
+          <div className="ahead ahead-sm">
+            <h1>{TABS.find(([k]) => k === tab)?.[1]}</h1>
+            {tab === 'list' && <button type="button" className="btn pri sm" data-act="go" data-v="publicar"><Icon name="i-plus" cls="sm" />Publicar arriendo</button>}
           </div>
-          <button type="button" className="btn pri" data-act="go" data-v="publicar"><Icon name="i-plus" cls="sm" />Publicar arriendo</button>
-        </motion.div>
+        )}
 
-        <Verif />
+        {tab === 'panel' && <Verif />}
 
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={tab} initial={{ opacity: 0, y: 8, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}

@@ -68,7 +68,7 @@ function mark(input, state) {
 }
 
 export function installCardFields() {
-  window.NiduCard = { validNumber, validExpiry, validCvv, validName };
+  window.NiduCard = { validNumber, validExpiry, validCvv, validName, brandOf };
 
   document.addEventListener('input', (e) => {
     const input = e.target;
