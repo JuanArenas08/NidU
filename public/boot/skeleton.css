@@ -1,0 +1,26 @@
+/* Skeleton de arranque (v24): se ve mientras descarga la app (conexión lenta) y se quita al estar lista.
+   Mismo efecto que el Skeleton de coss ui (brillo diagonal que recorre una base gris), en CSS puro porque
+   aparece antes de que cargue React. MIT License. Copyright (c) 2025 coss.com and Origin UI. */
+:root { --sk-bg: #F2F5FB; --sk-base: #E3E9F4; --sk-hl: rgba(255,255,255,.64); --sk-card: #FFFFFF; --sk-line: #E3E9F4; }
+html[data-theme=dark] { --sk-bg: #0A1326; --sk-base: #17233F; --sk-hl: rgba(255,255,255,.05); --sk-card: #0F1C38; --sk-line: #1B2A4B; }
+#bootSkel { position: fixed; inset: 0; z-index: 9999; overflow: hidden; background: var(--sk-bg); transition: opacity .28s ease, visibility .28s; }
+html.app-ready #bootSkel { opacity: 0; visibility: hidden; pointer-events: none; }
+#bootSkel .bs-sk { border-radius: 10px;
+  background: linear-gradient(120deg, transparent 40%, var(--sk-hl), transparent 60%) var(--sk-base) 0 0 / 200% 100% fixed;
+  animation: sk-shine 2s linear infinite; }
+@keyframes sk-shine { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { #bootSkel .bs-sk { animation: none; } }
+#bootSkel .bs-r { border-radius: 999px; }
+#bootSkel .bs-c { border-radius: 50%; }
+#bootSkel .bs-bar { display: flex; align-items: center; gap: 14px; height: 68px; padding: 0 max(16px, calc((100vw - 1240px) / 2)); border-bottom: 1px solid var(--sk-line); }
+#bootSkel .bs-sp { flex: 1; }
+#bootSkel .bs-wrap { max-width: 1240px; margin: 0 auto; padding: 28px 16px; }
+#bootSkel .bs-card { background: var(--sk-card); border: 1px solid var(--sk-line); border-radius: 20px; padding: 18px; }
+#bootSkel .bs-g { display: grid; gap: 14px; }
+#bootSkel .bs-row { display: flex; gap: 12px; align-items: center; }
+#bootSkel .bs-two { display: grid; grid-template-columns: 1fr; gap: 18px; }
+@media (min-width: 900px) { #bootSkel .bs-two { grid-template-columns: 1.6fr 1fr; } #bootSkel .bs-two.bs-even { grid-template-columns: 1fr 1fr; } #bootSkel .bs-two.bs-side { grid-template-columns: 260px 1fr; } }
+@media (max-width: 899px) { #bootSkel .bs-hide-m { display: none; } }
+#bootSkel .bs-g { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+#bootSkel .bs-gal { display: grid; gap: 12px; grid-template-columns: 1fr; }
+@media (min-width: 900px) { #bootSkel .bs-gal { grid-template-columns: 2fr 1fr 1fr; } }

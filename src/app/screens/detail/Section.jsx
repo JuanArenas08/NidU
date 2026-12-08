@@ -1,8 +1,11 @@
-/* Bloque del detalle: entra con desenfoque de movimiento la primera vez que aparece. */
+/* Bloque del detalle: entra con desenfoque de movimiento la primera vez que aparece.
+   Con plain, se usa dentro del acordeón de detalles. */
 import { motion } from 'motion/react';
 import { EASE } from '../../motion.js';
 
-export default function Section({ id, title, aside, children, className = '' }) {
+export default function Section({ id, title, aside, children, className = '', plain = false }) {
+  /* Dentro del acordeón (v24) el bloque va sin título ni animación propia: el acordeón ya los tiene. */
+  if (plain) return <div className={`blk-plain ${className}`.trim()}>{aside && <div className="blk-plain-aside">{aside}</div>}{children}</div>;
   return (
     <motion.section id={id} className={`blk ${className}`.trim()} data-dsec={id}
       initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }}

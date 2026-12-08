@@ -174,3 +174,11 @@ if (startView === 'agente') window.renderAgent();
 if (startView === 'publicar') window.renderPublish();
 if (['nosotros', 'privacidad', 'terminos', 'creditos'].includes(startView)) window.renderLegal(startView);
 if (startView === 'registro' || startView === 'ingresar') window.renderAuth(startView === 'ingresar' ? 'login' : 'reg');
+
+/* 5. La app está lista: se quita el Skeleton de arranque (public/boot/). Espera a las fuentes
+   (máximo 1.2 s) para que el cambio no salte de una tipografía a otra. */
+const fontsReady = document.fonts?.ready ?? Promise.resolve();
+Promise.race([fontsReady, new Promise((r) => setTimeout(r, 1200))]).then(() => {
+  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('app-ready')));
+  setTimeout(() => document.getElementById('bootSkel')?.remove(), 700);
+});

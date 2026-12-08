@@ -49,7 +49,9 @@ export function transitionTo(update) {
       incoming.style.viewTransitionName = HERO;
     }
   });
-  vt.finished.finally(() => { if (incoming) incoming.style.viewTransitionName = ''; });
+  /* Si el navegador cancela la transición (por ejemplo, cambia el tamaño de la ventana), no es un error. */
+  vt.ready.catch(() => {});
+  vt.finished.catch(() => {}).finally(() => { if (incoming) incoming.style.viewTransitionName = ''; });
 }
 
 /* Pestañas y controles segmentados: se repite el clic dentro de la transición. */
@@ -68,6 +70,7 @@ export function installTabCrossfade() {
       replaying = true;
       try { b.click(); } finally { replaying = false; }
     });
-    vt.finished.finally(() => { delete root.dataset.vt; });
+    vt.ready.catch(() => {});
+    vt.finished.catch(() => {}).finally(() => { delete root.dataset.vt; });
   }, true);
 }

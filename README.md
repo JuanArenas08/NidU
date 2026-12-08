@@ -121,6 +121,15 @@ NidU-web/
    └─ app.css              Transiciones, tonos de acento y contraste
 ```
 
+### Cambios de la v24
+- **Skeleton (coss ui) al cargar:** con conexión lenta, la página ya no queda en blanco mientras descarga la app (unos 900 KB). `public/boot/skeleton.js` dibuja al instante una vista previa con la forma de la pantalla que se abre (portada, explorar, detalle, acceso, perfil, panel del agente o páginas legales), en tema claro u oscuro, y se desvanece cuando la app está lista. Los logotipos de las universidades también muestran el Skeleton mientras cargan (`src/app/kit/coss/Skeleton.jsx`).
+- **Detalle del arriendo, menú de secciones:** ya no se queda pegado arriba al bajar. Cada pestaña abre su apartado y lleva hasta él.
+- **Detalle del arriendo, menos texto de golpe:**
+  - «Lo esencial»: cuatro fichas con ilustraciones propias pequeñas (`DetailArt.jsx`): cuánto queda frente a tu presupuesto, minutos en bus a tu U, seguridad de la zona y opiniones.
+  - Datos básicos en una línea, descripción corta y solo los servicios incluidos.
+  - «Más detalles» plegable (Accordion de coss ui): costo del mes, seguridad, servicios y condiciones, cómo llegar y opiniones. Cada título ya muestra el dato clave (total, nivel, minutos, nota) y el contenido se carga al abrirlo.
+- **Tarjeta de precio:** bordes en lugar de bloques oscuros, barra de comparación más fina con marcador visible en ambos temas, «Costo real estimado» resaltado en azul y acciones ordenadas (una principal, una secundaria y dos enlaces en fila).
+
 ### Cambios de la v23.2
 - **Portada, «¿Tienes arriendos cerca de una universidad?»:** la tarjeta animada de la derecha (y la ilustración de Quiénes somos) se veía angosta. Las ilustraciones de beneficios usaban la misma clase `.lp-art` y le ponían 210 px de ancho; ahora usan `.lp-feat-svg`.
 

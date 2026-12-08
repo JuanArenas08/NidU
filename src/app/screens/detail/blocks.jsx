@@ -5,6 +5,7 @@ import { bump } from '../../store.js';
 import { G } from '../../legacy.js';
 import Icon from '../../icons/Icon.jsx';
 import Section from './Section.jsx';
+import { ArtBus, ArtReviews, ArtShield, ArtWalk, ArtWallet } from './DetailArt.jsx';
 
 /* Estrellas de solo lectura: Peek Rating de React Bits (src/app/kit/Rating.jsx) */
 import { Stars } from '../../kit/Rating.jsx';
@@ -12,34 +13,55 @@ export { Stars };
 
 const Note = ({ children }) => <p className="dnote">{children}</p>;
 
+/* Resumen (v24): lo que decide un arriendo de un vistazo. Cuatro fichas con ilustración propia
+   (precio frente a tu presupuesto, tiempo a tu U, seguridad y opiniones), los datos básicos en una línea
+   y solo los servicios incluidos. El resto queda en «Más detalles», plegado. */
+function Essential({ art, label, value, note, tone }) {
+  return (
+    <div className={`ess ${tone ? `ess-${tone}` : ''}`}>
+      <span className="ess-art">{art}</span>
+      <div className="ess-t"><small>{label}</small><b>{value}</b>{note && <span>{note}</span>}</div>
+    </div>
+  );
+}
+
 export function Summary({ l, d }) {
   const { S, TYPES } = G;
-  const zs = G.zoneStudent(l.zone), sf = G.safety(l.zone), rt = G.rating(l);
+  const zs = G.zoneStudent(l.zone), sf = G.safety(l.zone), rt = G.rating(l), f = G.fair(l.price);
   const since = l.tenants?.[0]?.since || 'hace poco';
+  const walk = d < 0.9, diff = S.budget - l.price;
+  const included = Object.entries(G.SVC).filter(([k]) => l.sv.includes(k));
   return (
     <div id="d-resumen" data-dsec="d-resumen" className="dsum">
       <div className="tagrow">
         {l.rented && <span className="tag occ">Ocupado</span>}
         {l.isNew && <span className="tag">Nuevo</span>}
-        {zs.avg != null && <span className={`tag t-${zs.k}`}><Icon name="i-users" cls="xs" />{zs.lab}</span>}
         <span className="tag blue"><Icon name={TYPES[l.type]} cls="xs" />{l.type}</span>
         {l.vph && <span className="tag green"><Icon name="i-camera" cls="xs" />Fotos revisadas (ejemplo)</span>}
-        {zs.avg == null && <span className={`tag t-${sf.k}`}><Icon name="i-shield" cls="xs" />{sf.lab}</span>}
       </div>
       <h1>{l.t}</h1>
-      <div className="loc"><Icon name="i-pin" cls="sm" /><span>{l.zone}, Guayaquil · a <b>{d} km</b> de {G.UNIS[S.uni].full}</span></div>
+      <div className="loc"><Icon name="i-pin" cls="sm" /><span>{l.zone} · a <b>{d} km</b> de {G.UNIS[S.uni].n}</span></div>
       {l.rented && (
         <div className="scam info dsum-banner"><Icon name="i-home" cls="sm" />
           <div><b>Este arriendo está ocupado</b> desde {since}. Puedes ver la publicación y el perfil del agente, pero no está recibiendo solicitudes.</div>
         </div>
       )}
-      <div className="specs">
-        <div><Icon name="i-ruler" />{l.m2} m²<small>Área</small></div>
-        <div><Icon name="i-bath" />{l.bath}<small>Baño</small></div>
-        <div><Icon name={d < 0.9 ? 'i-walk' : 'i-bus'} />{G.busMin(d)} min<small>{d < 0.9 ? 'Caminando' : 'En bus a tu U'}</small></div>
-        <div><Icon name="i-star" />{rt ? `${rt.avg} / 5` : 'Sin opiniones'}<small>{rt ? `${rt.n} opiniones de estudiantes` : 'Sé el primero'}</small></div>
+      <div className="essentials" aria-label="Lo esencial">
+        <Essential art={<ArtWallet k={f.k} />} label="Para tu presupuesto" tone={f.k}
+          value={diff >= 0 ? `$${diff} menos` : `$${-diff} más`} note={`que tus $${S.budget}/mes`} />
+        <Essential art={walk ? <ArtWalk /> : <ArtBus />} label={walk ? 'Caminando a tu U' : 'En bus a tu U'}
+          value={`${G.busMin(d)} min`} note={walk ? 'sin pasaje' : 'ida, en hora normal'} />
+        <Essential art={<ArtShield k={zs.avg != null ? zs.k : sf.k} />} label="Seguridad de la zona" tone={zs.avg != null ? zs.k : sf.k}
+          value={zs.avg != null ? `${zs.avg} / 5` : `${sf.s.toFixed(1)} / 5`} note={zs.avg != null ? zs.lab : sf.lab} />
+        <Essential art={<ArtReviews />} label="Opiniones" value={rt ? `${rt.avg} / 5` : 'Sin opiniones'} note={rt ? `${rt.n} estudiantes` : 'sé el primero'} />
       </div>
-      <Section title="Sobre este arriendo"><p className="dtext">{l.desc || ''}</p></Section>
+      <p className="dfacts"><span>{l.m2} m²</span><span>Baño {l.bath.toLowerCase()}</span><span>{l.cond[0]}</span></p>
+      {l.desc && <p className="dtext dabout">{l.desc}</p>}
+      {included.length > 0 && (
+        <ul className="dsvc" aria-label="Servicios incluidos">
+          {included.map(([k, [n, i]]) => <li key={k}><Icon name={i} cls="xs" />{n}</li>)}
+        </ul>
+      )}
     </div>
   );
 }
@@ -51,7 +73,7 @@ export function CostBlock({ l, d }) {
   const tTrip = O.t * 2 * 22 / 60, cTrip = Math.round(O.c * 2 * 22), viable = O.t <= 120, diff = c.tot - cTrip;
   const setOrig = (e) => { S.orig = e.target.value; G.store(); bump(); };
   return (
-    <Section id="costo" title="Costo real al mes" aside={<span className="dhint">Estimado</span>}>
+    <Section plain>
       <div className="cost">
         <div>
           {c.items.map(([n, v]) => <div className="ln" key={n}><span>{n}</span><b>{G.money(v)}</b></div>)}
@@ -81,7 +103,7 @@ export function CostBlock({ l, d }) {
 export function SafetyBlock({ l }) {
   const sf = G.safety(l.zone), zs = G.zoneStudent(l.zone);
   return (
-    <Section id="d-seguridad" title="Seguridad de la zona" aside={<span className={`badge ${sf.k}`}>{sf.lab}</span>}>
+    <Section plain>
       <div className="dscore"><span className="price">{sf.s.toFixed(1)}</span><span>/ 5 · índice estimado de ejemplo para {l.zone}</span></div>
       <div className="meter">{[1, 2, 3, 4, 5].map((i) => <i key={i} style={i <= Math.round(sf.s) ? { background: `var(--${sf.k})` } : undefined} />)}</div>
       <div className="sfx">
@@ -116,7 +138,7 @@ export function SafetyBlock({ l }) {
 
 export function ServicesBlock({ l }) {
   return (<>
-    <Section id="d-servicios" title="Servicios incluidos">
+    <Section plain>
       <ul className="svc">
         {Object.entries(G.SVC).map(([k, [n, i]]) => {
           const has = l.sv.includes(k);
@@ -124,7 +146,7 @@ export function ServicesBlock({ l }) {
         })}
       </ul>
     </Section>
-    <Section title="Condiciones">
+    <Section plain className="conds-blk">
       <ul className="conds">{l.cond.map((cd) => <li key={cd}><span className="ck"><Icon name="i-check" cls="xs" /></span>{cd}</li>)}</ul>
     </Section>
   </>);
@@ -133,7 +155,6 @@ export function ServicesBlock({ l }) {
 export function RouteBlock({ l }) {
   const { S } = G;
   const mapEl = useRef(null);
-  const U = G.UNIS[S.uni];
   useLayoutEffect(() => {
     const m = G.initMap(mapEl.current, { onCenter: () => fit() });
     const u = G.UNIS[S.uni], d = G.km(l);
@@ -148,7 +169,7 @@ export function RouteBlock({ l }) {
   }, [l, S.uni]);
   const setDir = (dir) => { S.dir = dir; bump(); G.paintSteps(); };
   return (
-    <Section id="rutas" title={`Cómo llegar a ${U.n}`} aside={
+    <Section plain aside={
       <div className="rseg" role="tablist" aria-label="Sentido del viaje">
         {[['ida', 'Ida a la U'], ['reg', 'Regreso']].map(([k, t]) => (
           <button key={k} type="button" role="tab" aria-selected={S.dir === k} className={S.dir === k ? 'on' : ''} onClick={() => setDir(k)}>{t}</button>
@@ -164,7 +185,7 @@ const ASPECTS = ['Seguridad', 'Ruido', 'Internet', 'Trato'];
 export function ReviewsBlock({ l }) {
   const rt = G.rating(l);
   return (
-    <Section id="d-opiniones" title="Opiniones de estudiantes"
+    <Section plain
       aside={<button type="button" className="btn sec sm" data-act="review"><Icon name="i-edit" cls="sm" />Escribir opinión</button>}>
       {rt ? (<>
         <div className="rsum2">

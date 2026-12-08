@@ -49,7 +49,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
   case 'star':S.rvStar=+a.dataset.v;paintStars();break;
   case 'report':reportModal();break;
   case 'sendReport':closeModal();toast('Gracias. Tu reporte quedó registrado (en este prototipo no se envía a nadie)');break;
-  case 'toCost':e.preventDefault();$('#costo').scrollIntoView({behavior:'smooth',block:'start'});break;
+  case 'toCost':e.preventDefault();/* el detalle (React) abre el apartado y se desplaza hasta él */window.dispatchEvent(new CustomEvent('nidu:sec',{detail:'costo'}));break;
   case 'qBudget':S.f.max=S.f.max<=S.budget?350:S.budget;renderExplore();break;
   case 'qType':{const t=a.dataset.t;S.f.types.has(t)?S.f.types.delete(t):S.f.types.add(t);renderExplore();break;}
   case 'qSv':{const s=a.dataset.s;S.f.sv.has(s)?S.f.sv.delete(s):S.f.sv.add(s);renderExplore();break;}

@@ -8,13 +8,10 @@
 #detail .gal-img > svg, #detail .gal-img > img { width: 100%; height: 100%; display: block; object-fit: cover; }
 #detail .dgal-note { margin-top: 10px; font-size: 12px; color: var(--ink3); }
 
-/* ---------- Menú de secciones fijo (estilo panel) ---------- */
+/* ---------- Menú de secciones (v24: estático, ya no se pega arriba ni tapa el contenido al bajar) ---------- */
 #detail .dnav {
-  position: sticky; top: 76px; z-index: 20; display: flex; gap: 2px; padding: 4px; margin-bottom: 16px;
-  overflow-x: auto; scrollbar-width: none; border-radius: 14px; border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--surface) 86%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
-  box-shadow: 0 6px 20px rgba(7, 39, 92, .06);
+  position: static; display: flex; gap: 2px; padding: 4px; margin-bottom: 16px;
+  overflow-x: auto; scrollbar-width: none; border-radius: 14px; border: 1px solid var(--line); background: var(--surface);
 }
 #detail .dnav::-webkit-scrollbar { display: none; }
 #detail .dnav button {
@@ -84,7 +81,7 @@
   }
   #detail .gal::-webkit-scrollbar { display: none; }
   #detail .gal > div, #detail .gal > div:first-child { grid-row: auto; grid-column: auto; scroll-snap-align: start; border-radius: 18px; }
-  #detail .dnav { top: 64px; margin-inline: -2px; }
+  #detail .dnav { margin-inline: -2px; }
   #detail .dnav button { padding: 0 11px; }
   #detail .dsum h1 { font-size: 26px; }
 }
@@ -94,3 +91,69 @@
 
 /* Iniciales legibles sobre cualquier color de avatar */
 #detail .rv .av { background-image: linear-gradient(rgba(0, 0, 0, .24), rgba(0, 0, 0, .24)); }
+
+/* =================== v24 · Detalle más claro: lo esencial primero, el resto plegado =================== */
+#detail .dsum h1 { margin-top: 8px; }
+#detail .loc { color: var(--ink2); }
+/* Lo esencial: 4 fichas con ilustración pequeña */
+#detail .essentials { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 18px 0 14px; }
+#detail .ess { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); min-width: 0; }
+#detail .ess-art { flex: none; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 14px; background: var(--bg); }
+#detail .ess-art .da { width: 40px; height: 40px; }
+#detail .ess-t { display: grid; min-width: 0; line-height: 1.25; }
+#detail .ess-t small { font-size: 12px; color: var(--ink3); font-weight: 600; }
+#detail .ess-t b { font: 800 18px/1.2 var(--hf); color: var(--head); white-space: nowrap; }
+#detail .ess-t span { font-size: 12.5px; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#detail .ess-good b { color: var(--good-ink); }
+#detail .ess-bad b { color: var(--bad-ink); }
+#detail .ess-mid b { color: var(--mid-ink); }
+/* Datos básicos en una línea, descripción corta y servicios incluidos como chips */
+#detail .dfacts { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 10px; color: var(--ink2); font-size: 14px; font-weight: 600; }
+#detail .dfacts span + span::before { content: ''; display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: var(--ink3); margin: 0 10px 3px 0; }
+#detail .dabout { margin: 0 0 12px; max-width: 62ch; }
+#detail .dsvc { list-style: none; padding: 0; margin: 0 0 22px; display: flex; flex-wrap: wrap; gap: 6px; }
+#detail .dsvc li { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; background: var(--blue-50); color: var(--tone-blue-ink, var(--blue)); font-size: 13px; font-weight: 600; }
+/* Más detalles: acordeón con el resumen de cada apartado en su título */
+#detail .dmore { margin-top: 6px; }
+#detail .dmore-h { font: 800 20px/1.2 var(--hf); color: var(--head); margin: 0 0 6px; }
+#detail .dacc { border-radius: 18px; border: 1px solid var(--line); background: var(--surface); padding: 2px 16px; }
+#detail .dacc-item { scroll-margin-top: 84px; }
+#detail .dacc .cs-acc-trigger { align-items: center; padding: 16px 2px; min-height: 58px; }
+#detail .dacc-h { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+#detail .dacc-t { font-size: 15.5px; font-weight: 700; color: var(--head); }
+#detail .dacc-s { font-size: 13.5px; font-weight: 500; color: var(--ink2); }
+#detail .dacc-s b { color: var(--head); }
+#detail .blk-plain { padding: 2px 2px 18px; }
+#detail .blk-plain-aside { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+#detail .conds-blk { padding-top: 0; }
+@media (max-width: 767px) {
+  #detail .essentials { gap: 8px; }
+  #detail .ess { gap: 10px; padding: 10px; flex-direction: column; align-items: flex-start; }
+  #detail .ess-art { width: 44px; height: 44px; }
+  #detail .ess-art .da { width: 34px; height: 34px; }
+  #detail .ess-t b { font-size: 17px; }
+  #detail .dacc { padding: 2px 12px; }
+}
+
+/* =================== v24 · Tarjeta de precio: colores más limpios y jerarquía clara =================== */
+#detail .pcard { border: 1px solid var(--line); box-shadow: 0 18px 40px -22px rgba(7, 39, 92, .35); }
+#detail .pcard .price { font-size: 38px; }
+#detail .pfx { gap: 8px; }
+#detail .pfx .r { background: transparent; border: 1px solid var(--line); padding: 12px 14px; }
+#detail .pfx .r .h { font-size: 12px; letter-spacing: .03em; color: var(--ink2); }
+#detail .pfx .r p, #detail .cmpl { color: var(--ink2); }
+/* Barra de comparación más fina y con marcador claro en ambos temas */
+#detail .cmp { margin: 14px 0 6px; }
+#detail .cmp .bar { top: 6px; height: 6px; background: linear-gradient(90deg, #2BB673, #F2C230 55%, #E5564A); opacity: .9; }
+#detail .cmp .mk { width: 16px; height: 16px; top: 1px; border: 3px solid #fff; background: var(--navy); box-shadow: 0 0 0 1px rgba(7, 39, 92, .35), 0 2px 6px rgba(0, 0, 0, .25); }
+html[data-theme=dark] #detail .cmp .mk { background: #0A1326; border-color: #EAF0FB; }
+#detail .cmp .avg { background: var(--ink2); opacity: .5; }
+/* Costo real: destacado con el azul de la marca */
+#detail .pc-cost { background: var(--blue-50); border-color: transparent; }
+#detail .pc-cost span { color: var(--tone-blue-ink, var(--blue)); }
+#detail .pc-cost b { color: var(--tone-blue-ink, var(--head)); }
+/* Acciones: una principal, una secundaria y dos enlaces en fila */
+#detail .pc-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#detail .pc-actions > .btn.block:not(.sm), #detail .pc-actions > .scam { grid-column: 1 / -1; }
+#detail .pc-actions > .btn.sm { padding-inline: 6px; font-size: 13px; min-width: 0; white-space: normal; line-height: 1.2; }
+#detail .pc-actions > .btn.sm:only-of-type, #detail .pc-actions > .btn.sm:last-child:nth-child(odd) { grid-column: 1 / -1; }

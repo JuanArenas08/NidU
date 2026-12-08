@@ -1,4 +1,4 @@
-/* Menú de secciones fijo (estilo panel): marca la sección visible con un indicador que se desliza. */
+/* Menú de secciones (estilo panel): marca la sección visible con un indicador que se desliza. */
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import Icon from '../../icons/Icon.jsx';
@@ -8,7 +8,7 @@ export const SECTIONS = [
   ['d-servicios', 'Servicios', 'i-wifi'], ['rutas', 'Cómo llegar', 'i-bus'], ['d-opiniones', 'Opiniones', 'i-star'],
 ];
 
-const LINE = 150; /* bajo la barra superior y el menú fijo */
+const LINE = 110; /* bajo la barra superior */
 
 /* Sección activa según la posición del scroll (no por intersecciones, que parpadeaban).
    Al hacer clic se fija la sección elegida hasta que el desplazamiento termina o la persona hace scroll. */
@@ -54,15 +54,10 @@ function useActiveSection() {
   return [active, pin];
 }
 
-export default function SectionNav() {
+/* v24: el menú ya no se pega arriba al bajar. Cada botón abre su apartado de «Más detalles» y lleva hasta él. */
+export default function SectionNav({ onGo }) {
   const [active, pin] = useActiveSection();
-  const go = (id) => {
-    pin(id);
-    const el = document.getElementById(id);
-    if (!el) return;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - (LINE - 10)), behavior: reduce ? 'auto' : 'smooth' });
-  };
+  const go = (id) => { pin(id); onGo(id); };
   return (
     <nav className="dnav" aria-label="Secciones del arriendo">
       {SECTIONS.map(([id, label, icon]) => (

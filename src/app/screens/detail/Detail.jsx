@@ -1,15 +1,39 @@
-/* Detalle del arriendo (etapa 2): galería, menú de secciones fijo, bloques y tarjeta de precio. */
+/* Detalle del arriendo: galería, menú de secciones (estático), resumen con lo esencial, «Más detalles»
+   plegable y tarjeta de precio. v24: menos texto de golpe, enfocado en precio y acción. */
+import { useEffect, useState } from 'react';
 import { useTick } from '../../store.js';
 import { G } from '../../legacy.js';
 import Icon from '../../icons/Icon.jsx';
 import Gallery from './Gallery.jsx';
 import SectionNav from './SectionNav.jsx';
-import { Summary, CostBlock, SafetyBlock, ServicesBlock, RouteBlock, ReviewsBlock } from './blocks.jsx';
+import { Summary } from './blocks.jsx';
+import Details from './Details.jsx';
 import { PriceCard, MobileBar } from './PriceCard.jsx';
 import './detail.css';
 
+/* Abre un apartado de «Más detalles» y se desplaza hasta él (desde las pestañas o «Costo real estimado»). */
+function useSections() {
+  const [open, setOpen] = useState([]);
+  const goTo = (id) => {
+    if (id !== 'd-resumen') setOpen((o) => (o.includes(id) ? o : [...o, id]));
+    requestAnimationFrame(() => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 84), behavior: reduce ? 'auto' : 'smooth' });
+    });
+  };
+  useEffect(() => {
+    const on = (e) => goTo(e.detail);
+    window.addEventListener('nidu:sec', on);
+    return () => window.removeEventListener('nidu:sec', on);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return { open, setOpen, goTo };
+}
+
 function DetailView({ l }) {
   const d = G.km(l);
+  const sec = useSections();
   return (
     <>
       <div className="crumb">
@@ -19,13 +43,9 @@ function DetailView({ l }) {
       <Gallery l={l} />
       <div className="dgrid">
         <div className="dmain">
-          <SectionNav />
+          <SectionNav onGo={sec.goTo} />
           <Summary l={l} d={d} />
-          <CostBlock l={l} d={d} />
-          <SafetyBlock l={l} />
-          <ServicesBlock l={l} />
-          <RouteBlock l={l} />
-          <ReviewsBlock l={l} />
+          <Details l={l} d={d} open={sec.open} setOpen={sec.setOpen} />
         </div>
         <PriceCard l={l} />
       </div>

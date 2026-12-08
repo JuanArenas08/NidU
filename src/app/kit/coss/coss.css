@@ -41,3 +41,14 @@
   .cs-ad-footer-bar { border-radius: 0; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) { .cs-ad-popup, .cs-ad-backdrop { transition: none; } }
+
+/* Skeleton */
+.cs-skel { border-radius: 6px; background: linear-gradient(120deg, transparent 40%, rgba(255, 255, 255, .64), transparent 60%) #E3E9F4 0 0 / 200% 100% fixed;
+  animation: cs-skel 2s linear infinite; }
+html[data-theme=dark] .cs-skel { background: linear-gradient(120deg, transparent 40%, rgba(255, 255, 255, .05), transparent 60%) #17233F 0 0 / 200% 100% fixed; }
+@keyframes cs-skel { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .cs-skel { animation: none; } }
+.cs-skel-img { position: relative; display: inline-grid; place-items: center; }
+.cs-skel-img > img { transition: opacity .25s; }
+.cs-skel-img:not([data-loaded]) > img { opacity: 0; }
+.cs-skel-fill { position: absolute; inset: 0; border-radius: inherit; }

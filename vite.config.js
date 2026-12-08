@@ -11,7 +11,7 @@ const bustLegacy = () => ({
   name: 'nidu-bust-legacy',
   transformIndexHtml: {
     order: 'post',
-    handler: (html) => html.replace(/((?:js\/(?:data|ui|app|enhance)\.js)|(?:css\/styles\.css))(?=")/g, `$1?v=${version}`),
+    handler: (html) => html.replace(/((?:js\/(?:data|ui|app|enhance)\.js)|(?:css\/styles\.css)|(?:boot\/skeleton\.(?:js|css)))(?=")/g, `$1?v=${version}`),
   },
 });
 

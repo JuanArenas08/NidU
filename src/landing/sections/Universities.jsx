@@ -5,6 +5,8 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import AccordionGallery from '../../app/kit/reactbits/AccordionGallery.jsx';
+import { SkeletonImg } from '../../app/kit/coss/Skeleton.jsx';
+import '../../app/kit/coss/coss.css';
 import { rise } from '../motion.js';
 import { UNIS, pickUni, uniStats } from '../data.js';
 
@@ -35,7 +37,7 @@ function Media({ k }) {
   const [a, b] = BRAND[k];
   return (
     <span className="lp-uni-media" style={{ background: `radial-gradient(120% 90% at 50% 20%, ${b}, ${a})` }}>
-      <span className="lp-uni-plate"><img src={`resources/unis/${k}.png`} alt="" draggable="false" /></span>
+      <span className="lp-uni-plate"><SkeletonImg wrapClassName="lp-uni-skel" src={`resources/unis/${k}.png`} alt="" draggable="false" /></span>
     </span>
   );
 }
