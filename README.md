@@ -113,12 +113,26 @@ NidU-web/
    ├─ modal/               Entrada, salida y foco de las ventanas emergentes
    ├─ responsive.css       Ajustes de celular, tablet y pantallas táctiles (auditoría v18.1)
    ├─ mobileNav.js         Menú desplegable de la portada en celular y tablet
-   ├─ account/             Menú de la cuenta (menu.css) y reactivar la suscripción (resub.js)
+   ├─ account/             Menú de la cuenta, reactivar la suscripción (resub.js) y método de pago del estudiante (payMethod.js)
+   ├─ kit/                 Componentes de React Bits (reactbits/) y coss ui (coss/), estrellas (Rating.jsx) e islas para public/js
    ├─ feedback/            Avisos (Toast) y campana de notificaciones de Rare UI
    ├─ forms/               Tarjeta, vista previa animada, OTP, Delete Button y Rail TOC (StepRail) de Rare UI
    ├─ tutorial/            Tutorial del agente nuevo con el Step Player de Rare UI
    └─ app.css              Transiciones, tonos de acento y contraste
 ```
+
+### Cambios de la v21
+- **Componentes nuevos** (código copiado de sus repositorios y adaptado, en `src/app/kit/`):
+  - **Hold Button** (React Bits): eliminar la cuenta se confirma manteniendo presionado.
+  - **Alert Dialog** (coss ui): confirmar antes de eliminar un arriendo (nuevo botón en «Mis arriendos»; un arriendo con inquilino no se puede eliminar).
+  - **Peek Rating** (React Bits): todas las estrellas, de solo lectura y para calificar (opiniones y zonas).
+  - **Slide Commit** (React Bits): deslizar para pagar el plan al crear la cuenta de agente, al reactivarlo y el arriendo del estudiante.
+  - **Rotating Text** (React Bits): la frase que rota en la portada, en una pastilla azul (claro) o dorada (oscuro).
+  - **Status Mark** (React Bits): solo al confirmar un pago y al guardar un método de pago.
+  - **Accordion** (coss ui): apartados plegables en Quiénes somos, Privacidad, Términos y Créditos (con «Abrir todos») y en los ajustes del perfil.
+- **Método de pago del estudiante:** no se pide al registrarse; se agrega en el perfil junto al teléfono (crédito, o débito de ahorros o corriente, con la misma tarjeta animada del agente). Sin método registrado no se puede pagar: el paso de pago lleva al perfil para agregarlo y luego vuelve al pago. Se quitaron la transferencia y el comprobante.
+- **Explorar sin cuenta:** «Explorar arriendos» abre una ventana con «Crear cuenta» e «Iniciar sesión».
+- **Legal:** Privacidad (Pagos), Términos (5. Pagos y suscripción) y Créditos (React Bits y coss ui) actualizados.
 
 ### Cambios de la v20.1
 - **Registro de agente en celular y tablet:** la fila de pasos (que se encimaba) se cambió por la barra de progreso **Progress de coss ui** (MIT, sobre Base UI): «Paso 1 · Tus datos» a la izquierda, «1 de 5» a la derecha y la barra debajo. En PC sigue el riel del panel azul. Código en `src/app/forms/progress/` y crédito en «Créditos y licencias».

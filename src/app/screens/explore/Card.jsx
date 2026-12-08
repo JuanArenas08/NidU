@@ -4,17 +4,11 @@ import { motion } from 'motion/react';
 import { G } from '../../legacy.js';
 import { EASE, blurIn } from '../../motion.js';
 import Icon from '../../icons/Icon.jsx';
+import { Stars } from '../../kit/Rating.jsx'; /* Peek Rating de React Bits */
 
 const OPINION = { good: 'Opinión: segura', mid: 'Opinión: precaución', bad: 'Opinión: riesgosa de noche' };
 const ZONE_TONE = { bad: 'var(--bad-ink)', good: 'var(--good-ink)' };
 
-function Stars({ v }) {
-  return (
-    <span className="stars">
-      {[1, 2, 3, 4, 5].map((i) => <Icon key={i} name="i-star" cls={`xs ${i <= Math.round(v) ? '' : 'off'}`} />)}
-    </span>
-  );
-}
 
 export default function Card({ l, i }) {
   const { S } = G;

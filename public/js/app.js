@@ -2,7 +2,7 @@
    Prototipo de arriendos para estudiantes foráneos (ESPOL / Guayaquil).
    Archivo generado al refactorizar el HTML monolítico en módulos. */
 /* ===================== EVENTS ===================== */
-const GATED=new Set(['contact','visit','confirmVisit','review','star','fav','shareRent','shInv','shOpen','inviteFriend','addFriend','addFr2','rmFriend','invAccept','invReject','zoneOpine','zoneSend','linkWiz','savePhone','support','reportBug','sendBug','sendChat','openChat','cancelVisit','reVisit','editL','toggleL','tenant','remind','reply','readMsg','sendLink']);
+const GATED=new Set(['payMethodAdd','contact','visit','confirmVisit','review','star','fav','shareRent','shInv','shOpen','inviteFriend','addFriend','addFr2','rmFriend','invAccept','invReject','zoneOpine','zoneSend','linkWiz','savePhone','support','reportBug','sendBug','sendChat','openChat','cancelVisit','reVisit','editL','toggleL','tenant','remind','reply','readMsg','sendLink']);
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act,id=+a.dataset.id;
   if(needLogin()&&(GATED.has(act)||(act==='go'&&a.dataset.v==='publicar'))){e.preventDefault();loginGate();return;}
   switch(act){
@@ -101,8 +101,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
   case 'linkWiz':$('#menu')?.classList.remove('on');closeModal();if(isRenting()){toast('Ya tienes un arriendo activo. Solo puedes tener uno a la vez');break;}linkWizard(id);break;
   case 'wizNext':wizStep++;renderWiz();break;
   case 'wizBack':wizStep--;renderWiz();break;
-  case 'wizPayKind':wizPay=a.dataset.k;renderWiz();break;
   case 'wizFinish':finishLink();break;
+  case 'payMethodAdd':window.payMethodModal&&window.payMethodModal(a.dataset.from);break;
   case 'zoneOpine':zoneOpineModal(a.dataset.z);break;
   case 'zoneSend':zoneSend(a.dataset.z);break;
   case 'savePhone':{const ph=$('#spPhone').value.trim();if(!/^\d{10}$/.test(ph)){vfld('#spPhone',false);toast('El teléfono debe tener exactamente 10 dígitos');break;}smsVerify(ph,()=>{S.user.phone=ph;store();toast('Teléfono verificado y actualizado');});break;}

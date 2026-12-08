@@ -1,12 +1,15 @@
 /* Páginas de Quiénes somos, Privacidad, Términos y Créditos (etapa 4). El texto sigue viniendo de
    LEGAL_PAGES (public/js) para tener una sola fuente; React arma la página: pestañas con indicador,
-   índice lateral con el punto que rebota de Rare UI (sigue la lectura) y secciones que entran con desenfoque. */
+   índice lateral con el punto que rebota de Rare UI (sigue la lectura) y secciones plegables con el Accordion
+   de coss ui (v21): cada apartado se abre al tocar su título, para no mostrar todo el texto de golpe. */
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { G } from '../../legacy.js';
 import { EASE } from '../../motion.js';
 import Icon from '../../icons/Icon.jsx';
 import BounceSidebar from './BounceSidebar.jsx';
+import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from '../../kit/coss/Accordion.jsx';
+import '../../kit/kit.css';
 import './legal.css';
 
 const TABS = [['nosotros', 'Quiénes somos'], ['privacidad', 'Privacidad'], ['terminos', 'Términos'], ['creditos', 'Créditos y licencias']];
@@ -39,14 +42,18 @@ function jump(kind, id) {
   const t = document.getElementById(`${kind}-${id}`);
   if (!t) return;
   t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-  t.querySelector('h2')?.focus({ preventScroll: true });
+  t.querySelector('button')?.focus({ preventScroll: true });
 }
 
 export default function Legal({ kind }) {
   const P = G.LEGAL_PAGES[kind];
   const ids = P.secs.map(([id]) => id);
   const cur = useActive(kind, ids);
-  useEffect(() => { document.title = `${P.title} · NidU`; }, [P.title]);
+  const [open, setOpen] = useState([ids[0]]);
+  useEffect(() => { setOpen([ids[0]]); document.title = `${P.title} · NidU`; }, [kind]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* Ir a un apartado desde el índice: se abre y se desplaza hasta él. */
+  const goTo = (id) => { setOpen((o) => (o.includes(id) ? o : [...o, id])); requestAnimationFrame(() => jump(kind, id)); };
+  const all = open.length === ids.length;
 
   return (
     <>
@@ -76,18 +83,21 @@ export default function Legal({ kind }) {
             {kind !== 'nosotros' && <p className="legal-meta">Última actualización: {G.LEGAL_UPDATED}</p>}
             <p className="legal-lead" dangerouslySetInnerHTML={{ __html: P.lead }} />
             {kind === 'nosotros' && <div className="about-art" data-island="teamart" />}
-            <nav className="legal-toc lg-toc-inline" aria-label="Contenido de esta página">
-              <b>En esta página</b>
-              <ul>{P.secs.map(([id, t]) => <li key={id}><button type="button" className="linkbtn" onClick={() => jump(kind, id)}>{t}</button></li>)}</ul>
-            </nav>
-            {P.secs.map(([id, t, h], i) => (
-              <motion.section key={id} className="legal-sec" id={`${kind}-${id}`} aria-labelledby={`${kind}-${id}-h`}
-                initial={{ opacity: 0, y: 16, filter: 'blur(6px)' }} whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }} viewport={{ once: true, margin: '0px 0px -8% 0px' }}
-                transition={{ duration: 0.45, ease: EASE, delay: i < 2 ? 0.1 * i : 0 }}>
-                <h2 id={`${kind}-${id}-h`} tabIndex={-1}>{t}</h2>
-                <div dangerouslySetInnerHTML={{ __html: h }} />
-              </motion.section>
-            ))}
+            <div className="lg-acc-tools">
+              <span>{ids.length} apartados</span>
+              <button type="button" className="linkbtn" onClick={() => setOpen(all ? [] : ids)} aria-expanded={all}>{all ? 'Cerrar todos' : 'Abrir todos'}</button>
+            </div>
+            <Accordion className="lg-acc" multiple hiddenUntilFound value={open} onValueChange={(v) => setOpen(v)}>
+              {P.secs.map(([id, t, h], i) => (
+                <AccordionItem key={id} value={id} className="legal-sec" id={`${kind}-${id}`}>
+                  <motion.div initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '0px 0px -6% 0px' }}
+                    transition={{ duration: 0.4, ease: EASE, delay: i < 3 ? 0.06 * i : 0 }}>
+                    <AccordionTrigger className="lg-acc-t"><span id={`${kind}-${id}-h`}>{t}</span></AccordionTrigger>
+                    <AccordionPanel className="lg-acc-b"><div dangerouslySetInnerHTML={{ __html: h }} /></AccordionPanel>
+                  </motion.div>
+                </AccordionItem>
+              ))}
+            </Accordion>
             <div className="legal-contact">
               <Icon name="i-mail" />
               <div><b>Contacto del negocio</b><div>{G.CONTACT_MAIL}</div><small>NidU es un proyecto estudiantil. Respondemos cuando el equipo puede; no es un servicio de atención continua.</small></div>
@@ -96,7 +106,7 @@ export default function Legal({ kind }) {
         </article>
         <aside className="lg-side">
           <BounceSidebar key={kind} items={P.secs.map(([, t]) => t)} value={cur} title="En esta página"
-            onChange={(i) => jump(kind, ids[i])} className="lg-rail" />
+            onChange={(i) => goTo(ids[i])} className="lg-rail" />
         </aside>
       </div>
       <footer className="legal-foot">

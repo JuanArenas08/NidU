@@ -1,8 +1,8 @@
 /* Reactivar la suscripción del agente (v20), al estilo de Netflix: no basta un clic.
    Paso 1: resumen del plan, elegir el método de pago registrado o uno nuevo, y aceptar la renovación.
-   Paso 2 (solo si es nuevo): datos de la tarjeta. Al confirmar, un aviso de progreso y el plan queda activo.
+   Paso 2 (solo si es nuevo): datos de la tarjeta. Paso final: resumen y deslizar para pagar (Slide Commit de React Bits).
    Reemplaza window.reSubModal de public/js/ui.js; el formato de la tarjeta lo pone src/app/forms/card.js. */
-/* global S, PLAN_PRICE, PLAN_FREE_DAYS, inDays, fmtDate, modal, mhead, closeModal, ic, esc, store, renderAgent, toast, progressPop, vfld */
+/* global S, PLAN_PRICE, PLAN_FREE_DAYS, inDays, fmtDate, modal, mhead, closeModal, ic, esc, store, renderAgent, toast, vfld */
 
 const pmLabel = (pm) => `${esc(pm.brand)} terminada en ${esc(pm.last4)}`;
 
@@ -20,18 +20,17 @@ function stepOne(sel = S.payMethod ? 'saved' : 'new') {
     </fieldset>
     <div class="consent" id="rsBox"><label class="chk"><input type="checkbox" id="rsAuto" aria-describedby="rsAutoErr" aria-required="true"><span>Entiendo que mi suscripción se renovará automáticamente por <b>$${PLAN_PRICE}.00 al mes</b> desde el ${rd} y que puedo cancelarla en cualquier momento.</span></label><div class="cerr" id="rsAutoErr" role="alert">Marca esta casilla para continuar.</div></div>
     <p class="mini">Prototipo: no se cobra nada de verdad.</p>
-  </div><div class="mf"><button class="btn sec" data-act="close">Ahora no</button><button class="btn pri" id="rsGo">${sel === 'saved' ? 'Reactivar suscripción' : 'Continuar'}</button></div>`);
+  </div><div class="mf"><button class="btn sec" data-act="close">Ahora no</button><button class="btn pri" id="rsGo">Continuar</button></div>`);
   const mo = document.getElementById('modal');
   mo.querySelectorAll('input[name=rsPm]').forEach((r) => r.addEventListener('change', () => {
     mo.querySelectorAll('.rs-opt').forEach((o) => o.classList.toggle('on', o.contains(r) && r.checked));
-    document.getElementById('rsGo').textContent = r.value === 'saved' ? 'Reactivar suscripción' : 'Continuar';
   }));
   document.getElementById('rsAuto').addEventListener('change', (e) => document.getElementById('rsBox').classList.toggle('e', !e.target.checked));
   document.getElementById('rsGo').addEventListener('click', () => {
     const auto = document.getElementById('rsAuto');
     if (!auto.checked) { document.getElementById('rsBox').classList.add('e'); toast('Marca la casilla de renovación automática para continuar'); auto.focus(); return; }
     const choice = mo.querySelector('input[name=rsPm]:checked')?.value || 'new';
-    if (choice === 'saved') activate(S.payMethod);
+    if (choice === 'saved') confirmPay(S.payMethod);
     else stepTwo();
   });
 }
@@ -44,7 +43,7 @@ function stepTwo() {
     <div class="fld"><label for="rsName">Nombre en la tarjeta</label><input class="inp" id="rsName" data-card="name" type="text" autocomplete="cc-name" autocapitalize="characters" spellcheck="false" placeholder="COMO APARECE EN LA TARJETA"><div class="errtxt">Escribe el nombre y apellido.</div></div>
     <div class="scam">${ic('i-shield', 'sm')}<div><b>No ingreses datos reales.</b> Cualquier número de 16 dígitos sirve para la demostración. Solo se recuerdan la marca y los últimos 4 dígitos.</div></div>
     <button type="submit" hidden></button>
-  </form><div class="mf"><button class="btn sec" id="rsBack">Volver</button><button class="btn pri" id="rsPay">${ic('i-lock', 'sm')}Guardar y reactivar</button></div>`);
+  </form><div class="mf"><button class="btn sec" id="rsBack">Volver</button><button class="btn pri" id="rsPay">Continuar</button></div>`);
   const C = window.NiduCard;
   const submit = (e) => {
     e?.preventDefault();
@@ -52,7 +51,7 @@ function stepTwo() {
     const ok = Object.entries(chk).map(([id, fn]) => vfld(id, fn(document.querySelector(id).value))).every(Boolean);
     if (!ok) { toast('Revisa los datos de la tarjeta marcados'); return; }
     const n = document.getElementById('rsNum').value.replace(/\D/g, '');
-    activate({ brand: C.brandOf(n) || 'Tarjeta', last4: n.slice(-4), exp: document.getElementById('rsExp').value, kind: 'credito' });
+    confirmPay({ brand: C.brandOf(n) || 'Tarjeta', last4: n.slice(-4), exp: document.getElementById('rsExp').value, kind: 'credito' });
   };
   document.getElementById('rsForm').addEventListener('submit', submit);
   document.getElementById('rsPay').addEventListener('click', submit);
@@ -60,16 +59,25 @@ function stepTwo() {
   document.getElementById('rsNum').focus();
 }
 
+/* Resumen y Slide Commit: el plan se reactiva solo al deslizar hasta el final. */
+function confirmPay(pm) {
+  const rd = fmtDate(inDays(PLAN_FREE_DAYS));
+  modal(`${mhead('Confirma tu suscripción')}<div class="mb rs">
+    <div class="tenant"><div class="tgrid"><div><small>Plan</small><b>Plan Agente</b></div><div><small>Precio</small><b>$${PLAN_PRICE}.00 al mes</b></div>
+    <div><small>Primer cobro</small><b>${rd}</b></div><div><small>Método de pago</small><b>${esc(pm.brand)} •••• ${esc(pm.last4)}</b></div></div></div>
+    <div class="rs-slide"><div data-island="slide" data-act-target="rsCommit" data-label="Desliza para reactivar" data-done="Plan reactivado"></div><button type="button" hidden tabindex="-1" data-act="rsCommit" id="rsCommit">Reactivar</button></div>
+    <p class="mini">Prototipo: no se cobra nada de verdad.</p>
+  </div><div class="mf"><button class="btn ghost" id="rsBack2">Volver</button></div>`);
+  document.getElementById('rsBack2').addEventListener('click', () => stepOne(pm === S.payMethod ? 'saved' : 'new'));
+  document.getElementById('rsCommit').addEventListener('click', () => activate(pm));
+}
+
 function activate(pm) {
+  S.payMethod = pm; S.subscribed = true; S.subUntil = null; S.subRenew = inDays(PLAN_FREE_DAYS).toISOString();
+  store();
   closeModal();
-  progressPop('Reactivando tu suscripción', ['Validando tu método de pago', 'Reactivando tu Plan Agente'], {
-    okText: 'Suscripción reactivada', okText2: `Se cobrará con ${pm.brand} •••• ${pm.last4}.`,
-    onDone: () => {
-      S.payMethod = pm; S.subscribed = true; S.subUntil = null; S.subRenew = inDays(PLAN_FREE_DAYS).toISOString();
-      store();
-      if (location.hash === '#agente') renderAgent();
-    },
-  });
+  toast(`Suscripción reactivada. Se cobrará con ${pm.brand} •••• ${pm.last4}`);
+  if (location.hash === '#agente') renderAgent();
 }
 
 export function installResub() { window.reSubModal = () => stepOne(); }

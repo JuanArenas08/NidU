@@ -5,6 +5,8 @@ import { useTick } from '../../store.js';
 import { G } from '../../legacy.js';
 import Icon from '../../icons/Icon.jsx';
 import { Avatar, Kpi, Stars, Thumb, rise } from './shared.jsx';
+import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from '../../kit/coss/Accordion.jsx';
+import '../../kit/kit.css';
 
 function Renting({ l, i }) {
   const t = G.myTenant(l);
@@ -38,6 +40,7 @@ function Account() {
         <div className="errtxt">El teléfono debe tener exactamente 10 dígitos (solo números).</div>
       </div>
       <button type="button" className="btn pri sm" data-act="savePhone">Guardar teléfono</button>
+      <PayMethod />
       <div className="sx-menu">
         <button type="button" className="mi" data-act="reportBug"><Icon name="i-x" cls="sm" />Reportar un error</button>
         <button type="button" className="mi" data-act="support"><Icon name="i-msg" cls="sm" />Contactar a servicio al cliente</button>
@@ -47,11 +50,10 @@ function Account() {
   );
 }
 
-export function MailPrefs() {
+function MailBody() {
   const on = !!G.S.marketing;
   return (
-    <motion.section className="blk sx-side" id="mailPrefs" {...rise(3)} aria-labelledby="sxMail">
-      <h3 id="sxMail">Preferencias de correo</h3>
+    <>
       <div className="switchrow">
         <div className="t"><b>Novedades y promociones</b><small>Opcional. {on ? 'Hoy estás recibiéndolos.' : 'Hoy no los recibes.'} Puedes cambiarlo cuando quieras.</small></div>
         <button type="button" className={`sw ${on ? 'on' : ''}`} id="mktSw" data-act="mktToggle" role="switch" aria-checked={on} aria-label="Recibir correos de marketing" />
@@ -61,14 +63,13 @@ export function MailPrefs() {
         <span className="badge good">Siempre activos</span>
       </div>
       <button type="button" className="linkbtn" data-act="unsubMkt">Darse de baja de los correos de marketing</button>
-    </motion.section>
+    </>
   );
 }
 
-export function MyData() {
+function DataBody() {
   return (
-    <motion.section className="blk sx-side" id="myData" {...rise(4)} aria-labelledby="sxData">
-      <h3 id="sxData">Privacidad y mis datos</h3>
+    <>
       <div className="sx-menu">
         <button type="button" className="mi" data-act="viewData"><Icon name="i-eye" cls="sm" />Ver mis datos</button>
         <button type="button" className="mi" data-act="dlData"><Icon name="i-list" cls="sm" />Descargar mis datos (JSON)</button>
@@ -79,7 +80,49 @@ export function MyData() {
         <a href="#terminos" data-act="go" data-v="terminos">Términos</a>
         <button type="button" className="linkbtn" data-act="cPrefs">Cookies y preferencias</button>
       </p>
+    </>
+  );
+}
+
+/* Ajustes plegables (Accordion de coss ui): correos y datos personales quedan cerrados hasta que se abren,
+   así el perfil no muestra toda la información de golpe. Lo usan el perfil del estudiante y el del agente. */
+export function Settings() {
+  return (
+    <motion.section className="blk sx-side sx-acc" {...rise(3)} aria-label="Ajustes de la cuenta">
+      <Accordion>
+        <AccordionItem value="mail" id="mailPrefs">
+          <AccordionTrigger>Preferencias de correo</AccordionTrigger>
+          <AccordionPanel><MailBody /></AccordionPanel>
+        </AccordionItem>
+        <AccordionItem value="data" id="myData">
+          <AccordionTrigger>Privacidad y mis datos</AccordionTrigger>
+          <AccordionPanel><DataBody /></AccordionPanel>
+        </AccordionItem>
+      </Accordion>
     </motion.section>
+  );
+}
+
+/* Método de pago: obligatorio para pagar un arriendo, opcional al registrarse. */
+function PayMethod() {
+  const pm = G.S.payMethod;
+  const kind = pm ? (pm.kind === 'debito' ? `Débito${pm.acct ? ` · cuenta de ${pm.acct}` : ''}` : 'Crédito') : '';
+  return (
+    <div className="sx-pm">
+      <span className="sx-pm-l">Método de pago</span>
+      {pm ? (
+        <div className="sx-pm-card">
+          <span className="sx-pm-ic"><Icon name="i-lock" cls="sm" /></span>
+          <div className="sx-grow"><b>{pm.brand} •••• {pm.last4}</b><small>{kind}{pm.exp ? ` · vence ${pm.exp}` : ''}</small></div>
+          <button type="button" className="btn ghost sm" data-act="payMethodAdd">Cambiar</button>
+        </div>
+      ) : (
+        <div className="sx-pm-none">
+          <p>Agrega una tarjeta de crédito o de débito para poder pagar tu arriendo.</p>
+          <button type="button" className="btn sec sm" data-act="payMethodAdd"><Icon name="i-plus" cls="sm" />Agregar método de pago</button>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -156,8 +199,7 @@ export default function Profile() {
         </div>
         <aside className="sx-aside">
           <Account />
-          <MailPrefs />
-          <MyData />
+          <Settings />
         </aside>
       </div>
     </div>

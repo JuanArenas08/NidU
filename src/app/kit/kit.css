@@ -1,0 +1,53 @@
+/* Ajustes de los componentes de React Bits y coss ui a NidU (tamaños, temas y celular). */
+@import './coss/coss.css';
+
+/* Estrellas de solo lectura: en línea con el texto, sin el espacio para la etiqueta ni el mínimo táctil */
+.nidu-stars { vertical-align: -2px; }
+.nidu-stars .peek-rating__row { padding-top: 0; }
+.nidu-stars .peek-rating__star { width: calc(var(--pr-size) + 2px); height: var(--pr-size); min-width: 0; min-height: 0; }
+/* Calificar: centradas y grandes para el dedo */
+.nidu-rate { display: flex; justify-content: center; margin: 4px 0 6px; }
+html[data-theme=dark] .nidu-rate { --pr-tip: #EAF0FB !important; --pr-tip-text: #07275C !important; }
+
+/* Hold Button: ancho completo dentro de su contenedor */
+.delacct:has(.nidu-hold) { flex: 1 1 100%; margin-left: 0; }
+.delacct:has(.nidu-hold) > div { width: 100%; }
+.nidu-hold { width: 100%; min-height: 50px; font-weight: 700; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--bad) 35%, transparent); }
+/* Slide Commit: pista azul marino de NidU; en oscuro un azul más claro para que se distinga del fondo */
+.nidu-slide-box { width: 100%; display: flex; justify-content: center; }
+.nidu-slide .slide-commit__label { font-weight: 650; }
+.nidu-slide .slide-commit__text--plain { color: rgba(255, 255, 255, .9); }
+.nidu-slide .slide-commit__text--error { color: #FFC2BA; }
+.nidu-slide { --sc-on-ink: #07275C !important; }
+html[data-theme=dark] .nidu-slide { --sc-track: #1E4FA6 !important; }
+/* Status Mark: en línea con el texto */
+.nidu-status { color: var(--head); font-weight: 650; }
+
+/* Perfil: ajustes plegables y método de pago */
+.sx-acc { padding-top: 6px; padding-bottom: 6px; }
+.sx-acc .cs-acc-body .switchrow { margin-bottom: 10px; }
+.sx-pm { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.sx-pm-l { display: block; font-size: 13px; font-weight: 600; color: var(--ink2); margin-bottom: 8px; }
+.sx-pm-card { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: var(--bg); }
+.sx-pm-card b { display: block; color: var(--head); font-size: 14.5px; }
+.sx-pm-card small { color: var(--ink3); font-size: 12.5px; }
+.sx-pm-ic { flex: none; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--blue-50); color: var(--blue); }
+.sx-pm-none { padding: 12px; border-radius: 14px; border: 1.5px dashed var(--line); }
+.sx-pm-none p { margin: 0 0 10px; font-size: 13.5px; color: var(--ink2); }
+
+/* Pago: sin método registrado, confirmación con Status Mark y deslizador */
+.paynone { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 6px 4px; }
+.paynone-ic { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; background: var(--blue-50); color: var(--blue); }
+.paynone b { color: var(--head); font-size: 17px; }
+.paynone p { margin: 0; color: var(--ink2); font-size: 14px; }
+.paydone { display: grid; justify-items: center; gap: 12px; text-align: center; padding-top: 10px; }
+.paydone p { margin: 0; color: var(--ink2); }
+.paycommit { margin-top: 18px; display: grid; gap: 8px; }
+.paycommit-note { text-align: center; margin: 0; }
+.rs-slide { margin: 16px 0 10px; }
+.pm-lead { margin: 0 0 12px; color: var(--ink2); font-size: 14px; }
+
+/* Botón de eliminar del Alert Dialog: rojo con contraste AA en ambos temas */
+.cs-ad-footer .btn.danger { background: #C9372C; color: #fff; }
+.ag-del { color: var(--bad-ink); }
+.ag-del:hover { background: var(--bad-50); }

@@ -11,9 +11,11 @@ import CardPreview from './forms/CardPreview.jsx';
 import UploadDelete from './forms/UploadDelete.jsx';
 import TeamArt from '../landing/components/TeamArt.jsx';
 import BellIsland from './feedback/Bell.jsx';
+import { HoldIsland, RateIsland, SlideIsland, StarsIsland, StatusIsland } from './kit/islands.jsx';
 
 const SEL = '.aico[data-ai], [data-island]';
-const ISLANDS = { gradient: GradientBackground, otp: OtpIsland, cardpreview: CardPreview, delbtn: UploadDelete, teamart: TeamArt, bell: BellIsland };
+const ISLANDS = { gradient: GradientBackground, otp: OtpIsland, cardpreview: CardPreview, delbtn: UploadDelete, teamart: TeamArt, bell: BellIsland,
+  hold: HoldIsland, slide: SlideIsland, rate: RateIsland, status: StatusIsland, stars: StarsIsland };
 
 const keys = new WeakMap();
 let seq = 0;

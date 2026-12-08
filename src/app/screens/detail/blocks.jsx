@@ -6,13 +6,9 @@ import { G } from '../../legacy.js';
 import Icon from '../../icons/Icon.jsx';
 import Section from './Section.jsx';
 
-export function Stars({ v, cls = 'xs' }) {
-  return (
-    <span className="stars">
-      {[1, 2, 3, 4, 5].map((i) => <Icon key={i} name="i-star" cls={`${cls} ${i <= Math.round(v) ? '' : 'off'}`} />)}
-    </span>
-  );
-}
+/* Estrellas de solo lectura: Peek Rating de React Bits (src/app/kit/Rating.jsx) */
+import { Stars } from '../../kit/Rating.jsx';
+export { Stars };
 
 const Note = ({ children }) => <p className="dnote">{children}</p>;
 

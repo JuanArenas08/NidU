@@ -1,9 +1,9 @@
-/* Hero: eslogan con los tres colores del logo, una frase que rota (Animate UI), dos llamados a la acción
+/* Hero: eslogan con los tres colores del logo, una frase que rota (Rotating Text de React Bits), dos llamados a la acción
    y el mapa que se abre al hacer scroll. */
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { CountingNumber } from '@animate-ui/react/primitives/texts/counting-number';
-import { RotatingText, RotatingTextContainer } from '@animate-ui/react/primitives/texts/rotating';
+import RotatingText from '../../app/kit/reactbits/RotatingText.jsx';
 import AnimatedIcon from '../components/AnimatedIcon.jsx';
 import { EASE } from '../motion.js';
 import { NEAR_COUNT } from '../data.js';
@@ -59,9 +59,9 @@ export default function Hero() {
         </motion.p>
         <motion.p {...fadeUp(0.3)} className="lp-rot mt-6" aria-live="off">
           <span className="lp-rot-k">Arriendos</span>
-          <RotatingTextContainer text={ROTATE} duration={2200} y={-28} className="lp-rot-box" aria-label={ROTATE.join(', ')}>
-            <RotatingText className="lp-rot-t" />
-          </RotatingTextContainer>
+          {/* Rotating Text de React Bits: cada letra entra escalonada sobre una pastilla con color del tema */}
+          <RotatingText texts={ROTATE} highlight highlightColor="#0469E6" mainClassName="lp-rot-box" splitBy="characters"
+            staggerFrom="last" staggerDuration={0.012} rotationInterval={2400} elementLevelClassName="lp-rot-ch" />
         </motion.p>
         <motion.div {...fadeUp(0.38)} className="lp-cta mt-8">
           <button type="button" className="lp-btn lp-btn-blue lp-shine" data-act="go" data-v="explorar">

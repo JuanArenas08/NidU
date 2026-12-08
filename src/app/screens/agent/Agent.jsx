@@ -9,8 +9,9 @@ import { G } from '../../legacy.js';
 import { EASE } from '../../motion.js';
 import Icon from '../../icons/Icon.jsx';
 import { Avatar, Thumb, rise } from '../student/shared.jsx';
-import { MailPrefs, MyData } from '../student/Profile.jsx';
+import { Settings } from '../student/Profile.jsx';
 import { AgentProfile, Subscription } from './AgentProfile.jsx';
+import DeleteListing from './DeleteListing.jsx';
 import './agent.css';
 
 const TABS = [['panel', 'Panel', 'i-grid'], ['list', 'Mis arriendos', 'i-home'], ['msgs', 'Mensajes', 'i-msg'], ['perfil', 'Mi perfil', 'i-user']];
@@ -114,6 +115,7 @@ function Listings({ rows }) {
                 ? <button type="button" className="btn sec sm" data-act="tenant" data-id={l.id}><Icon name="i-users" cls="xs" />Inquilino</button>
                 : <button type="button" className="btn sec sm" data-act="editL" data-id={l.id}><Icon name="i-edit" cls="xs" />Editar</button>}
               <button type="button" className="iconbtn" data-act="openL" data-id={l.id} aria-label={`Ver ${l.t}`}><Icon name="i-eye" cls="sm" /></button>
+              <DeleteListing l={l} />
             </div>
           </motion.div>
         );
@@ -220,7 +222,7 @@ export default function Agent() {
             {tab === 'perfil' && (
               <div className="sx-grid">
                 <div className="sx-main"><AgentProfile agentKey={G.selfKey()} /></div>
-                <aside className="sx-aside"><Subscription /><MailPrefs /><MyData /></aside>
+                <aside className="sx-aside"><Subscription /><Settings /></aside>
               </div>
             )}
           </motion.div>

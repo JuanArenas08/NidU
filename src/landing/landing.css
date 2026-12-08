@@ -266,9 +266,13 @@ html[data-theme=dark] .lp-gold-strong { color: var(--gold); }
 .lp-rot { display: inline-flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 0 .35em;
   font: 700 clamp(19px, 2.4vw, 26px)/1.25 var(--hf); color: var(--ink2); letter-spacing: -.01em; }
 .lp-rot-k { color: var(--head); }
-.lp-rot-box { display: inline-flex; min-width: 11ch; justify-content: flex-start; padding: 2px 14px; border-radius: 999px;
-  background: var(--blue-50); color: var(--tone-blue-ink, var(--blue)); overflow: hidden; }
-.lp-rot-t { white-space: nowrap; }
+/* Pastilla del Rotating Text (React Bits): azul de NidU con texto blanco en tema claro (5.3:1)
+   y dorado de la borla con texto azul marino en oscuro (9:1). */
+.lp-rot .lp-rot-box { padding: .14em .5em; border-radius: 14px; background: var(--blue) !important; color: #fff !important;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--blue) 30%, transparent); }
+html[data-theme=dark] .lp-rot .lp-rot-box { background: var(--gold) !important; color: var(--navy) !important;
+  box-shadow: 0 8px 22px rgba(255, 176, 18, .22); }
+.lp-rot-ch { will-change: transform; }
 .lp-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .lp-btn-line { color: var(--head); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line), 0 1px 2px rgba(7, 27, 63, .06); }
 .lp-btn-line:hover { box-shadow: inset 0 0 0 1.5px var(--blue); color: var(--blue); }

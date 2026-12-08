@@ -36,3 +36,12 @@ html[data-theme=dark] .lg-tabs a.on { color: #fff; }
 @media (max-width: 600px) { .lg-lay { padding: 0; } }
 
 @keyframes lg-pill-in { from { opacity: 0; transform: scale(.9); } }
+
+/* v21 · Apartados plegables (Accordion de coss ui) */
+.lg-acc-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 22px 0 4px; font-size: 13px; color: var(--ink3); }
+.lg-acc-tools .linkbtn { font-weight: 600; min-height: 36px; }
+.lg-acc .legal-sec { padding-top: 0; margin-top: 0; border-top: 0; scroll-margin-top: 90px; }
+.lg-acc .cs-acc-item { border-bottom: 1px solid var(--line); }
+.lg-acc .lg-acc-t { font: 750 clamp(17px, 2vw, 19px)/1.3 var(--hf); letter-spacing: -.01em; padding: 18px 4px; }
+.lg-acc .lg-acc-b { font-size: 15.5px; line-height: 1.65; }
+.lg-acc .cs-acc-panel[hidden] { display: none; }
