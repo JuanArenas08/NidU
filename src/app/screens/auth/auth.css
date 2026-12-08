@@ -52,14 +52,11 @@ html[data-theme=dark] .auth .auth-bg::after { background: linear-gradient(180deg
 .srail-dark { --srail-on: var(--gold); --srail-plane: #fff; --srail-bg: transparent; color: #fff; margin-top: 26px; }
 .srail-light { --srail-on: var(--blue); --srail-plane: var(--head); --srail-bg: var(--surface); color: var(--ink2); }
 .auth-rail { position: relative; z-index: 2; }
-/* En PC el riel va en el panel azul; donde ese panel se oculta (≤1000 px), arriba del formulario y compacto */
-.auth .srail-inline { display: none; }
+/* En PC el riel va en el panel azul; donde ese panel se oculta (≤1000 px) se cambia por una barra de progreso
+   (Progress de coss ui) arriba del formulario: «Paso 1 · Tus datos», «1 de 5» y la barra. */
+.auth .stepprog-inline { display: none; }
 @media (max-width: 1000px) {
-  .auth .srail-inline { display: block; margin: 4px 0 18px; padding: 12px 14px; border-radius: 16px; background: var(--bg); }
-  .auth .srail-inline .srail-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .auth .srail-inline .srail-line, .auth .srail-inline .srail-fill, .auth .srail-inline .srail-plane, .auth .srail-inline .srail-dot { display: none; }
-  .auth .srail-inline .srail-btn { padding: 6px 2px 0; text-align: center; font-size: 11.5px; border-top: 3px solid var(--line); border-radius: 0; }
-  .auth .srail-inline li[data-state="done"] .srail-btn, .auth .srail-inline li[data-state="active"] .srail-btn { border-top-color: var(--blue); }
-  .auth .srail-inline .srail-btn small { display: none; }
-  .auth .srail-inline .srail-title { margin-bottom: 8px; }
+  .auth .stepprog-inline { display: flex; margin: 4px 0 18px; padding: 14px 16px; border-radius: 16px; background: var(--bg); }
+  .auth .stepprog-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .auth .stepprog-row .cs-progress-label { min-width: 0; }
 }

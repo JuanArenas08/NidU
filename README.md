@@ -120,6 +120,9 @@ NidU-web/
    └─ app.css              Transiciones, tonos de acento y contraste
 ```
 
+### Cambios de la v20.1
+- **Registro de agente en celular y tablet:** la fila de pasos (que se encimaba) se cambió por la barra de progreso **Progress de coss ui** (MIT, sobre Base UI): «Paso 1 · Tus datos» a la izquierda, «1 de 5» a la derecha y la barra debajo. En PC sigue el riel del panel azul. Código en `src/app/forms/progress/` y crédito en «Créditos y licencias».
+
 ### Cambios de la v20
 - **Portada:** en «Cómo funciona» las universidades se pueden tocar; cambia el número de arriendos cercanos y «Ver los más cercanos» abre la app con esa universidad, ordenada por cercanía. «Datos de ejemplo» va en su propia línea (ya no tapa el texto en celular).
 - **Portada, sección de agentes:** la etiqueta «Publicado» va sobre el título y ya no lo tapa en celular.

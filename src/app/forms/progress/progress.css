@@ -1,0 +1,7 @@
+/* Estilos del Progress de coss ui (equivalentes a sus clases de Tailwind) con los colores de NidU. */
+.cs-progress { display: flex; width: 100%; flex-direction: column; gap: 8px; }
+.cs-progress-label { font-weight: 600; font-size: 14px; color: var(--head); }
+.cs-progress-track { display: block; height: 6px; width: 100%; overflow: hidden; border-radius: 999px; background: var(--line); }
+.cs-progress-indicator { height: 100%; border-radius: 999px; background: var(--blue); transition: width .5s cubic-bezier(.22, 1, .36, 1); }
+.cs-progress-value { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink3); }
+@media (prefers-reduced-motion: reduce) { .cs-progress-indicator { transition: none; } }

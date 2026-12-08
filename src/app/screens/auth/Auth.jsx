@@ -10,6 +10,7 @@ import { EASE } from '../../motion.js';
 import Icon from '../../icons/Icon.jsx';
 import GradientBackground from '../../backgrounds/GradientBackground.jsx';
 import StepRail from '../../forms/StepRail.jsx';
+import StepProgress from '../../forms/progress/StepProgress.jsx';
 import './auth.css';
 
 /* Pantalla activa: solo esa pinta el formulario, para que no haya ids repetidos. */
@@ -144,7 +145,7 @@ function AgentRegister({ step, setStep }) {
     <motion.form ref={form} className="box regform" data-form="reg" noValidate onSubmit={onSubmit} {...stepAnim}>
       <RoleSeg />
       <Seg id="agent-pill" value="register" act="agentTab" attr="t" items={[['login', 'Iniciar sesión'], ['register', 'Crear cuenta']]} />
-      <StepRail className="srail-inline" steps={REG_STEPS} current={step} onSelect={go} />
+      <StepProgress className="stepprog-inline" steps={REG_STEPS} current={step} />
       <Legacy html={html} />
       {step < 3 && (
         <div className="regnav">
@@ -169,7 +170,7 @@ function Body({ mode, regStep, setRegStep }) {
   if (G.agentPay) {
     return (
       <motion.form className="box" data-form="pay" noValidate {...stepAnim}>
-        <StepRail className="srail-inline" steps={REG_STEPS} current={4} />
+        <StepProgress className="stepprog-inline" steps={REG_STEPS} current={4} />
         <Legacy html={G.paymentBody()} />
       </motion.form>
     );
