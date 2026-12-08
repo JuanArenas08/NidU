@@ -1,0 +1,35 @@
+/* Avisos de Rare UI con los tonos de NidU. Abajo a la derecha en PC, abajo y a todo el ancho en celular. */
+#toast { display: none !important; }
+.tst-stack { position: fixed; right: 20px; bottom: 20px; z-index: 120; width: min(380px, calc(100vw - 28px)); pointer-events: none; }
+.tst-stack ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.tst-stack li { pointer-events: auto; }
+.tst-card { position: relative; display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 21px; background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent); box-shadow: 0 1px 1px rgba(7, 27, 63, .05), 0 8px 24px rgba(7, 27, 63, .12); }
+html[data-theme=dark] .tst-card { box-shadow: 0 1px 1px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .4); }
+.tst-ic { position: relative; flex: none; width: 36px; height: 36px; border-radius: 11px; display: block; transition: background-color .2s, color .2s; }
+.tst-glyph { position: absolute; inset: 0; display: grid; place-items: center; }
+.tst-glyph svg { width: 18px; height: 18px; }
+.tst-spin { width: 18px; height: 18px; animation: tst-rot .8s linear infinite; }
+@keyframes tst-rot { to { transform: rotate(360deg); } }
+.tst-ic.tone-success { background: var(--good); color: #fff; }
+.tst-ic.tone-error { background: var(--bad); color: #fff; }
+.tst-ic.tone-warning { background: var(--gold); color: var(--navy); }
+.tst-ic.tone-info { background: var(--blue); color: #fff; }
+.tst-ic.tone-loading { background: var(--bg); color: var(--ink2); }
+.tst-txt { flex: 1; min-width: 0; min-height: 36px; display: flex; flex-direction: column; justify-content: center; }
+.tst-card[data-type=default] .tst-txt { padding-left: 6px; }
+.tst-title { font-size: 14px; font-weight: 700; line-height: 1.35; color: var(--head); letter-spacing: -.01em; }
+.tst-desc { font-size: 13px; font-weight: 500; line-height: 1.35; color: var(--ink3); margin-top: 1px; }
+.tst-act { flex: none; height: 36px; padding: 0 14px; border-radius: 11px; background: var(--bg); font-size: 13px; font-weight: 700; color: var(--head); }
+.tst-x { position: absolute; left: -6px; top: -6px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--surface);
+  color: var(--ink3); box-shadow: 0 0 0 1px var(--line); opacity: 0; transition: opacity .15s, color .15s; }
+.tst-x svg { width: 10px; height: 10px; }
+.tst-card:hover .tst-x, .tst-x:focus-visible { opacity: 1; }
+.tst-x:hover { color: var(--head); }
+@media (hover: none) { .tst-x { opacity: 1; } }
+@media (max-width: 600px) {
+  .tst-stack { left: 14px; right: 14px; width: auto; bottom: calc(14px + env(safe-area-inset-bottom)); }
+  /* encima de la barra fija del detalle y del botón de publicar */
+  body:has([data-view=arriendo].on) .tst-stack, body:has([data-view=publicar].on) .tst-stack { bottom: calc(86px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) { .tst-spin { animation-duration: 2s; } }

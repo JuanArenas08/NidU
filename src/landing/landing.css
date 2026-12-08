@@ -260,3 +260,26 @@ html.logo-intro .lnav .brand .caret {
 /* Cifra destacada en dorado con contraste AA sobre fondo claro */
 .lp-gold-strong { color: #8A5300; }
 html[data-theme=dark] .lp-gold-strong { color: var(--gold); }
+
+/* ---------- Hero: frase que rota y llamados a la acción (reemplazan al buscador) ---------- */
+.lp-rot { display: inline-flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 0 .35em;
+  font: 700 clamp(19px, 2.4vw, 26px)/1.25 var(--hf); color: var(--ink2); letter-spacing: -.01em; }
+.lp-rot-k { color: var(--head); }
+.lp-rot-box { display: inline-flex; min-width: 11ch; justify-content: flex-start; padding: 2px 14px; border-radius: 999px;
+  background: var(--blue-50); color: var(--tone-blue-ink, var(--blue)); overflow: hidden; }
+.lp-rot-t { white-space: nowrap; }
+.lp-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.lp-btn-line { color: var(--head); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line), 0 1px 2px rgba(7, 27, 63, .06); }
+.lp-btn-line:hover { box-shadow: inset 0 0 0 1.5px var(--blue); color: var(--blue); }
+.lp-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+/* brillo que cruza el botón principal cada pocos segundos */
+.lp-shine { position: relative; overflow: hidden; box-shadow: 0 10px 26px rgba(4, 105, 230, .28); }
+.lp-shine::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .38) 50%, transparent 65%);
+  transform: translateX(-120%); animation: lp-shine 3.6s ease-in-out 1.2s infinite; pointer-events: none; }
+@keyframes lp-shine { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+@media (max-width: 600px) {
+  .lp-cta { flex-direction: column; align-self: stretch; }
+  .lp-cta .lp-btn { width: 100%; }
+  .lp-rot { flex-direction: column; align-items: center; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .lp-shine::after { animation: none; } }

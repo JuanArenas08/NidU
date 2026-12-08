@@ -6,7 +6,7 @@
    agentLoginBody, agentRegBody, paymentBody, bindStudentAuth, cityArt, vfld, pwValid, toast,
    FR, CONTACT_MAIL, myRentals, myTenant, invFrom, zoneComments, myVisits, visitStatus, simulateReply, fmtDate, topbar, go,
    AGENTS, ZONEXY, PLAN_PRICE, PLAN_FREE_DAYS, LEGAL_PAGES, LEGAL_UPDATED, mine, myMsgs, selfKey, agentListings,
-   agentReviews, planLine, subRenewDate, cardHTML, nearestUni, nearestZone, pubPin, progressPop */
+   agentReviews, planLine, subRenewDate, cardHTML, nearestUni, nearestZone, pubPin, progressPop, notifList */
 export const G = {
   get S() { return S; },
   get L() { return L; },
@@ -88,7 +88,8 @@ export const G = {
   nearestUni: (x, y) => nearestUni(x, y),
   nearestZone: (x, y) => nearestZone(x, y),
   pubPin: () => pubPin(),
-  progressPop: (t, st, o) => progressPop(t, st, o),
+  progressPop: (t, st, o) => window.progressPop(t, st, o),
+  notifList: () => notifList(),
   /* Vuelve a pintar la barra superior antigua (contadores de mensajes y avisos). */
   refreshTop: () => { const t = document.getElementById('appTop'); if (t) t.innerHTML = topbar(location.hash.slice(1)); },
 };

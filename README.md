@@ -113,10 +113,25 @@ NidU-web/
    ├─ modal/               Entrada, salida y foco de las ventanas emergentes
    ├─ responsive.css       Ajustes de celular, tablet y pantallas táctiles (auditoría v18.1)
    ├─ mobileNav.js         Menú desplegable de la portada en celular y tablet
+   ├─ feedback/            Avisos (Toast) y campana de notificaciones de Rare UI
    ├─ forms/               Tarjeta, vista previa animada, OTP, Delete Button y Rail TOC (StepRail) de Rare UI
    ├─ tutorial/            Tutorial del agente nuevo con el Step Player de Rare UI
    └─ app.css              Transiciones, tonos de acento y contraste
 ```
+
+### Cambios de la v19
+
+- Portada: el buscador se reemplaza por una frase que rota (Animate UI: «cerca de tu campus», «a tu
+  presupuesto»…) y dos llamados a la acción: «Explorar arriendos» (con brillo) y «Soy agente».
+- Avisos con el Toast de Rare UI (éxito, advertencia, error, información y «cargando» que cambia a
+  éxito en el mismo lugar). Reemplazan al aviso antiguo y a la ventana de progreso al publicar o subir.
+- Campana de notificaciones de Rare UI: se balancea cuando llegan avisos y cuenta los no leídos.
+- Novedades de NidU: la notificación de cambios abre un resumen corto, distinto para estudiante y agente.
+- Páginas legales: el índice lateral usa el Bounce Sidebar de Rare UI y la pestaña activa se distingue
+  en tema oscuro.
+- Inicio de sesión y registro: se quitó la ilustración de la ciudad (tapaba la guía de pasos) y el pie
+  quedó centrado, con los enlaces arriba y los derechos abajo.
+- Publicar: los botones del mapa (acercar, alejar, centrar) ya no envían el formulario.
 
 ### Cambios de la v18.1 (revisión de diseño adaptable)
 

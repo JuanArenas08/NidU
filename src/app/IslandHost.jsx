@@ -10,9 +10,10 @@ import OtpIsland from './forms/OtpIsland.jsx';
 import CardPreview from './forms/CardPreview.jsx';
 import UploadDelete from './forms/UploadDelete.jsx';
 import TeamArt from '../landing/components/TeamArt.jsx';
+import BellIsland from './feedback/Bell.jsx';
 
 const SEL = '.aico[data-ai], [data-island]';
-const ISLANDS = { gradient: GradientBackground, otp: OtpIsland, cardpreview: CardPreview, delbtn: UploadDelete, teamart: TeamArt };
+const ISLANDS = { gradient: GradientBackground, otp: OtpIsland, cardpreview: CardPreview, delbtn: UploadDelete, teamart: TeamArt, bell: BellIsland };
 
 const keys = new WeakMap();
 let seq = 0;

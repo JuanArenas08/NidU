@@ -21,6 +21,8 @@ import Legal from './screens/legal/Legal.jsx';
 import { installModalShell } from './modal/modalShell.js';
 import { installLandingMenu } from './mobileNav.js';
 import './responsive.css';
+import './feedback/feedback.css';
+import Toaster, { installToasts } from './feedback/Toast.jsx';
 import { bump, visits } from './store.js';
 import { G } from './legacy.js';
 import { transitionTo, installTabCrossfade, trackCards } from './transitions.js';
@@ -136,6 +138,16 @@ window.renderLegal = (kind) => {
 };
 installModalShell();
 installLandingMenu();
+installToasts();
+const toastEl = document.createElement('div');
+toastEl.id = 'toastHost';
+document.body.append(toastEl);
+createRoot(toastEl).render(withMotion(<Toaster />));
+/* Avisos de la campana que se abren con Enter o Espacio (son div con role="button"). */
+document.addEventListener('keydown', (e) => {
+  const el = e.target.closest?.('[role="button"][data-act]');
+  if (el && (e.key === 'Enter' || e.key === ' ') && el.tagName !== 'BUTTON') { e.preventDefault(); el.click(); }
+});
 
 /* 3. Router con transiciones (crossfade, desenfoque y elemento compartido). */
 const legacyRender = window.render;

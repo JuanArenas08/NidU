@@ -94,7 +94,6 @@ function AuthArt({ rail }) {
           ))}
         </ul>)}
       </div>
-      <div className="auth-city" aria-hidden="true" dangerouslySetInnerHTML={{ __html: G.cityArt() }} />
     </div>
   );
 }
@@ -203,10 +202,13 @@ export default function Auth({ mode }) {
         <button type="button" className="btn ghost sm" data-act="go" data-v="inicio"><Icon name="i-back" cls="sm" />Volver</button>
       </div>
       <AnimatePresence mode="wait" initial={false}><Body key={stepKey()} mode={mode} regStep={regStep} setRegStep={setRegStep} /></AnimatePresence>
-      <div className="fl">
-        <span>© 2026 NidU · Proyecto estudiantil</span><a href="#inicio">Inicio</a><a href="#privacidad">Privacidad</a>
-        <a href="#terminos">Términos</a><button type="button" className="linkbtn" data-act="cPrefs">Cookies</button>
-      </div>
+      <footer className="fl">
+        <nav aria-label="Enlaces del pie">
+          <a href="#inicio">Inicio</a><a href="#privacidad">Privacidad</a><a href="#terminos">Términos</a>
+          <button type="button" className="linkbtn" data-act="cPrefs">Cookies</button>
+        </nav>
+        <span>© 2026 NidU · Proyecto estudiantil</span>
+      </footer>
     </div>
   </>);
 }

@@ -1,12 +1,12 @@
 /* Páginas de Quiénes somos, Privacidad, Términos y Créditos (etapa 4). El texto sigue viniendo de
    LEGAL_PAGES (public/js) para tener una sola fuente; React arma la página: pestañas con indicador,
-   índice lateral con el riel de Rare UI (sigue la lectura) y secciones que entran con desenfoque. */
+   índice lateral con el punto que rebota de Rare UI (sigue la lectura) y secciones que entran con desenfoque. */
 import { useEffect, useState } from 'react';
-import { LayoutGroup, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import { G } from '../../legacy.js';
 import { EASE } from '../../motion.js';
 import Icon from '../../icons/Icon.jsx';
-import StepRail from '../../forms/StepRail.jsx';
+import BounceSidebar from './BounceSidebar.jsx';
 import './legal.css';
 
 const TABS = [['nosotros', 'Quiénes somos'], ['privacidad', 'Privacidad'], ['terminos', 'Términos'], ['creditos', 'Créditos y licencias']];
@@ -63,16 +63,14 @@ export default function Legal({ kind }) {
       </header>
       <div className="lg-lay">
         <article className="legal-doc">
-          <LayoutGroup id={`lg-${kind}`}>
             <nav className="legal-tabs lg-tabs" aria-label="Quiénes somos y documentos legales">
               {TABS.map(([k, n]) => (
                 <a key={k} href={`#${k}`} className={k === kind ? 'on' : ''} aria-current={k === kind ? 'page' : undefined}>
-                  {k === kind && <motion.span layoutId="lgPill" className="lg-pill" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
+                  {k === kind && <i className="lg-pill" aria-hidden="true" />}
                   <span>{n}</span>
                 </a>
               ))}
             </nav>
-          </LayoutGroup>
           <motion.div key={kind} initial={{ opacity: 0, y: 12, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }} transition={{ duration: 0.4, ease: EASE }}>
             <h1>{P.title}</h1>
             {kind !== 'nosotros' && <p className="legal-meta">Última actualización: {G.LEGAL_UPDATED}</p>}
@@ -97,8 +95,8 @@ export default function Legal({ kind }) {
           </motion.div>
         </article>
         <aside className="lg-side">
-          <StepRail key={kind} steps={P.secs.map(([, t]) => t)} current={cur} free kicker={null} title="En esta página"
-            onSelect={(i) => jump(kind, ids[i])} className="lg-rail" />
+          <BounceSidebar key={kind} items={P.secs.map(([, t]) => t)} value={cur} title="En esta página"
+            onChange={(i) => jump(kind, ids[i])} className="lg-rail" />
         </aside>
       </div>
       <footer className="legal-foot">

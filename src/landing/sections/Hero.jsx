@@ -1,10 +1,15 @@
-/* Hero: eslogan con los tres colores del logo, buscador y el mapa que se abre al hacer scroll. */
+/* Hero: eslogan con los tres colores del logo, una frase que rota (Animate UI), dos llamados a la acción
+   y el mapa que se abre al hacer scroll. */
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { CountingNumber } from '@animate-ui/react/primitives/texts/counting-number';
+import { RotatingText, RotatingTextContainer } from '@animate-ui/react/primitives/texts/rotating';
 import AnimatedIcon from '../components/AnimatedIcon.jsx';
 import { EASE } from '../motion.js';
-import { NEAR_COUNT, UNIS } from '../data.js';
+import { NEAR_COUNT } from '../data.js';
+
+/* Lo que NidU resuelve, en frases cortas que se turnan debajo del eslogan. */
+const ROTATE = ['cerca de tu campus', 'a tu presupuesto', 'a minutos en bus', 'en zonas seguras', 'con opiniones reales'];
 
 // Cada parte del eslogan toma un color del logo: azul marino (birrete), azul (casa) y dorado (borla).
 const SLOGAN = [
@@ -52,21 +57,20 @@ export default function Hero() {
         <motion.p {...fadeUp(0.25)} className="lp-lead mt-5 max-w-[40ch]">
           Arriendos cerca de tu universidad en Guayaquil, con el precio comparado con tu presupuesto y la ruta en bus hasta tu campus.
         </motion.p>
-        <motion.form {...fadeUp(0.32)} data-form="hero" className="lp-search mt-8">
-          <label className="lp-field">
-            <span>Universidad</span>
-            <select id="heroUni" defaultValue="espol">
-              {Object.entries(UNIS).map(([k, u]) => <option key={k} value={k}>{u.full}</option>)}
-            </select>
-          </label>
-          <label className="lp-field lp-field-sm">
-            <span>Presupuesto al mes</span>
-            <input id="heroBudget" type="number" min="60" max="600" inputMode="numeric" defaultValue={180} />
-          </label>
-          <button className="lp-btn lp-btn-blue" type="submit">
-            <AnimatedIcon name="search" size={18} stroke={2.4} />Buscar arriendos
+        <motion.p {...fadeUp(0.3)} className="lp-rot mt-6" aria-live="off">
+          <span className="lp-rot-k">Arriendos</span>
+          <RotatingTextContainer text={ROTATE} duration={2200} y={-28} className="lp-rot-box" aria-label={ROTATE.join(', ')}>
+            <RotatingText className="lp-rot-t" />
+          </RotatingTextContainer>
+        </motion.p>
+        <motion.div {...fadeUp(0.38)} className="lp-cta mt-8">
+          <button type="button" className="lp-btn lp-btn-blue lp-shine" data-act="go" data-v="explorar">
+            <AnimatedIcon name="search" size={18} stroke={2.4} />Explorar arriendos
           </button>
-        </motion.form>
+          <button type="button" className="lp-btn lp-btn-line" data-act="agentSignup">
+            <AnimatedIcon name="home" size={18} stroke={2.2} />Soy agente, quiero publicar
+          </button>
+        </motion.div>
         <motion.p {...fadeUp(0.4)} className="mt-3 text-[12.5px] text-ink3">
           Proyecto independiente: no tiene relación ni respaldo de ninguna universidad.
         </motion.p>

@@ -66,6 +66,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
   case 'confirmVisit':confirmVisit();break;
   case 'cancelVisit':cancelVisit(id);break;
   case 'reVisit':reVisit(id);break;
+  case 'newsOpen':newsModal(+a.dataset.i);break;
   case 'openChat':openChat(id);break;
   case 'sendChat':sendChat(id);break;
   case 'call':{const A=agentOf(S.sel);toast(A?`Teléfono de ${A.n}: ${A.ph}`:'Teléfono no disponible');break;}
