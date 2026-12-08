@@ -10,6 +10,17 @@ export const nearCount = (uni) => D.visible().filter((l) => D.km(l, uni) < 4).le
 export const NEAR_COUNT = nearCount('espol');
 /** Deja la universidad elegida en la portada como punto de partida de la app (ordenada por cercanía). */
 export const pickUni = (uni) => D.pickUni(uni);
+/** Datos de una universidad para su panel: arriendos a menos de 4 km, precio mínimo y promedio, minutos en bus. */
+export const uniStats = (uni) => {
+  const near = D.visible().filter((l) => D.km(l, uni) < 4);
+  const n = near.length || 1;
+  return {
+    count: near.length,
+    min: near.length ? Math.min(...near.map((l) => l.price)) : 0,
+    avg: Math.round(near.reduce((a, l) => a + l.price, 0) / n),
+    bus: Math.round(near.reduce((a, l) => a + D.busMin(D.km(l, uni)), 0) / n),
+  };
+};
 export const SAMPLE_KM = D.km(SAMPLE, 'espol');
 export const SAMPLE_TRIP = D.how(SAMPLE_KM);
 export const NEAR_DAILY_MIN = D.busMin(SAMPLE_KM) * 2;

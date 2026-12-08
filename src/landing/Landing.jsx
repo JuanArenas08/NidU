@@ -2,7 +2,7 @@
 import { useEffect } from 'react';
 import { MotionConfig } from 'motion/react';
 import Hero from './sections/Hero.jsx';
-import Story from './sections/Story.jsx';
+import Universities from './sections/Universities.jsx';
 import Benefits from './sections/Benefits.jsx';
 import Commute from './sections/Commute.jsx';
 import Agents from './sections/Agents.jsx';
@@ -21,7 +21,7 @@ export default function Landing() {
   return (
     <MotionConfig reducedMotion="user">
       <Hero />
-      <Story />
+      <Universities />
       <Benefits />
       <Commute />
       <Agents />

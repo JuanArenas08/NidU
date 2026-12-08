@@ -301,3 +301,45 @@ html[data-theme=dark] .lp-rot .lp-rot-box { background: var(--gold) !important; 
 .lp-uni-go:active { transform: scale(.98); }
 .lp-uni-go:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 .lp-device-note { flex: none; margin-top: 8px; font-size: 11.5px; color: var(--ink3); }
+
+/* v23 · «Tu universidad»: Accordion Gallery (React Bits) con el logo de cada universidad sobre placa blanca */
+.lp-eyebrow { font-size: 14px; font-weight: 700; letter-spacing: .02em; color: var(--tone-blue-ink, var(--blue)); margin-bottom: 10px; }
+.lp-unis .ag-panel { background: #0B1C3D; box-shadow: 0 18px 40px -24px rgba(7, 27, 63, .55); }
+.lp-unis .ag-panel:focus-visible { box-shadow: 0 0 0 3px #FFB012, 0 18px 40px -24px rgba(7, 27, 63, .55); }
+.lp-uni-media { position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: 34%; }
+.lp-uni-plate { display: grid; place-items: center; width: 132px; height: 132px; border-radius: 30px; background: #fff;
+  box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(7, 27, 63, .06); }
+.lp-unis .ag-panel__media .lp-uni-plate img { width: 104px; height: 104px; object-fit: contain; }
+/* La etiqueta del panel abierto se vuelve una ficha con datos y botón (por defecto no recibe clics) */
+.lp-unis .ag-panel--active .ag-panel__label { pointer-events: auto; }
+.lp-unis .ag-panel__label { left: 22px; right: 22px; bottom: 22px; align-items: stretch; }
+.lp-unis .ag-panel__bar { height: auto; }
+.lp-unis .ag-panel__text { white-space: normal; overflow: visible; font-size: inherit; font-weight: inherit; }
+.lp-uni-info { display: grid; gap: 8px; color: #fff; }
+.lp-uni-name { font: 800 clamp(19px, 2vw, 24px)/1.15 var(--hf, inherit); letter-spacing: -.01em; }
+.lp-uni-stats { display: grid; gap: 2px; font-size: 14.5px; color: rgba(255, 255, 255, .86); }
+.lp-uni-stats b { color: #fff; }
+.lp-uni-cta { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 4px; padding: 0 16px;
+  border-radius: 14px; background: #fff; color: #07275C; font-weight: 700; font-size: 14.5px; cursor: pointer; transition: transform .15s, background .2s; }
+.lp-uni-cta:hover { background: #EAF2FF; }
+.lp-uni-cta:active { transform: scale(.97); }
+.lp-uni-cta:focus-visible { outline: 3px solid #FFB012; outline-offset: 2px; }
+.lp-uni-note { margin-top: 14px; font-size: 12.5px; color: var(--ink3); }
+/* El panel abierto solo oscurece abajo (detrás del texto): la placa blanca del logo se ve limpia */
+.lp-unis .ag-panel--active .ag-panel__overlay { background: linear-gradient(180deg, transparent 42%, rgba(7, 27, 63, .82) 100%); }
+@media (max-width: 760px) {
+  /* En celular el original apila tiras iguales de 84 px; aquí se mantiene el acordeón vertical con alto fijo */
+  .accordion-gallery.lp-unis { height: 620px !important; }
+  .lp-unis .ag-panel { min-height: 0; }
+  .lp-unis .ag-panel__media { width: 100% !important; height: 100% !important; top: 0 !important; left: 0 !important; transform: none !important; }
+  .lp-uni-media { padding-bottom: 46%; }
+  .lp-unis .ag-panel:not(.ag-panel--active) .lp-uni-media { padding-bottom: 0; }
+  .lp-uni-plate { width: 96px; height: 96px; border-radius: 24px; }
+  .lp-unis .ag-panel__media .lp-uni-plate img { width: 76px; height: 76px; }
+  .lp-unis .ag-panel:not(.ag-panel--active) .lp-uni-plate { width: 64px; height: 64px; border-radius: 18px; }
+  .lp-unis .ag-panel:not(.ag-panel--active) .ag-panel__media .lp-uni-plate img { width: 50px; height: 50px; }
+  .lp-unis .ag-panel__label { left: 18px; right: 18px; bottom: 18px; }
+  .lp-uni-name { font-size: 18px; }
+  .lp-uni-stats { font-size: 13.5px; }
+  .lp-uni-cta { font-size: 13.5px; }
+}

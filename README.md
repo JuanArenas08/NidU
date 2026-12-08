@@ -114,12 +114,17 @@ NidU-web/
    ├─ responsive.css       Ajustes de celular, tablet y pantallas táctiles (auditoría v18.1)
    ├─ mobileNav.js         Menú desplegable de la portada en celular y tablet
    ├─ account/             Menú de la cuenta, reactivar la suscripción (resub.js) y método de pago del estudiante (payMethod.js)
-   ├─ kit/                 Componentes de React Bits (reactbits/) y coss ui (coss/), estrellas (Rating.jsx) e islas para public/js
+   ├─ kit/                 Componentes de React Bits (reactbits/, incluye Accordion Gallery) y coss ui (coss/), estrellas (Rating.jsx) e islas para public/js
    ├─ feedback/            Avisos (Toast) y campana de notificaciones de Rare UI
    ├─ forms/               Tarjeta, vista previa animada, OTP, Delete Button y Rail TOC (StepRail) de Rare UI
    ├─ tutorial/            Tutorial del agente nuevo con el Step Player de Rare UI
    └─ app.css              Transiciones, tonos de acento y contraste
 ```
+
+### Cambios de la v23
+- **Portada, «Tu universidad»:** los tres pasos generales («Elige tu universidad», «Compara el precio», «Mira cómo llegar») se cambiaron por el **Accordion Gallery** de React Bits (con GSAP). Cada universidad tiene su panel con su logotipo y sus propios datos: arriendos a menos de 4 km, desde cuánto, precio promedio y minutos en bus, más el botón «Ver arriendos cerca de…». En celular, el acordeón va en vertical.
+- **Logotipos:** `public/resources/unis/` (PNG sin fondo, sacados de los archivos originales) sobre una placa blanca, así se ven igual en tema claro y oscuro.
+- El enlace «Cómo funciona» del menú ahora dice «Universidades». Se quitó `sections/Story.jsx`.
 
 ### Cambios de la v22
 - **Celular, barra superior:** «Modo prueba» queda como un ícono de ojo (al tocarlo explica qué es) y la universidad se lee completa. En PC sigue la pastilla con texto.
