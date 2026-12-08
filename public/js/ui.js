@@ -121,7 +121,9 @@ function render(){
   if(S.user&&S.user.role==='estudiante'&&S.user.uni)S.uni=S.user.uni;
   if(LEGALV.includes(v)&&!LEGALV.includes(prevView))legalFrom=prevView;if(!LEGALV.includes(v))document.title='NidU · Prototipo interactivo';
   showView(v);window.scrollTo(0,0);
-  if((v==='registro'||v==='ingresar')&&prevView!==v){sstep='pick';authUni=null;agentPay=false;agentTab=(v==='ingresar'?'login':'register');}
+  if((v==='registro'||v==='ingresar')&&prevView!==v){sstep='pick';authUni=null;agentPay=false;agentTab=(v==='ingresar'?'login':'register');
+    /* atajo desde el panel de una universidad de la portada: directo a su inicio de sesión */if(authJump&&UNIS[authJump]){regRole='estudiante';authUni=authJump;sstep='sso';}}
+  authJump=null;
   ({inicio:renderLanding,registro:()=>renderAuth('reg'),ingresar:()=>renderAuth('login'),explorar:renderExplore,arriendo:renderDetail,agente:renderAgent,publicar:renderPublish,perfil:renderStudentProfile,amigos:renderFriends,zonas:renderZones,visitas:renderVisits,mensajes:renderChats,nosotros:()=>renderLegal('nosotros'),privacidad:()=>renderLegal('privacidad'),terminos:()=>renderLegal('terminos'),creditos:()=>renderLegal('creditos')})[v]();
   syncSw();
   prevView=v;
@@ -161,7 +163,7 @@ function cityArt(){const w='rgba(255,255,255,.55)',g='rgba(255,176,18,.9)';
  <path d="M0 300h800"/></svg>`;}
 const UCOL={espol:'#07275C',ug:'#0469E6',ucsg:'#2F8F6B',uees:'#7C5CC4'};
 const UIDENT={espol:{n:'Juan Pablo Arenas',e:'jparenas@espol.edu.ec'},ug:{n:'Juan Pablo Arenas',e:'jparenas@ug.edu.ec'},ucsg:{n:'Juan Pablo Arenas',e:'jparenas@cu.ucsg.edu.ec'},uees:{n:'Juan Pablo Arenas',e:'jparenas@uees.edu.ec'}};
-let authUni=null,sstep='pick',agentTab='register',agentPay=false,pendingAgent=null;
+let authJump=null,authUni=null,sstep='pick',agentTab='register',agentPay=false,pendingAgent=null;
 function reAuth(){renderAuth(location.hash==='#ingresar'?'login':'reg');}
 function authHead(){return `<div class="head"><a class="brand" href="#inicio"><img class="i" src="resources/icon.png" alt="" style="height:34px"><img class="w" src="resources/word.png" alt="NidU" style="height:22px"></a><button class="btn ghost sm" data-act="go" data-v="inicio">${ic('i-back','sm')}Volver</button></div>`;}
 function authFoot(){return `<footer class="fl"><nav aria-label="Enlaces del pie"><a href="#inicio">Inicio</a><a href="#privacidad">Privacidad</a><a href="#terminos">Términos</a><button type="button" class="linkbtn" data-act="cPrefs">Cookies</button></nav><span>© 2026 NidU · Proyecto estudiantil</span></footer>`;}
@@ -314,7 +316,11 @@ function notifList(){const ag=S.user&&S.user.role==='agente';const base=ag?S.not
 function newsModal(i){const n=S.notifApp[i];if(!n||!n.d)return;$('#menu')?.classList.remove('on');modal(`${mhead(esc(n.t))}<div class="mb news"><p class="news-lead">${esc(n.s)}</p><ul class="news-list">${n.d.map(([ico,t])=>`<li><span class="news-ic">${ic(ico,'sm')}</span><span>${esc(t)}</span></li>`).join('')}</ul></div><div class="mf"><button class="btn pri" data-act="close">Entendido</button></div>`);}
 function notifIcon(k){return {new:'i-pin',price:'i-tag',msg:'i-msg',rev:'i-star',report:'i-shield',pay:'i-tag',app:'i-bell',verif:'i-shield',visit:'i-clock',chat:'i-msg',invite:'i-users',link:'i-check'}[k]||'i-bell';}
 function needLogin(){return !S.user||S.preview;}
-function exploreGate(){modal(`${mhead('Entra para explorar arriendos')}<div class="mb" style="text-align:center"><div style="width:62px;height:62px;border-radius:50%;background:var(--blue-50);color:var(--blue);display:grid;place-items:center;margin:4px auto 14px">${ic('i-map','lg')}</div><p style="color:var(--ink2)">Crea tu cuenta con tu correo universitario o inicia sesión para ver los arriendos cerca de tu campus, comparar precios y guardar tus favoritos.</p></div><div class="mf"><button class="btn sec" data-act="go" data-v="ingresar">${ic('i-user','sm')}Iniciar sesión</button><button class="btn pri" data-act="go" data-v="registro">${ic('i-plus','sm')}Crear cuenta</button></div>`);}
+/* Sin cuenta, «Explorar» abre esta ventana. Si se llegó desde el panel de una universidad de la portada (gateUni),
+   los botones llevan directo al inicio de sesión de esa universidad; desde cualquier otro lado, a la lista de universidades. */
+let gateUni=null;
+function exploreGate(){const u=gateUni&&UNIS[gateUni]?gateUni:null;gateUni=null;const du=u?` data-u="${u}"`:'';
+  modal(`${mhead(u?`Entra con tu cuenta de ${UNIS[u].n}`:'Entra para explorar arriendos')}<div class="mb" style="text-align:center"><div style="width:62px;height:62px;border-radius:50%;background:var(--blue-50);color:var(--blue);display:grid;place-items:center;margin:4px auto 14px">${ic('i-map','lg')}</div><p style="color:var(--ink2)">${u?`Usa tu correo de ${esc(UNIS[u].full)} para ver los arriendos cerca de tu campus, comparar precios y guardar tus favoritos.`:'Crea tu cuenta con tu correo universitario o inicia sesión para ver los arriendos cerca de tu campus, comparar precios y guardar tus favoritos.'}</p></div><div class="mf"><button class="btn sec" data-act="go" data-v="ingresar"${du}>${ic('i-user','sm')}Iniciar sesión</button><button class="btn pri" data-act="go" data-v="registro"${du}>${ic('i-plus','sm')}Crear cuenta</button></div>`);}
 function loginGate(){closeModal();modal(`${mhead('Inicia sesión para continuar')}<div class="mb" style="text-align:center"><div style="width:62px;height:62px;border-radius:50%;background:var(--blue-50);color:var(--blue);display:grid;place-items:center;margin:4px auto 14px">${ic('i-lock','lg')}</div><p style="color:var(--ink2)">Estás en <b>modo de prueba</b>. Esta funcionalidad solo está disponible cuando inicias sesión o creas una cuenta.</p></div><div class="mf"><button class="btn sec" data-act="go" data-v="registro">${ic('i-plus','sm')}Crear cuenta</button><button class="btn pri" data-act="go" data-v="ingresar">${ic('i-user','sm')}Iniciar sesión</button></div>`);}
 /* ===================== TOP BAR ===================== */
 function topbar(v){
@@ -803,4 +809,4 @@ function wipeAccount(){
 
 /* Puente para la portada en React (src/landing): datos y helpers de solo lectura. */
 /* pickUni: la universidad elegida en la portada queda como punto de partida (si no hay una cuenta de estudiante que la fije). */
-window.NiduData={L,UNIS,ZAVG,ORIG,PLAN_PRICE,PLAN_FREE_DAYS,km,how,busMin,room,fair,zfair,visible,pickUni:u=>{if(!(S.user&&S.user.role==='estudiante'))S.uni=u;S.f.sort='cerca';store();}};
+window.NiduData={L,UNIS,ZAVG,ORIG,PLAN_PRICE,PLAN_FREE_DAYS,km,how,busMin,room,fair,zfair,visible,pickUni:u=>{if(!(S.user&&S.user.role==='estudiante'))S.uni=u;S.f.sort='cerca';store();gateUni=u;}};

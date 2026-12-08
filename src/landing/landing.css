@@ -343,3 +343,13 @@ html[data-theme=dark] .lp-rot .lp-rot-box { background: var(--gold) !important; 
   .lp-uni-stats { font-size: 13.5px; }
   .lp-uni-cta { font-size: 13.5px; }
 }
+
+/* v24 · Ilustraciones de beneficios: un panel suave arriba de cada tarjeta */
+.lp-feat-art { display: grid; place-items: center; height: 150px; margin: -6px -6px 0; border-radius: 18px;
+  background: radial-gradient(120% 120% at 30% 0%, rgba(76,141,255,.22), rgba(76,141,255,.04) 60%), rgba(255,255,255,.03);
+  border: 1px solid rgba(255,255,255,.06); overflow: hidden; }
+.lp-feat-art.wide { height: 170px; }
+.lp-art { width: min(210px, 82%); height: auto; overflow: visible; }
+.lp-feat-art.wide .lp-art { width: min(240px, 70%); }
+.lp-feat:hover .lp-art { transform: translateY(-3px); }
+.lp-art { transition: transform .4s var(--lp-ease); }

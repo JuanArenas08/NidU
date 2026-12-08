@@ -7,7 +7,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
   if(needLogin()&&(GATED.has(act)||(act==='go'&&a.dataset.v==='publicar'))){e.preventDefault();loginGate();return;}
   switch(act){
   case 'theme':e.preventDefault();window.toggleTheme&&window.toggleTheme();break;
-  case 'go':e.preventDefault();closeModal();$('#menu')?.classList.remove('on');if(a.dataset.v==='registro'||a.dataset.v==='ingresar'){regRole='estudiante';sstep='pick';authUni=null;agentPay=false;agentTab=(a.dataset.v==='ingresar'?'login':'register');}go(a.dataset.v);break;
+  case 'go':e.preventDefault();closeModal();$('#menu')?.classList.remove('on');if(a.dataset.v==='registro'||a.dataset.v==='ingresar'){regRole='estudiante';sstep='pick';authUni=null;agentPay=false;agentTab=(a.dataset.v==='ingresar'?'login':'register');/* atajo desde el panel de una universidad: directo a su inicio de sesión (lo aplica render) */if(a.dataset.u&&UNIS[a.dataset.u]){authUni=a.dataset.u;sstep='sso';authJump=a.dataset.u;}}go(a.dataset.v);break;
   case 'agentSignup':regRole='agente';go('registro');break;
   case 'role':e.preventDefault();regRole=a.dataset.r;sstep='pick';authUni=null;agentPay=false;reAuth();break;
   case 'agentTab':agentTab=a.dataset.t;agentPay=false;reAuth();break;
