@@ -798,14 +798,28 @@ function applyConsent(){
     /* aquí iría la analítica: se cargaría SOLO después del consentimiento. En este prototipo no hay ninguna herramienta de analítica ni rastreo. */
   }
 }
-function showConsent(){const b=$('#cbar');if(b)b.hidden=!!S.consent;}
+/* Galleta ilustrada (SVG propio, colores de NidU): mordida, chispas de chocolate azul marino y migajas que caen. */
+function cookieArt(sz=120){const g='ck'+(GID++);return `<svg class="ckart" viewBox="0 0 120 120" width="${sz}" height="${sz}" aria-hidden="true" focusable="false">
+  <defs><radialGradient id="${g}a" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#FFD66B"/><stop offset=".6" stop-color="#FFB012"/><stop offset="1" stop-color="#E08A00"/></radialGradient>
+  <mask id="${g}m"><rect width="120" height="120" fill="#fff"/><circle cx="96" cy="30" r="19" fill="#000"/><circle cx="84" cy="14" r="9" fill="#000"/><circle cx="108" cy="46" r="8" fill="#000"/></mask></defs>
+  <ellipse cx="60" cy="108" rx="34" ry="5" class="ck-shadow"/>
+  <g class="ck-body"><g mask="url(#${g}m)"><circle cx="58" cy="62" r="46" fill="url(#${g}a)"/><circle cx="58" cy="62" r="46" fill="none" stroke="#C97A00" stroke-opacity=".35" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
+    <path d="M30 40c10-12 28-18 42-14" stroke="#fff" stroke-opacity=".45" stroke-width="5" stroke-linecap="round" fill="none"/></g>
+    <g fill="#0B1B3F"><ellipse cx="42" cy="50" rx="6.5" ry="5.2" transform="rotate(-18 42 50)"/><ellipse cx="68" cy="58" rx="6" ry="5" transform="rotate(22 68 58)"/><ellipse cx="46" cy="78" rx="6.6" ry="5.4" transform="rotate(10 46 78)"/><ellipse cx="74" cy="84" rx="5.2" ry="4.4" transform="rotate(-24 74 84)"/><ellipse cx="60" cy="38" rx="4.6" ry="3.8"/><ellipse cx="28" cy="66" rx="4.4" ry="3.6"/></g>
+    <g fill="#fff" fill-opacity=".55"><circle cx="40" cy="48" r="1.6"/><circle cx="66" cy="56" r="1.5"/><circle cx="44" cy="76" r="1.7"/></g></g>
+  <g class="ck-crumbs" fill="#E08A00"><circle class="c1" cx="100" cy="58" r="3"/><circle class="c2" cx="92" cy="62" r="2.2"/><circle class="c3" cx="106" cy="64" r="1.8"/></g>
+  <g class="ck-spark" fill="#4C8DFF"><path d="M12 22l2.2 5.2L19.4 29.4l-5.2 2.2L12 36.8l-2.2-5.2L4.6 29.4l5.2-2.2z"/><path class="s2" d="M104 8l1.6 3.8 3.8 1.6-3.8 1.6L104 18.8l-1.6-3.8L98.6 13.4l3.8-1.6z"/></g></svg>`;}
+function showConsent(){const b=$('#cbar');if(b){if(!b.querySelector('.ckart')){const w=b.querySelector('.cbar-art');if(w)w.innerHTML=cookieArt(64);}b.hidden=!!S.consent;}}
 function setConsent(analytics){S.consent={necessary:true,analytics:!!analytics,at:new Date().toISOString(),v:LEGAL_VERSION};try{localStorage.setItem(CONSENT_KEY,JSON.stringify(S.consent));}catch(e){}showConsent();applyConsent();}
 function consentModal(){const a=!!(S.consent&&S.consent.analytics);
-  modal(`${mhead('Cookies y preferencias')}<div class="mb"><p style="color:var(--ink2);margin-bottom:12px">Puedes elegir qué permites. Rechazar no te quita ninguna función de NidU.</p>
-  <div class="switchrow"><div class="t"><b>Necesarias</b><small>Guardan tu sesión de ejemplo, el tema claro u oscuro y tus preferencias. Sin ellas la app no funciona.</small></div><span class="badge good">Siempre activas</span></div>
-  <div class="switchrow"><div class="t"><b>Analítica</b><small>Hoy NidU no incluye ninguna herramienta de analítica. Si algún día se añade, solo se activaría con tu permiso.</small></div><button type="button" class="sw ${a?'on':''}" id="cAn" data-act="cToggle" role="switch" aria-checked="${a}" aria-label="Permitir analítica"></button></div>
-  <p class="mini">${S.consent?`Tu elección actual se guardó el ${fmtDate(S.consent.at)}.`:'Aún no has elegido.'} Más detalle en la <a href="#privacidad" data-act="go" data-v="privacidad">Política de privacidad</a>.</p></div>
-  <div class="mf"><button class="btn sec" data-act="cReject">Rechazar todo</button><button class="btn sec" data-act="cSave">Guardar mi elección</button><button class="btn pri" data-act="cAccept">Aceptar todo</button></div>`);}
+  modal(`<div class="cm-hero"><button class="iconbtn cm-x" data-act="close" aria-label="Cerrar ventana" title="Cerrar">${ic('i-x')}</button><span class="cm-blob cm-b1"></span><span class="cm-blob cm-b2"></span>${cookieArt(118)}
+    <div class="cm-hc"><h3 id="mtitle">Cookies y preferencias</h3><p>Tú decides qué permites. Rechazar no te quita ninguna función de NidU.</p></div></div>
+  <div class="mb cm-body">
+    <div class="cm-opt"><span class="cm-ico">${ic('i-shield')}</span><div class="t"><b>Necesarias</b><small>Guardan tu sesión de ejemplo, el tema claro u oscuro y tus preferencias. Sin ellas la app no funciona.</small></div><span class="badge good">Siempre activas</span></div>
+    <div class="cm-opt"><span class="cm-ico cm-ico2">${ic('i-trend')}</span><div class="t"><b>Analítica</b><small>Hoy NidU no incluye ninguna herramienta de analítica. Si algún día se añade, solo se activaría con tu permiso.</small></div><button type="button" class="sw ${a?'on':''}" id="cAn" data-act="cToggle" role="switch" aria-checked="${a}" aria-label="Permitir analítica"></button></div>
+    <p class="mini cm-note">${S.consent?`Tu elección actual se guardó el ${fmtDate(S.consent.at)}.`:'Aún no has elegido.'} Más detalle en la <a href="#privacidad" data-act="go" data-v="privacidad">Política de privacidad</a>.</p></div>
+  <div class="mf cm-foot"><button class="btn sec" data-act="cReject">Rechazar todo</button><button class="btn sec" data-act="cSave">Guardar mi elección</button><button class="btn pri cm-all" data-act="cAccept">Aceptar todo</button></div>`);
+  $('#modal').classList.add('cm');}
 function syncSw(){document.querySelectorAll('button.sw').forEach(b=>{b.setAttribute('role','switch');b.setAttribute('aria-checked',b.classList.contains('on')?'true':'false');});}
 
 /* ===================== MI CUENTA: CORREOS, DATOS, SUSCRIPCIÓN ===================== */

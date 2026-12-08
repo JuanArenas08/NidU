@@ -240,11 +240,18 @@ html[data-theme=dark] { --art-sky1: #0E2148; --art-sky2: #1A2B4F; --art-cloud: #
   .lp-stage { transform: none !important; }
 }
 
-/* ---------- Logo del menú: entra animado al cargar el inicio ---------- */
-.lnav .brand .i { animation: nidu-logo-drop .7s cubic-bezier(.34, 1.56, .64, 1) .05s both; transform-origin: 50% 80%; }
-.lnav .brand .w { animation: nidu-logo-word .6s cubic-bezier(.16, 1, .3, 1) .22s both; }
-.lnav .brand:hover .i { animation: nidu-logo-hop .6s cubic-bezier(.34, 1.56, .64, 1); }
+/* ---------- Logo del menú: se anima solo al cargar o recargar (clase logo-intro en <html>, se quita sola) ---------- */
+.lnav .brand .wm { position: relative; display: inline-block; line-height: 0; }
+.lnav .brand .caret { display: none; }
+html.logo-intro .lnav .brand .i { animation: nidu-logo-drop .7s cubic-bezier(.34, 1.56, .64, 1) .05s both; transform-origin: 50% 80%; }
+html.logo-intro .lnav .brand .w { animation: nidu-logo-type .9s steps(9, end) .5s both; }
+html.logo-intro .lnav .brand .caret {
+  display: block; position: absolute; top: 14%; bottom: 14%; left: 0; width: 2.5px; border-radius: 2px; background: var(--blue);
+  animation: nidu-caret-run .9s steps(9, end) .5s both, nidu-caret-blink .32s steps(1, end) 1.4s 3 both;
+}
 @keyframes nidu-logo-drop { from { opacity: 0; transform: translateY(-14px) rotate(-14deg) scale(.7); } }
-@keyframes nidu-logo-word { from { opacity: 0; transform: translateX(-10px); filter: blur(6px); } }
-@keyframes nidu-logo-hop { 40% { transform: translateY(-4px) rotate(-6deg); } }
-@media (prefers-reduced-motion: reduce) { .lnav .brand .i, .lnav .brand .w { animation: none; } }
+@keyframes nidu-logo-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes nidu-caret-run { from { left: 0; opacity: 1; } to { left: calc(100% - 2px); opacity: 1; } }
+@keyframes nidu-caret-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+@media (max-width: 600px) { .lnav .brand .wm { display: none; } }
+@media (prefers-reduced-motion: reduce) { html.logo-intro .lnav .brand .i, html.logo-intro .lnav .brand .w, html.logo-intro .lnav .brand .caret { animation: none; } html.logo-intro .lnav .brand .caret { display: none; } }

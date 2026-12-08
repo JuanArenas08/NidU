@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="logo-intro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -21,15 +21,16 @@ catch(_){e.setAttribute('data-theme','light');}})();
 <!-- ============ AVISO DE COOKIES (primero en el orden de tabulación; se muestra abajo) ============ -->
 <div class="cbar" id="cbar" role="region" aria-label="Aviso de cookies y privacidad" hidden>
   <div class="cbar-in">
+    <span class="cbar-art" aria-hidden="true"></span>
     <div class="cbar-t"><b>Cookies y privacidad</b><p>NidU solo usa almacenamiento necesario para funcionar. <b>No activamos analítica ni rastreo sin tu permiso.</b> Rechazar no quita ninguna función. <a href="#privacidad">Más información</a></p></div>
     <div class="cbar-b"><button type="button" class="btn sec sm" data-act="cAccept">Aceptar</button><button type="button" class="btn sec sm" data-act="cReject">Rechazar</button><button type="button" class="btn ghost sm" data-act="cPrefs">Preferencias</button></div>
   </div>
 </div>
 
-<!-- ============ LANDING (NidU web v16) ============ -->
+<!-- ============ LANDING (NidU web v16.1) ============ -->
 <section class="view" data-view="inicio">
   <nav class="lnav"><div class="in">
-    <a class="brand" href="#inicio"><img class="i" src="/resources/icon.png" alt=""><img class="w" src="/resources/word.png" alt="NidU"></a>
+    <a class="brand" href="#inicio"><img class="i" src="/resources/icon.png" alt=""><span class="wm"><img class="w" src="/resources/word.png" alt="NidU"><i class="caret" aria-hidden="true"></i></span></a>
     <div class="links"><a href="#como">Cómo funciona</a><a href="#beneficios">Beneficios</a><a href="#agentes">Para agentes</a><a href="#nosotros">Quiénes somos</a></div>
     <div class="sp"></div>
     <button class="themebtn" data-act="theme" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema"><nidu-ic class="aico sun" data-ai="i-sun"><svg class="ico ico-fb"><use href="#i-sun"/></svg></nidu-ic><nidu-ic class="aico moon" data-ai="i-moon"><svg class="ico ico-fb"><use href="#i-moon"/></svg></nidu-ic></button>

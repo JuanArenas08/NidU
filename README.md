@@ -112,6 +112,14 @@ NidU-web/
    └─ app.css              Transiciones, tonos de acento y contraste
 ```
 
+### Cambios de la v16.1
+
+- Aviso y ventana de «Cookies y preferencias» rediseñados, con galleta ilustrada animada (SVG propio) y
+  botones alineados (en celular se apilan).
+- El logo se anima solo al cargar o recargar (la clase `logo-intro` de `<html>` se quita sola), sin salto
+  al pasar el cursor; el nombre «NidU» se escribe de izquierda a derecha con un cursor.
+- La escena «Tus arriendos» de la portada va más rápida.
+
 ### Cambios de la v16
 
 - Registro de agente en 5 etapas (datos, contraseña, identidad, plan, pago) con la guía Rail TOC de

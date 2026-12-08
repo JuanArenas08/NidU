@@ -8,13 +8,13 @@ import { roomSvg } from '../data.js';
 import useLoopStep from './useLoopStep.js';
 
 /* 5 pasos: vacío, publicado, pregunta, respuesta, visita. */
-const useLoop = (ref) => useLoopStep(ref, 5, 1500, 3);
+const useLoop = (ref) => useLoopStep(ref, 5, 850, 2);
 
 const pop = {
   initial: { opacity: 0, y: 14, scale: 0.96, filter: 'blur(6px)' },
   animate: { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' },
-  exit: { opacity: 0, y: -6, filter: 'blur(4px)', transition: { duration: 0.25 } },
-  transition: { duration: 0.55, ease: EASE },
+  exit: { opacity: 0, y: -6, filter: 'blur(4px)', transition: { duration: 0.18 } },
+  transition: { duration: 0.34, ease: EASE },
 };
 
 export default function AgentsArt() {

@@ -8,3 +8,6 @@ import { startSmoothScroll } from './smoothScroll.js';
 const root = document.getElementById('landingRoot');
 if (root) createRoot(root).render(<Landing />);
 startSmoothScroll();
+
+/* La animación del logo es solo de la carga: se quita la clase para que no se repita al volver al inicio. */
+setTimeout(() => document.documentElement.classList.remove('logo-intro'), 2600);
