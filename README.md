@@ -79,7 +79,15 @@ NidU-web/
 ├─ package.json            Dependencias y comandos (dev, build, preview)
 ├─ vite.config.js          Configuración de Vite (React + Tailwind)
 ├─ README.md               Este archivo
+├─ SEGURIDAD.md            Informe de seguridad: hallazgos, arreglos y pruebas
+├─ .env.example            Ejemplo de variables (el .env real no se sube)
+├─ scripts/check-secrets.mjs  Revisa que no haya claves en el código (corre en cada publicación)
+├─ supabase/               Base de datos y reglas del servidor (schema.sql) y guía de configuración
 ├─ public/                 Se copia tal cual a dist/ (app sin compilar)
+│  ├─ config.js            Configuración pública: dirección del sitio, analítica y Supabase (sin secretos)
+│  ├─ boot/theme.js        Arranque: HTTPS, CSP, host oficial, antiiframe y tema
+│  ├─ 404.html, robots.txt, sitemap.xml, manifest.webmanifest, favicons, og-image.png
+│  ├─ _headers             Cabeceras de seguridad para Netlify o Cloudflare Pages
 │  ├─ css/styles.css       Estilos de la app: tema, componentes y responsive
 │  ├─ js/
 │  │  ├─ data.js           Datos de ejemplo, estado global (S) y helpers base
@@ -101,6 +109,8 @@ NidU-web/
    ├─ store.js             Avisa a React cuando cambia el estado global S (bump/useTick)
    ├─ legacy.js            Acceso a los datos y ayudantes de public/js
    ├─ transitions.js       View Transitions: crossfade con desenfoque y elemento compartido
+   ├─ security/            Antibots, límite de intentos, antispam (guard.js), archivos (files.js) y errores sin detalles
+   ├─ analytics.js         Analítica preparada: no mide nada hasta poner un ID y que la persona acepte
    ├─ IslandHost.jsx       Convierte los iconos y fondos del HTML antiguo en componentes React
    ├─ icons/               Iconos animados de Animate UI (registry/) y los propios (custom.jsx)
    ├─ backgrounds/         Fondo degradado animado de Animate UI con colores de NidU
@@ -120,6 +130,17 @@ NidU-web/
    ├─ tutorial/            Tutorial del agente nuevo con el Step Player de Rare UI
    └─ app.css              Transiciones, tonos de acento y contraste
 ```
+
+### Cambios de la v25 (seguridad y Google)
+Informe completo en [`SEGURIDAD.md`](SEGURIDAD.md).
+- **Seguridad en el navegador:** HTTPS forzado, política de seguridad de contenido (CSP), host oficial, bloqueo de iframes, límite de intentos al iniciar sesión, campo trampa y tiempo mínimo contra bots, antispam en mensajes y opiniones, archivos subidos solo PDF/JPG/PNG/WebP con tamaño máximo, datos separados por cuenta y errores sin detalles internos.
+- **Servidor listo (Supabase):** `supabase/schema.sql` con contraseñas con hash, reglas por usuario (RLS), validación de cada campo, rol admin, registro de actividad sospechosa y límites de archivos. Se activa en el paso de la base de datos.
+- **Revisión:** sin claves en el código ni en el historial de git, 0 vulnerabilidades, se quitó `lucide-react`, sin mapas de código en producción.
+- **Google:** títulos y descripciones por pantalla, datos estructurados (WebSite, Organization y Service), Open Graph, `sitemap.xml`, `robots.txt`, favicons y manifest.
+- **Página 404** propia dentro de la app y `404.html` para GitHub Pages.
+- **Términos:** nueva sección «6. Renovación y reembolsos».
+- **Velocidad:** librerías en archivos aparte (mejor caché) y logos comprimidos sin pérdida (~90 KB menos).
+- **Analítica preparada** sin enviar datos (ver «Activar la analítica»).
 
 ### Cambios de la v24.1
 - **Explorar:**
@@ -351,6 +372,29 @@ enrutador. Para una acción nueva, añade un `data-act` al botón y su caso en
 
 ---
 
+## Seguridad
+- Qué hay y cómo se probó: [`SEGURIDAD.md`](SEGURIDAD.md).
+- En GitHub: **Settings → Pages → Enforce HTTPS** activado.
+- Antes de publicar: `node scripts/check-secrets.mjs` (GitHub Actions ya lo corre y no publica si encuentra una clave).
+- Nunca subas un `.env` ni la clave `service_role` de Supabase.
+
+## Activar la analítica
+En `public/config.js` pon `analytics: { provider: 'ga4', id: 'G-XXXXXXXXXX' }` (Google Analytics 4) o
+`{ provider: 'goatcounter', id: 'tu-cuenta' }`. Solo mide pantallas vistas y solo si la persona acepta «Analítica».
+
+## Google: Search Console y Perfil de Empresa
+**Search Console (que aparezca en Google):**
+1. Entra a search.google.com/search-console → Agregar propiedad → **Prefijo de URL** → `https://juanarenas08.github.io/NidU/`.
+2. Verifica con **Etiqueta HTML**: copia la línea `<meta name="google-site-verification" ...>` y pégala en `index.html`, debajo de `<meta name="robots">`. Publica y pulsa Verificar.
+3. En **Sitemaps** envía `sitemap.xml`.
+4. Revisa los datos estructurados en search.google.com/test/rich-results con la dirección del sitio.
+
+**Perfil de Empresa (ficha de Google Maps):** Google solo lo da a negocios que atienden en persona o van donde el
+cliente. NidU funciona en línea, así que se crea como **negocio de área de servicio** (sin dirección pública,
+área: Guayaquil) cuando exista como emprendimiento real: business.google.com → nombre «NidU», categoría
+«Agencia de alquiler de viviendas», teléfono, sitio web y verificación (video o código). Mientras sea prototipo,
+basta con Search Console y los datos estructurados que ya tiene la página.
+
 ## Limitaciones (es un prototipo)
 
 - Los arriendos, agentes y reseñas son **datos de ejemplo**.
@@ -362,7 +406,8 @@ enrutador. Para una acción nueva, añade un `data-act` al botón y su caso en
   públicos.
 
 Para una versión real (alta fidelidad) haría falta backend, base de datos,
-autenticación real, pasarela de pagos y un mapa con datos en vivo.
+autenticación real, pasarela de pagos y un mapa con datos en vivo. La base de datos y
+la autenticación ya están preparadas en `supabase/` (siguiente paso).
 
 ---
 

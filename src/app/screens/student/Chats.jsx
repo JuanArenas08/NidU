@@ -55,6 +55,7 @@ function Thread({ c, onBack }) {
   const send = (t = text) => {
     const msg = t.trim();
     if (!msg) { input.current?.focus(); return; }
+    if (window.niduGuard && !window.niduGuard.canSend('chat', msg)) return; /* antispam (security/guard.js) */
     c.msgs.push({ me: true, text: msg, h: 'ahora' });
     chatView.waiting.add(c.id);
     setText('');

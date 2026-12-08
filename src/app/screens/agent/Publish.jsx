@@ -92,7 +92,7 @@ function Photos({ P }) {
           ))
           : ['cuarto', 'bano'].map((k) => <div key={k} className="ph ph-demo" aria-hidden="true" dangerouslySetInnerHTML={{ __html: G.room(k, 0) }} />)}
       </div>
-      <input type="file" id="phIn" accept="image/*" multiple hidden onChange={onFiles} />
+      <input type="file" id="phIn" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={onFiles} />
       <p className="sx-muted sx-small pub-note">Sube hasta 8 fotos reales. Si no subes ninguna, mostramos una ilustración de ejemplo generada con IA (no es una foto de tu inmueble).</p>
     </>
   );
@@ -166,7 +166,7 @@ function Form() {
             <h3 id="pubDoc">Documento del inmueble</h3>
             <p className="sx-muted pub-doctext">Para publicar un arriendo nuevo te pedimos el documento del inmueble (predio o contrato) que muestre que puedes arrendarlo. Solo se usa para esa revisión y se elimina después (mira los plazos en la <a href="#privacidad">Política de privacidad</a>).</p>
             <label className={`upl ${S.upl.doc ? 'done' : ''}`} id="upldoc" tabIndex={0} role="button" aria-label="Subir documento del inmueble">
-              <input type="file" accept="image/*,.pdf" data-up="doc" tabIndex={-1} />
+              <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-up="doc" tabIndex={-1} />
               <Icon name="i-upload" cls="sm" /><span>{S.upl.doc ? '✓ Documento del inmueble cargado' : 'Documento del inmueble (predio o contrato) · obligatorio'}</span>
             </label>
             <div className="errtxt" id="docErr" role="alert">Sube el documento del inmueble para poder publicar.</div>

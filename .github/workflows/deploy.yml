@@ -26,6 +26,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Revisar que no haya claves en el código
+        run: node scripts/check-secrets.mjs
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -1,0 +1,15 @@
+{
+  "name": "NidU · Arriendos cerca de tu universidad",
+  "short_name": "NidU",
+  "description": "Arriendos para estudiantes foráneos en Guayaquil, comparados con tu presupuesto y con la ruta en bus hasta tu campus.",
+  "lang": "es-EC",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F2F5FB",
+  "theme_color": "#0A1326",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

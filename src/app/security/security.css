@@ -1,0 +1,14 @@
+/* Campo trampa para bots: fuera de la vista y del lector de pantalla, pero presente en el formulario */
+.hp-field { position: absolute !important; left: -10000px !important; width: 1px; height: 1px; overflow: hidden; }
+/* Aviso cuando una sección no se puede mostrar */
+.err-box { margin: 24px auto; max-width: 520px; padding: 20px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); text-align: center; display: grid; gap: 8px; justify-items: center; }
+.err-box b { color: var(--head); font-size: 17px; }
+.err-box p { margin: 0; color: var(--ink2); font-size: 14px; }
+
+/* 404 dentro de la app */
+.nf { min-height: calc(100vh - 69px); display: grid; place-content: center; justify-items: center; text-align: center; gap: 6px; padding: 32px 16px; }
+.nf-art { width: 180px; height: auto; color: var(--head); }
+.nf-n { font: 900 64px/1 var(--hf); color: var(--blue); margin: 0; letter-spacing: -.03em; }
+.nf h1 { color: var(--head); font-size: 26px; margin: 4px 0; }
+.nf p { color: var(--ink2); margin: 0 0 14px; }
+.nf-a { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }

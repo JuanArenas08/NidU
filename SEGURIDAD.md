@@ -1,0 +1,40 @@
+# Informe de seguridad de NidU (v25, 2026-12-08)
+
+Alcance: la web publicada en GitHub Pages (`juanarenas08.github.io/NidU/`), su código, sus dependencias, el
+historial de git del repositorio `JuanArenas08/NidU` y la base de datos preparada para Supabase (`supabase/`).
+Estado: prototipo sin servidor. Lo que depende del servidor queda **listo** en `supabase/schema.sql` y se activa
+en el paso de la base de datos.
+
+## Hallazgos y arreglos
+
+| # | Hallazgo | Riesgo | Arreglo | Prueba |
+|---|---|---|---|---|
+| 1 | Cualquier dirección con `#` desconocido dejaba la pantalla en blanco y lanzaba un error | Medio | Página 404 propia (`#noencontrado`) y `404.html` para rutas que no existen | ✓ |
+| 2 | Sin límite de intentos al iniciar sesión | Alto | 5 intentos fallidos → bloqueo 1 min que se duplica hasta 15 min (`security/guard.js`); en el servidor, límites de Supabase Auth | ✓ bloquea aun con datos correctos |
+| 3 | Formularios sin protección contra bots | Medio | Campo trampa invisible y tiempo mínimo de llenado; CAPTCHA Turnstile listo para Supabase | ✓ |
+| 4 | Mensajes, opiniones y reportes sin filtro de spam | Medio | Sin enlaces, sin texto repetido, máx. 1200 caracteres y 5 envíos por minuto; el servidor repite la regla (10/min) | ✓ navegador y base de datos |
+| 5 | Datos de cuentas mezclados en el mismo navegador | Alto | Datos guardados por cuenta (`nidu:u:<correo>`) y limpieza al cerrar sesión; en Supabase, RLS en todas las tablas | ✓ otra cuenta no ve favoritos ajenos |
+| 6 | Errores con detalles internos | Bajo | Aviso amable sin trazas en producción y pantalla de error para fallos de React | ✓ |
+| 7 | Sin cabeceras de seguridad | Medio | CSP por meta en GitHub Pages (solo scripts propios, sin plugins, sin formularios a otros sitios), referrer estricto, bloqueo de iframes; `public/_headers` listo con HSTS, X-Frame-Options, nosniff si se usa Netlify o Cloudflare | ✓ la app funciona completa con la CSP |
+| 8 | HTTPS no forzado desde el código | Medio | Redirección de http a https en el sitio publicado y `upgrade-insecure-requests`; activar «Enforce HTTPS» en GitHub | ✓ |
+| 9 | Copias en otros dominios | Bajo | Una copia en otro `*.github.io` se redirige al sitio oficial; en Supabase, solo se aceptan las URL permitidas | ✓ |
+| 10 | Archivos subidos sin control (aceptaba `image/*` de cualquier peso) | Alto | Solo PDF, JPG, PNG o WebP; se revisan la extensión, el tipo y los primeros bytes; máx. 5 MB documentos y 8 MB fotos; buckets de Supabase con el mismo límite y carpeta por usuario | ✓ `.exe` renombrado y PDF de 6 MB rechazados |
+| 11 | XSS | — | Se revisaron los 11 lugares con HTML directo: todo lo que escribe el usuario pasa por `esc()` o React | ✓ títulos, nombres y dirección con `<img onerror>` no se ejecutan |
+| 12 | Claves en el código | — | No se encontró ninguna. `scripts/check-secrets.mjs` revisa en cada publicación (GitHub Actions) | ✓ 131 archivos |
+| 13 | Claves en el historial de git | — | Se revisaron los 29 commits del repositorio: ninguna clave, `.env` ni archivo de credenciales | ✓ nada que revocar |
+| 14 | `.env` podía subirse por error | Bajo | `.gitignore` con `.env` y `.env.*`; `.env.example` explica que nada secreto va con `VITE_` | ✓ |
+| 15 | Dependencias | — | `npm audit`: 0 vulnerabilidades. Actualizados lenis y vite. Quitado `lucide-react` (no se usaba). `motion` se queda en 14 porque Animate UI lo pide | ✓ |
+| 16 | Modo depuración en producción | — | Sin mapas de código (`sourcemap: false`), sin `console.log` y errores sin detalle | ✓ |
+| 17 | Fotos externas de ejemplo (picsum.photos) en Accordion Gallery | Bajo | Quitadas: la CSP las bloquearía y no se usaban | ✓ |
+| 18 | Archivos expuestos | Bajo | En `dist/` solo hay archivos de la web. `resources/nidu-mapa-navegacion.html` es público pero no tiene datos sensibles (está fuera de Google por `robots.txt`) | ✓ |
+| 19 | Contraseñas, sesiones, CSRF, consultas, validación en servidor, admin | Alto al tener servidor | Listo en Supabase: bcrypt, sesiones con token (sin cookies, sin CSRF), RLS por usuario, CHECK en cada campo, rol admin que nadie se puede dar solo, registro de actividad sospechosa, enlaces de recuperación de 15 min | ✓ 15 pruebas en PostgreSQL 16 |
+
+## Lo que queda para el paso de la base de datos
+1. Crear el proyecto de Supabase, correr `supabase/schema.sql` y ajustar Auth según `supabase/README.md`.
+2. Conectar la web (supabase-js) y mover el inicio de sesión simulado al real.
+3. Activar CAPTCHA Turnstile y nombrar al primer admin.
+
+## Si una clave se filtra
+1. Generarla de nuevo donde se creó (Supabase: Project Settings → API → Roll).
+2. Cambiarla en el lugar donde se usa (nunca en el repositorio).
+3. Si llegó a GitHub, borrarla del código no basta: el historial la conserva. Por eso se cambia la clave primero.

@@ -28,9 +28,21 @@ import './feedback/feedback.css';
 import Toaster, { installToasts } from './feedback/Toast.jsx';
 import { bump, visits } from './store.js';
 import { G } from './legacy.js';
+import { installGuard } from './security/guard.js';
+import { installAnalytics } from './analytics.js';
+import { installFileGuard } from './security/files.js';
+import { installErrorShield } from './security/errors.js';
+import ErrorBoundary from './security/ErrorBoundary.jsx';
+import './security/security.css';
 import { transitionTo, installTabCrossfade, trackCards } from './transitions.js';
 
-const withMotion = (node) => <MotionConfig reducedMotion="user">{node}</MotionConfig>;
+const withMotion = (node) => <ErrorBoundary><MotionConfig reducedMotion="user">{node}</MotionConfig></ErrorBoundary>;
+
+/* 0. Seguridad (v25): errores sin detalles internos y protección de formularios. */
+installErrorShield();
+installGuard();
+installFileGuard();
+installAnalytics();
 
 /* 1. Iconos animados y fondos para las pantallas que aún no están en React. */
 const hostEl = document.createElement('div');

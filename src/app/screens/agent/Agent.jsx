@@ -131,7 +131,7 @@ function Verif() {
   );
   if (v === 'pend') return (
     <motion.div className="verif rev" {...rise(1)}><div className="sx-grow"><b>Verifica tu identidad (opcional)</b><div className="ag-vt">Sube tu cédula o RUC para que tus anuncios muestren la insignia de identidad revisada. Mientras tanto puedes publicar igual.</div></div>
-      <label className="btn sec sm upl2" tabIndex={0} role="button"><Icon name="i-user" cls="sm" />Subir cédula o RUC<input type="file" accept="image/*,.pdf" data-up="ced" hidden /></label></motion.div>
+      <label className="btn sec sm upl2" tabIndex={0} role="button"><Icon name="i-user" cls="sm" />Subir cédula o RUC<input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-up="ced" hidden /></label></motion.div>
   );
   return null;
 }

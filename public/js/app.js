@@ -25,7 +25,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
   case 'forgot':e.preventDefault();toast('Te enviaríamos un enlace para restablecerla (demo)');break;
   case 'menu':openMenu('menu');break;
   case 'bell':openMenu('bell');break;
-  case 'logout':S.user=null;S.preview=false;store();toast('Sesión cerrada');go('inicio');break;
+  case 'logout':store();S.user=null;S.preview=false;sessEmail=null;clearUserData();store();toast('Sesión cerrada');go('inicio');break; /* los datos de la cuenta quedan guardados aparte (store) */
   case 'switchRole':S.user.role=S.user.role==='agente'?'estudiante':'agente';if(S.user.role==='agente'&&!S.verif)S.verif='ok';if(S.user.role==='agente'&&!S.subscribed&&!S.subUntil){S.subscribed=true;S.subRenew=inDays(PLAN_FREE_DAYS).toISOString();}if(S.user.role==='agente'&&!S.payMethod)S.payMethod={brand:'VISA',last4:'4242',exp:'08/29',kind:'credito',demo:true};store();go(S.user.role==='agente'?'agente':'explorar');break;
   case 'favs':onlyFav=true;$('#menu').classList.remove('on');go('explorar');break;
   case 'budget':e.preventDefault();$('#menu')?.classList.remove('on');modal(`${mhead(`Tu presupuesto mensual`)}<div class="mb"><div data-island="budget" class="bp-host" data-id="mb" data-value="${S.budget}"></div><p style="color:var(--ink2);font-size:13.5px;margin-top:12px">Usamos tu presupuesto para decirte si cada arriendo es justo, promedio o caro para ti.</p></div><div class="mf"><button class="btn pri" data-act="saveBudget">Guardar</button></div>`);break;

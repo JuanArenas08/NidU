@@ -1,0 +1,6 @@
+# NidU · robots.txt
+User-agent: *
+Allow: /
+Disallow: /NidU/resources/nidu-mapa-navegacion.html
+
+Sitemap: https://juanarenas08.github.io/NidU/sitemap.xml
