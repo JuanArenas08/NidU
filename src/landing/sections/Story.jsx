@@ -47,8 +47,8 @@ function ScenePrice() {
       <div className="flex items-center gap-3 border-b border-line pb-4">
         <div className="size-[72px] flex-none overflow-hidden rounded-2xl" dangerouslySetInnerHTML={{ __html: roomSvg('cuarto', 0) }} />
         <div>
-          <b className="block text-[16px] leading-tight text-head">{SAMPLE.t}</b>
-          <span className="lp-num mt-1 block text-[26px] text-head">$<CountingNumber number={SAMPLE.price} inView /><small className="text-[13px] font-normal text-ink3">/mes</small></span>
+          <b className="[display:block] text-[16px] leading-tight text-head">{SAMPLE.t}</b>
+          <span className="lp-num mt-1 [display:block] text-[26px] text-head">$<CountingNumber number={SAMPLE.price} inView /><small className="text-[13px] font-normal text-ink3">/mes</small></span>
         </div>
       </div>
       <Meter label={`Para tu presupuesto ($${BUDGET})`} verdict={f.s} tone={f.k} price={SAMPLE.price} />
@@ -66,7 +66,7 @@ function SceneRoute() {
         {stops.map(([icon, t, s], i) => (
           <motion.li key={i} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, ease: EASE, delay: 0.1 + i * 0.12 }}>
             <span className="lp-route-ico"><AnimatedIcon name={icon} size={20} /></span>
-            <div><b className="block text-[15.5px] text-head">{t}</b><small className="text-[13px] text-ink3">{s}</small></div>
+            <div><b className="[display:block] text-[15.5px] text-head">{t}</b><small className="text-[13px] text-ink3">{s}</small></div>
           </motion.li>
         ))}
       </ol>
@@ -105,13 +105,13 @@ export default function Story() {
                     className={`lp-step ${i === step ? 'on' : ''}`}>
                     <span className="lp-step-ico"><AnimatedIcon name={s.icon} size={22} /></span>
                     <span className="min-w-0">
-                      <span className="block text-[clamp(18px,2vw,23px)] font-semibold tracking-tight text-head">{s.title}</span>
+                      <span className="[display:block] text-[clamp(18px,2vw,23px)] font-semibold tracking-tight text-head">{s.title}</span>
                       <AnimatePresence initial={false}>
                         {i === step && (
-                          <motion.span key="t" className="block overflow-hidden text-[15.5px] leading-snug text-ink2"
+                          <motion.span key="t" className="[display:block] overflow-hidden text-[15.5px] leading-snug text-ink2"
                             initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
                             transition={{ duration: 0.45, ease: EASE }}>
-                            <span className="block pt-1">{s.text}</span>
+                            <span className="[display:block] pt-1">{s.text}</span>
                           </motion.span>
                         )}
                       </AnimatePresence>

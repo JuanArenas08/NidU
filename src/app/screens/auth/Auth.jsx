@@ -2,29 +2,33 @@
    deslizante y la elección de universidad; cada paso entra con desenfoque.
    Los formularios internos (correo, datos, pago) siguen saliendo de public/js con los mismos ids y
    data-form, así su validación y el envío no cambian. Se migran en la etapa 4. */
-import { useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useTick } from '../../store.js';
 import { G } from '../../legacy.js';
 import { EASE } from '../../motion.js';
 import Icon from '../../icons/Icon.jsx';
 import GradientBackground from '../../backgrounds/GradientBackground.jsx';
+import StepRail from '../../forms/StepRail.jsx';
 import './auth.css';
 
 /* Pantalla activa: solo esa pinta el formulario, para que no haya ids repetidos. */
 export const authView = { mode: null };
 
 const FEATURES = ['Compara precios con tu presupuesto', 'Rutas de bus de ida y regreso', 'Perfiles de agentes y opiniones de estudiantes'];
-const step = {
+const stepAnim = {
   initial: { opacity: 0, y: 12, filter: 'blur(8px)' },
   animate: { opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } },
   exit: { opacity: 0, y: -8, filter: 'blur(6px)', transition: { duration: 0.16 } },
   transition: { duration: 0.38, ease: EASE },
 };
 
+/* El HTML de cada paso se fija al montarse: public/js lo actualiza en su lugar (archivo subido, errores),
+   y si React lo volviera a poner se borraría lo que la persona ya escribió. Cada paso nuevo se monta con otra clave. */
 function Legacy({ html, after }) {
-  useLayoutEffect(() => { after?.(); }, [html, after]);
-  return <div className="auth-legacy" dangerouslySetInnerHTML={{ __html: html }} />;
+  const [frozen] = useState(html);
+  useLayoutEffect(() => { after?.(); }, [frozen, after]);
+  return <div className="auth-legacy" dangerouslySetInnerHTML={{ __html: frozen }} />;
 }
 
 function Seg({ id, value, items, act, attr }) {
@@ -71,7 +75,7 @@ function UniPick() {
   </>);
 }
 
-function AuthArt() {
+function AuthArt({ rail }) {
   return (
     <div className="auth-art">
       <div className="auth-bg" aria-hidden="true"><GradientBackground /></div>
@@ -81,13 +85,14 @@ function AuthArt() {
           Encuentra tu <span>nido</span> cerca de la U.
         </motion.h2>
         <p>Arriendos cerca de tu universidad y a un precio que puedes pagar.</p>
+        {rail ? <div className="auth-rail">{rail}</div> : (
         <ul>
           {FEATURES.map((f, i) => (
             <motion.li key={f} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.45, ease: EASE, delay: 0.25 + i * 0.08 }}>
               <Icon name="i-check" animateOnView />{f}
             </motion.li>
           ))}
-        </ul>
+        </ul>)}
       </div>
       <div className="auth-city" aria-hidden="true" dangerouslySetInnerHTML={{ __html: G.cityArt() }} />
     </div>
@@ -96,21 +101,84 @@ function AuthArt() {
 
 const stepKey = () => (G.regRole === 'estudiante' ? `st-${G.sstep}-${G.authUni || ''}` : G.agentPay ? 'pay' : `ag-${G.agentTab}`);
 
-function Body({ mode }) {
+const REG_STEPS = ['Tus datos', 'Contraseña', 'Identidad', 'Plan y términos', 'Pago'];
+
+/* Valida solo los campos de la etapa visible, con las mismas reglas que el envío final (submitReg). */
+function validStep(n) {
+  const val = (id) => document.getElementById(id)?.value.trim() || '';
+  if (n === 0) {
+    return [G.vfld('#rgName', val('rgName').length > 1), G.vfld('#rgMail', /^\S+@\S+\.\S+$/.test(val('rgMail'))),
+      G.vfld('#rgPhone', /^\d{10}$/.test(val('rgPhone')))].every(Boolean);
+  }
+  if (n === 1) return G.vfld('#rgPass', G.pwValid(document.getElementById('rgPass')?.value || ''));
+  if (n === 2) {
+    const ok = !!G.S.upl.ced;
+    document.getElementById('uplced')?.classList.toggle('bad', !ok);
+    const err = document.getElementById('cedErr');
+    if (err) err.style.display = ok ? 'none' : 'block';
+    return ok;
+  }
+  return true;
+}
+
+function AgentRegister({ step, setStep }) {
+  const form = useRef(null);
+  const [html] = useState(() => G.agentRegBody());
+  useLayoutEffect(() => {
+    form.current?.querySelectorAll('[data-regstep]').forEach((fs) => {
+      const on = +fs.dataset.regstep === step;
+      fs.hidden = !on;
+      fs.classList.toggle('regstep-in', on);
+    });
+  }, [step, html]);
+  const go = (n) => {
+    setStep(n);
+    requestAnimationFrame(() => form.current?.querySelector(`[data-regstep="${n}"] input:not([type=hidden]):not([type=file])`)?.focus({ preventScroll: true }));
+  };
+  const next = () => {
+    if (!validStep(step)) { G.toast('Revisa los campos marcados'); return; }
+    go(step + 1);
+  };
+  /* Enter en una etapa intermedia avanza en vez de enviar todo el formulario */
+  const onSubmit = (e) => { if (step < 3) { e.preventDefault(); e.stopPropagation(); next(); } };
+  return (
+    <motion.form ref={form} className="box regform" data-form="reg" noValidate onSubmit={onSubmit} {...stepAnim}>
+      <RoleSeg />
+      <Seg id="agent-pill" value="register" act="agentTab" attr="t" items={[['login', 'Iniciar sesión'], ['register', 'Crear cuenta']]} />
+      <StepRail className="srail-inline" steps={REG_STEPS} current={step} onSelect={go} />
+      <Legacy html={html} />
+      {step < 3 && (
+        <div className="regnav">
+          {step > 0 ? <button type="button" className="btn ghost" onClick={() => go(step - 1)}><Icon name="i-back" cls="sm" />Atrás</button> : <span />}
+          <button type="button" className="btn pri" onClick={next}>Siguiente<Icon name="i-chev" cls="sm" /></button>
+        </div>
+      )}
+      {step === 3 && <div className="regnav"><button type="button" className="btn ghost" onClick={() => go(2)}><Icon name="i-back" cls="sm" />Atrás</button></div>}
+    </motion.form>
+  );
+}
+
+function Body({ mode, regStep, setRegStep }) {
   if (G.regRole === 'estudiante') {
     const st = G.sstep;
     return (
-      <motion.div className="box" {...step}>
+      <motion.div className="box" {...stepAnim}>
         {st === 'pick' ? <><RoleSeg /><UniPick /></> : <Legacy html={G.studentAuth(mode)} after={G.bindStudentAuth} />}
       </motion.div>
     );
   }
   if (G.agentPay) {
-    return <motion.form className="box" data-form="pay" noValidate {...step}><Legacy html={G.paymentBody()} /></motion.form>;
+    return (
+      <motion.form className="box" data-form="pay" noValidate {...stepAnim}>
+        <StepRail className="srail-inline" steps={REG_STEPS} current={4} />
+        <Legacy html={G.paymentBody()} />
+      </motion.form>
+    );
   }
   const tab = G.agentTab;
+  if (tab !== 'login') return <AgentRegister step={regStep} setStep={setRegStep} />;
   return (
-    <motion.form className="box" data-form={tab === 'login' ? 'login' : 'reg'} noValidate {...step}>
+    <motion.form className="box" data-form={tab === 'login' ? 'login' : 'reg'} noValidate {...stepAnim}>
       <RoleSeg />
       <Seg id="agent-pill" value={tab} act="agentTab" attr="t" items={[['login', 'Iniciar sesión'], ['register', 'Crear cuenta']]} />
       <Legacy html={tab === 'login' ? G.agentLoginBody() : G.agentRegBody()} />
@@ -120,15 +188,21 @@ function Body({ mode }) {
 
 export default function Auth({ mode }) {
   useTick();
+  const [regStep, setRegStep] = useState(0);
+  const wasPay = useRef(G.agentPay);
+  /* "Volver a mis datos" desde el pago regresa a la última etapa */
+  useEffect(() => { if (wasPay.current && !G.agentPay) setRegStep(3); wasPay.current = G.agentPay; });
   if (authView.mode !== mode) return null;
+  const agentReg = G.regRole === 'agente' && (G.agentPay || G.agentTab !== 'login');
+  const rail = agentReg ? <StepRail tone="dark" steps={REG_STEPS} current={G.agentPay ? 4 : regStep} onSelect={G.agentPay ? undefined : setRegStep} /> : null;
   return (<>
-    <AuthArt />
+    <AuthArt rail={rail} />
     <div className="auth-form">
       <div className="head">
         <a className="brand" href="#inicio"><img className="i" src="resources/icon.png" alt="" height="34" /><img className="w" src="resources/word.png" alt="NidU" height="22" /></a>
         <button type="button" className="btn ghost sm" data-act="go" data-v="inicio"><Icon name="i-back" cls="sm" />Volver</button>
       </div>
-      <AnimatePresence mode="wait" initial={false}><Body key={stepKey()} mode={mode} /></AnimatePresence>
+      <AnimatePresence mode="wait" initial={false}><Body key={stepKey()} mode={mode} regStep={regStep} setRegStep={setRegStep} /></AnimatePresence>
       <div className="fl">
         <span>© 2026 NidU · Proyecto estudiantil</span><a href="#inicio">Inicio</a><a href="#privacidad">Privacidad</a>
         <a href="#terminos">Términos</a><button type="button" className="linkbtn" data-act="cPrefs">Cookies</button>

@@ -18,7 +18,7 @@ export default function MapPane({ list }) {
   const last = useRef({ sig: '', visit: -1 });
 
   useLayoutEffect(() => {
-    const m = G.initMap(el.current, { onCenter: () => { const u = G.UNIS[G.S.uni]; m.center(u.x, u.y, 1.4); } });
+    const m = G.initMap(el.current, { wheel: true, onCenter: () => { const u = G.UNIS[G.S.uni]; m.center(u.x, u.y, 1.4); } });
     map.current = m;
   }, []);
 

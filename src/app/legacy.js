@@ -3,7 +3,7 @@
 /* global S, L, UNIS, TYPES, SVC, ORIG, ZAVG, REV, MAPS, onlyFav, prevView, results, km, fair, zfair, safety,
    rating, cost, zoneStudent, thumb, room, how, busMin, money, initials, agentOf, initMap, uniMarkers, routePath,
    lineOf, drawRoute, paintSteps, busRow, store, regRole, sstep, authUni, agentPay, agentTab, UCOL, studentAuth,
-   agentLoginBody, agentRegBody, paymentBody, bindStudentAuth, cityArt */
+   agentLoginBody, agentRegBody, paymentBody, bindStudentAuth, cityArt, vfld, pwValid, toast */
 export const G = {
   get S() { return S; },
   get L() { return L; },
@@ -52,4 +52,7 @@ export const G = {
   paymentBody: () => paymentBody(),
   bindStudentAuth: () => bindStudentAuth(),
   cityArt: () => cityArt(),
+  vfld: (sel, ok) => vfld(sel, ok),
+  pwValid: (v) => pwValid(v),
+  toast: (t) => toast(t),
 };

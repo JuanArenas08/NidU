@@ -16,10 +16,11 @@ html[data-theme=dark] {
 #islandHost { display: none; }
 
 /* ---------- Transiciones entre pantallas: crossfade con desenfoque de movimiento ---------- */
-::view-transition-old(root) { animation: nidu-vt-out .22s cubic-bezier(.4, 0, 1, 1) both; }
-::view-transition-new(root) { animation: nidu-vt-in .36s cubic-bezier(.16, 1, .3, 1) both; }
-@keyframes nidu-vt-out { to { opacity: 0; filter: blur(8px); } }
-@keyframes nidu-vt-in { from { opacity: 0; filter: blur(10px); transform: translateY(8px); } }
+/* Crossfade elegante: sin desplazar la página (moverla se percibía como una vibración), solo fundido con desenfoque suave */
+::view-transition-old(root) { animation: nidu-vt-out .26s cubic-bezier(.4, 0, .2, 1) both; }
+::view-transition-new(root) { animation: nidu-vt-in .38s cubic-bezier(.16, 1, .3, 1) .04s both; }
+@keyframes nidu-vt-out { to { opacity: 0; filter: blur(4px); } }
+@keyframes nidu-vt-in { from { opacity: 0; filter: blur(6px); } }
 
 /* Pestañas: crossfade corto, sin desenfocar toda la página */
 html[data-vt=tab]::view-transition-old(root) { animation: nidu-fade-out .16s ease both; }
@@ -94,3 +95,23 @@ html[data-theme=dark] .btn.pri { background: #0469E6; }
 .pin.good { --c: var(--pin-good); } .pin.mid { --c: var(--pin-mid); } .pin.bad { --c: var(--pin-bad); }
 .umark .l { color: var(--navy); }
 .mctl button, .mnote { color: var(--navy); }
+
+/* Aviso de los mapas pequeños: la rueda hace scroll; Ctrl + rueda acerca */
+.mhint { position: absolute; left: 50%; top: 50%; z-index: 6; transform: translate(-50%, -50%) scale(.96); padding: 10px 16px; border-radius: 12px;
+  background: rgba(7, 39, 92, .86); color: #fff; font-weight: 600; font-size: 14px; pointer-events: none; opacity: 0; transition: opacity .2s, transform .2s; white-space: nowrap; }
+.mhint.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+/* Zonas: la insignia de seguridad baja de línea en tarjetas angostas en vez de salirse */
+.zhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 12px; }
+.zhead-t { min-width: 0; }
+.zhead .badge { white-space: normal; max-width: 100%; }
+.zcard { min-width: 0; overflow-wrap: anywhere; }
+
+/* Las pantallas de la app van debajo de la barra superior (69 px): sin este ajuste sobraba ese alto al final */
+#appTop ~ .view { min-height: calc(100vh - 69px); min-height: calc(100svh - 69px); }
+.view[data-view="explorar"] { min-height: 0; }
+
+/* Quiénes somos: ilustración animada bajo la introducción */
+.about-art { margin: 6px 0 10px; }
+.about-art .lp-art { max-width: 620px; margin-inline: auto; }
+.about-art .lp-art-team svg { border-radius: 20px; box-shadow: none; border: 1px solid var(--line); }

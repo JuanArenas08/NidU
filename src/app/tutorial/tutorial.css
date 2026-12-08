@@ -1,0 +1,72 @@
+/* Tutorial del agente nuevo y Step Player (Rare UI) con los colores de NidU */
+.tut-ov{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:rgba(7,27,63,.5);backdrop-filter:blur(6px)}
+.tut-card{width:min(480px,100%);max-height:calc(100vh - 40px);overflow:auto;background:var(--surface);color:var(--ink);
+  border:1px solid var(--line);border-radius:24px;box-shadow:var(--sh2);padding:22px 24px 20px;display:flex;flex-direction:column;gap:16px}
+.tut-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tut-kicker{font:700 12px var(--bf);letter-spacing:.04em;text-transform:uppercase;color:var(--ink3)}
+.tut-skip{background:none;border:0;color:var(--ink2);font:600 14px var(--bf);cursor:pointer;padding:10px 4px;min-height:44px}
+.tut-skip:hover{color:var(--blue)}
+.tut-skip:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:8px}
+.tut-player{align-self:flex-start}
+.tut-body{display:flex;flex-direction:column;gap:8px;min-height:268px}
+.tut-body h2{font:800 21px/1.2 var(--hf);letter-spacing:-.01em;margin-top:6px}
+.tut-body p{color:var(--ink2);font:400 15px/1.5 var(--bf)}
+.tut-foot{display:flex;justify-content:space-between;gap:12px}
+.tut-foot .btn{min-height:44px}
+.tut-foot .btn:disabled{opacity:.4;pointer-events:none}
+
+/* escenas ilustradas de cada paso */
+.tut-scene{position:relative;height:164px;border-radius:18px;background:var(--bg);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
+.tut-btn{display:inline-flex;align-items:center;gap:8px;background:var(--blue);color:#fff;font:700 15px var(--bf);
+  padding:12px 18px;border-radius:14px;box-shadow:0 10px 24px rgba(23,94,220,.28)}
+.tut-cursor{position:absolute;left:50%;top:50%;width:18px;height:18px;border-radius:50% 50% 50% 0;transform:rotate(-20deg);
+  background:var(--ink);border:2px solid var(--surface);margin:0 0 0 30px}
+.tut-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px;align-items:stretch}
+.tut-photo{border-radius:12px;overflow:hidden;height:100%}
+.tut-photo svg{width:100%;height:100%;display:block}
+.tut-price{position:absolute;right:14px;bottom:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:6px 10px;font:800 16px var(--hf);box-shadow:var(--sh)}
+.tut-price small{font:500 12px var(--bf);color:var(--ink3);margin-left:2px}
+.tut-map{background:color-mix(in srgb,var(--good) 10%,var(--bg))}
+.tut-road{position:absolute;background:var(--surface);opacity:.9}
+.tut-road-a{left:-10%;right:-10%;top:58%;height:14px;transform:rotate(-8deg)}
+.tut-road-b{top:-10%;bottom:-10%;left:38%;width:12px;transform:rotate(14deg)}
+.tut-pin{position:relative;z-index:2;color:var(--blue)}
+.tut-pin .aico,.tut-pin svg{width:36px;height:36px}
+.tut-ring{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-6px 0 0 -14px;border-radius:50%;border:2px solid var(--blue)}
+.tut-chip{position:absolute;bottom:12px;left:50%;translate:-50% 0;white-space:nowrap;background:var(--surface);border:1px solid var(--line);
+  border-radius:999px;padding:6px 12px;font:600 13px var(--bf);color:var(--ink);box-shadow:var(--sh)}
+.tut-doc{position:relative;width:104px;height:128px;background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:18px 14px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--sh)}
+.tut-doc>span:not(.tut-docok){height:8px;border-radius:4px;background:var(--line)}
+.tut-doc>span.short{width:60%}
+.tut-docok{position:absolute;right:-12px;bottom:-12px;width:36px;height:36px;border-radius:50%;background:var(--good);color:#fff;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(18,160,106,.35)}
+.tut-chat{flex-direction:column;align-items:stretch;justify-content:center;gap:10px;padding:16px 20px}
+.tut-bubble{align-self:flex-start;max-width:80%;background:var(--surface);border:1px solid var(--line);border-radius:16px 16px 16px 4px;
+  padding:9px 13px;font:500 14px var(--bf)}
+.tut-bubble.me{align-self:flex-end;background:var(--blue);color:#fff;border-color:transparent;border-radius:16px 16px 4px 16px}
+
+/* Step Player */
+.splayer{display:inline-flex;align-items:center}
+.splayer-rev{flex-direction:row-reverse}
+.splayer-ctl{flex:none;display:flex;align-items:center;justify-content:center;border-radius:999px;border:0;cursor:pointer;
+  background:var(--blue-50,rgba(23,94,220,.1));color:var(--blue)}
+.splayer-ctl:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.splayer-track{display:flex;align-items:center;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.splayer-step{position:relative;flex:none;overflow:visible;background:var(--line)}
+.splayer-step[data-state=past]{background:var(--blue)}
+.splayer-step[data-state=active]{background:color-mix(in srgb,var(--blue) 22%,var(--line));overflow:hidden}
+.splayer-fill{position:absolute;inset:0 auto 0 0;background:var(--blue)}
+.splayer-seek{position:absolute;left:-6px;right:-6px;background:none;border:0;cursor:pointer;padding:0}
+.splayer-seek:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:999px}
+
+@media (max-width:520px){
+  .tut-card{padding:18px 18px 16px;border-radius:20px}
+  .tut-body{min-height:250px}
+  .tut-foot{flex-direction:column-reverse}
+  .tut-foot .btn{width:100%;justify-content:center}
+  .tut-foot .btn:disabled{display:none}
+}

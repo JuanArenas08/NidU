@@ -18,3 +18,23 @@ export const fairForBudget = () => D.fair(SAMPLE.price, BUDGET);
 export const fairForZone = () => D.zfair(SAMPLE.price, SAMPLE.zone);
 /** Posición (0–100) de un precio en la escala $90–$300 del medidor. */
 export const meterPct = (p) => Math.max(4, Math.min(96, ((p - 90) / (300 - 90)) * 100));
+
+/* Tiempo de viaje para todas las universidades (no solo ESPOL):
+   - cerca: minutos diarios en bus (ida y vuelta) de los arriendos a menos de 3 km de cada universidad,
+     promediados por universidad y luego entre universidades;
+   - lejos: viajar a diario desde ciudades cercanas a Guayaquil (tiempos de ejemplo del prototipo). */
+const nearByUni = Object.keys(D.UNIS)
+  .map((u) => {
+    const near = D.visible().filter((l) => D.km(l, u) < 3);
+    return near.length ? near.reduce((s, l) => s + D.busMin(D.km(l, u)) * 2, 0) / near.length : null;
+  })
+  .filter((v) => v != null);
+const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+
+export const UNI_COUNT = nearByUni.length;
+export const NEAR_AVG_MIN = Math.round(mean(nearByUni));
+export const COMMUTE_ORIGINS = ['duran', 'daule', 'milagro', 'babahoyo', 'salinas']
+  .map((k) => ({ key: k, name: D.ORIG[k].n, min: D.ORIG[k].t * 2 }));
+export const FAR_AVG_MIN = Math.round(mean(COMMUTE_ORIGINS.map((o) => o.min)));
+export const SAVED_MIN = FAR_AVG_MIN - NEAR_AVG_MIN;
+export const CLASS_DAYS = 22;

@@ -26,22 +26,22 @@ catch(_){e.setAttribute('data-theme','light');}})();
   </div>
 </div>
 
-<!-- ============ LANDING (NidU web v14.1) ============ -->
+<!-- ============ LANDING (NidU web v16) ============ -->
 <section class="view" data-view="inicio">
   <nav class="lnav"><div class="in">
     <a class="brand" href="#inicio"><img class="i" src="/resources/icon.png" alt=""><img class="w" src="/resources/word.png" alt="NidU"></a>
-    <div class="links"><a href="#como">Cómo funciona</a><a href="#beneficios">Beneficios</a><a href="#agentes">Para agentes</a></div>
+    <div class="links"><a href="#como">Cómo funciona</a><a href="#beneficios">Beneficios</a><a href="#agentes">Para agentes</a><a href="#nosotros">Quiénes somos</a></div>
     <div class="sp"></div>
-    <button class="themebtn" data-act="theme" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema"><span class="aico sun" data-ai="i-sun"><svg class="ico ico-fb"><use href="#i-sun"/></svg></span><span class="aico moon" data-ai="i-moon"><svg class="ico ico-fb"><use href="#i-moon"/></svg></span></button>
+    <button class="themebtn" data-act="theme" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema"><nidu-ic class="aico sun" data-ai="i-sun"><svg class="ico ico-fb"><use href="#i-sun"/></svg></nidu-ic><nidu-ic class="aico moon" data-ai="i-moon"><svg class="ico ico-fb"><use href="#i-moon"/></svg></nidu-ic></button>
     <button class="btn ghost gbtn" data-act="go" data-v="ingresar">Iniciar sesión</button>
-    <button class="btn pri sm" data-act="go" data-v="registro">Entrar</button>
+    <button class="btn pri sm" data-act="go" data-v="registro">Registrarse</button>
   </div></nav>
   <!-- Contenido de la portada: lo dibuja React (src/landing) -->
   <main id="landingRoot" class="lp"></main>
 
   <footer class="foot"><div class="in">
     <div class="fcol"><a class="brand" href="#inicio" aria-label="NidU, ir al inicio"><img class="i" src="/resources/icon.png" alt="" style="height:28px"><img class="w" src="/resources/word.png" alt="NidU" style="height:20px"></a><span>Datos y arriendos de ejemplo</span></div>
-    <nav class="flinks" aria-label="Información legal y contacto"><a href="#privacidad">Privacidad</a><a href="#terminos">Términos</a><button type="button" class="linkbtn" data-act="cPrefs">Cookies y preferencias</button><a href="#creditos">Créditos y licencias</a></nav>
+    <nav class="flinks" aria-label="Información legal y contacto"><a href="#nosotros">Quiénes somos</a><a href="#privacidad">Privacidad</a><a href="#terminos">Términos</a><button type="button" class="linkbtn" data-act="cPrefs">Cookies y preferencias</button><a href="#creditos">Créditos y licencias</a></nav>
     <div class="fcontact">Contacto: <a href="mailto:jparenas@espol.edu.ec">jparenas@espol.edu.ec</a><small>Proyecto estudiantil. Respondemos cuando el equipo puede.</small></div>
     <p class="fai">Las ilustraciones de habitaciones y algunos textos (descripciones, opiniones y testimonios) son de ejemplo y están generados con IA. No son fotos ni personas reales.</p>
   </div></footer>
@@ -62,12 +62,13 @@ catch(_){e.setAttribute('data-theme','light');}})();
 <section class="view" data-view="zonas"><div class="wrap" id="zones"></div></section>
 <section class="view" data-view="visitas"><div class="wrap" id="visits"></div></section>
 <section class="view" data-view="mensajes"><div class="wrap" id="chats"></div></section>
+<section class="view" data-view="nosotros"><div class="legal" id="legal-nosotros"></div></section>
 <section class="view" data-view="privacidad"><div class="legal" id="legal-privacidad"></div></section>
 <section class="view" data-view="terminos"><div class="legal" id="legal-terminos"></div></section>
 <section class="view" data-view="creditos"><div class="legal" id="legal-creditos"></div></section>
 
 <div class="ov" id="ov"><div class="modal" id="modal"></div></div>
-<div class="toast" id="toast" role="status" aria-live="polite"><span class="aico" data-ai="i-check"><svg class="ico ico-fb"><use href="#i-check"/></svg></span><span></span></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><nidu-ic class="aico" data-ai="i-check"><svg class="ico ico-fb"><use href="#i-check"/></svg></nidu-ic><span></span></div>
 
 <!-- icon sprite -->
 <svg width="0" height="0" style="position:absolute">

@@ -20,3 +20,46 @@
 .auth .auth-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7, 39, 92, .92) 0%, rgba(7, 39, 92, .55) 14%, rgba(7, 39, 92, 0) 32%); }
 html[data-theme=dark] .auth .auth-bg::after { background: linear-gradient(180deg, rgba(5, 11, 24, .92) 0%, rgba(5, 11, 24, .55) 14%, rgba(5, 11, 24, 0) 32%); }
 .auth .unipick { grid-template-columns: minmax(0, 1fr); }
+
+/* ---------- Registro de agente por etapas ---------- */
+.auth .regstep { border: 0; padding: 0; margin: 0; min-width: 0; }
+.auth .regstep[hidden] { display: none; }
+.auth .regstep-t { font-weight: 800; font-size: 17px; color: var(--head); margin-bottom: 12px; padding: 0; }
+.auth .regstep-in { animation: nidu-regstep .42s cubic-bezier(.16, 1, .3, 1); }
+@keyframes nidu-regstep { from { opacity: 0; transform: translateY(8px); filter: blur(6px); } }
+.auth .regnav { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; }
+.auth .regnav .btn { min-width: 128px; }
+@media (prefers-reduced-motion: reduce) { .auth .regstep-in { animation: none; } }
+
+/* ---------- Riel de etapas (RailTOC de Rare UI) ---------- */
+.srail { font-size: 14px; }
+.srail-title { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-weight: 600; opacity: .75; }
+.srail-list { position: relative; list-style: none; padding: 0; margin: 0; }
+.srail-list li { position: relative; }
+.srail-line { position: absolute; left: 7px; width: 0; border-left: 1.5px dashed currentColor; opacity: .3; }
+.srail-fill { position: absolute; left: 6.25px; width: 1.5px; background: var(--srail-on); border-radius: 2px; }
+.srail-dot { position: absolute; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; border: 1.5px solid currentColor; opacity: .45;
+  background: var(--srail-bg); transition: background-color .2s, border-color .2s, opacity .2s; z-index: 1; }
+.srail-list li[data-state="done"] .srail-dot, .srail-list li[data-state="active"] .srail-dot { background: var(--srail-on); border-color: var(--srail-on); opacity: 1; }
+.srail-plane { position: absolute; left: -1px; top: -8px; z-index: 2; color: var(--srail-plane); filter: drop-shadow(0 0 2px rgba(0, 0, 0, .35)); line-height: 0; }
+.srail-btn { display: block; width: 100%; text-align: left; padding: 7px 8px 7px 26px; border-radius: 8px; line-height: 1.25; color: inherit; opacity: .55; transition: opacity .2s; }
+.srail-btn small { display: block; font-size: 11px; opacity: .8; letter-spacing: .02em; }
+.srail-list li[data-state="active"] .srail-btn { opacity: 1; font-weight: 700; }
+.srail-list li[data-state="done"] .srail-btn { opacity: .8; cursor: pointer; }
+.srail-list li[data-state="done"] .srail-btn:hover { opacity: 1; }
+.srail-btn:disabled { cursor: default; }
+.srail-btn:focus-visible { outline: 2px solid var(--srail-on); outline-offset: 1px; }
+.srail-dark { --srail-on: var(--gold); --srail-plane: #fff; --srail-bg: transparent; color: #fff; margin-top: 26px; }
+.srail-light { --srail-on: var(--blue); --srail-plane: var(--head); --srail-bg: var(--surface); color: var(--ink2); }
+.auth-rail { position: relative; z-index: 2; }
+/* En PC el riel va en el panel azul; donde ese panel se oculta (≤1000 px), arriba del formulario y compacto */
+.auth .srail-inline { display: none; }
+@media (max-width: 1000px) {
+  .auth .srail-inline { display: block; margin: 4px 0 18px; padding: 12px 14px; border-radius: 16px; background: var(--bg); }
+  .auth .srail-inline .srail-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .auth .srail-inline .srail-line, .auth .srail-inline .srail-fill, .auth .srail-inline .srail-plane, .auth .srail-inline .srail-dot { display: none; }
+  .auth .srail-inline .srail-btn { padding: 6px 2px 0; text-align: center; font-size: 11.5px; border-top: 3px solid var(--line); border-radius: 0; }
+  .auth .srail-inline li[data-state="done"] .srail-btn, .auth .srail-inline li[data-state="active"] .srail-btn { border-top-color: var(--blue); }
+  .auth .srail-inline .srail-btn small { display: none; }
+  .auth .srail-inline .srail-title { margin-bottom: 8px; }
+}

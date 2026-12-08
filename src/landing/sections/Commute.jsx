@@ -1,36 +1,62 @@
-/* Tiempo de viaje: barras que crecen y minutos que cuentan al aparecer en pantalla. */
+/* Tiempo de viaje: panel tipo dashboard con promedios de varias ciudades y de todas las universidades.
+   Un solo color de acento (dorado = vivir cerca); el resto en tonos neutros para no saturar. */
 import { motion } from 'motion/react';
 import { CountingNumber } from '@animate-ui/react/primitives/texts/counting-number';
 import { EASE, rise } from '../motion.js';
-import { FAR_DAILY_MIN, FAR_ORIGIN, NEAR_DAILY_MIN, SAMPLE } from '../data.js';
+import { CLASS_DAYS, COMMUTE_ORIGINS, FAR_AVG_MIN, NEAR_AVG_MIN, SAVED_MIN, UNI_COUNT } from '../data.js';
 
-const ROWS = [
-  { label: `Viajando a diario desde ${FAR_ORIGIN.n}`, min: FAR_DAILY_MIN, tone: 'far' },
-  { label: `Viviendo en ${SAMPLE.zone}, cerca de ESPOL`, min: NEAR_DAILY_MIN, tone: 'near' },
-];
+const MAX = Math.ceil(Math.max(...COMMUTE_ORIGINS.map((o) => o.min)) / 60) * 60;
+const TICKS = Array.from({ length: MAX / 60 + 1 }, (_, i) => i * 60);
+const ROWS = [...COMMUTE_ORIGINS, { key: 'near', name: 'Viviendo cerca de tu universidad', min: NEAR_AVG_MIN, near: true }];
+const hm = (m) => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`;
+
+function Kpi({ value, unit, label, delay = 0, accent }) {
+  return (
+    <motion.div className="lp-kpi" {...rise(delay)}>
+      <b className={`lp-num ${accent ? 'text-lp-gold' : 'text-head'}`}>
+        <CountingNumber number={value} inView inViewOnce transition={{ stiffness: 60, damping: 20 }} />
+        <small>{unit}</small>
+      </b>
+      <span>{label}</span>
+    </motion.div>
+  );
+}
 
 export default function Commute() {
   return (
-    <section className="lp-tile lp-pad">
+    <section className="lp-tile lp-pad" aria-labelledby="commute-h">
       <div className="lp-wrap">
-        <motion.h2 {...rise()} className="lp-h2 max-w-[16ch]">Recupera más de dos horas al día.</motion.h2>
-        <motion.p {...rise(0.08)} className="lp-lead mt-4 max-w-[46ch]">Minutos en bus al día, ida y vuelta. Ejemplo con los datos del prototipo.</motion.p>
-        <div className="mt-10 grid max-w-[920px] gap-7">
-          {ROWS.map((r, i) => (
-            <div key={r.tone}>
-              <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 text-[16px] text-ink2">
-                <span>{r.label}</span>
-                <b className="lp-num text-[clamp(30px,4vw,48px)] text-head">
-                  <CountingNumber number={r.min} inView inViewOnce transition={{ stiffness: 50, damping: 20 }} /> <small className="text-[0.45em] font-semibold text-ink3">min</small>
-                </b>
-              </div>
-              <div className="lp-track">
-                <motion.i className={r.tone} initial={{ scaleX: 0 }} whileInView={{ scaleX: r.min / FAR_DAILY_MIN }}
-                  viewport={{ once: true, margin: '-15% 0px' }} transition={{ duration: 1.2, ease: EASE, delay: i * 0.12 }} />
-              </div>
+        <motion.h2 {...rise()} id="commute-h" className="lp-h2 max-w-[18ch]">Recupera horas de tu semana.</motion.h2>
+        <motion.p {...rise(0.08)} className="lp-lead mt-5 max-w-[52ch]">
+          Tiempo diario en bus, ida y vuelta, viajando desde ciudades cercanas a Guayaquil frente a vivir cerca de tu universidad.
+        </motion.p>
+
+        <motion.div {...rise(0.12)} className="lp-panel mt-12">
+          <div className="lp-kpis">
+            <Kpi value={SAVED_MIN} unit="min" label="menos de bus al día, en promedio" accent />
+            <Kpi value={Math.round((SAVED_MIN * CLASS_DAYS) / 60)} unit="h" label={`que ganas al mes (${CLASS_DAYS} días de clase)`} delay={0.06} />
+            <Kpi value={NEAR_AVG_MIN} unit="min" label={`al día viviendo cerca (promedio de ${UNI_COUNT} universidades)`} delay={0.12} />
+          </div>
+
+          <figure className="lp-chart" aria-label={`Minutos de bus al día. Promedio lejos: ${hm(FAR_AVG_MIN)}. Viviendo cerca: ${NEAR_AVG_MIN} min.`}>
+            <div className="lp-chart-grid" aria-hidden="true">
+              {TICKS.map((t) => <span key={t} style={{ left: `${(t / MAX) * 100}%` }}>{t === 0 ? '0' : `${t / 60} h`}</span>)}
             </div>
-          ))}
-        </div>
+            <ul className="lp-bars">
+              {ROWS.map((r, i) => (
+                <li key={r.key} className={r.near ? 'is-near' : ''}>
+                  <span className="lp-bar-label">{r.near ? r.name : `Desde ${r.name}`}</span>
+                  <div className="lp-bar-track">
+                    <motion.i initial={{ scaleX: 0, filter: 'blur(4px)' }} whileInView={{ scaleX: r.min / MAX, filter: 'blur(0px)' }}
+                      viewport={{ once: true, margin: '-10% 0px' }} transition={{ duration: 1.1, ease: EASE, delay: 0.1 + i * 0.08 }} />
+                  </div>
+                  <b className="lp-bar-val lp-num"><CountingNumber number={r.min} inView inViewOnce transition={{ stiffness: 60, damping: 20 }} /> min</b>
+                </li>
+              ))}
+            </ul>
+            <figcaption>Tiempos de ejemplo del prototipo. "Cerca" son arriendos a menos de 3 km de cada universidad.</figcaption>
+          </figure>
+        </motion.div>
       </div>
     </section>
   );

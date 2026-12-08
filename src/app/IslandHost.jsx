@@ -1,14 +1,18 @@
 /* Puente para las pantallas que todavía no están en React (se migran por etapas):
-   - <span class="aico" data-ai="i-…"> que genera ic() en public/js/ui.js → icono animado de Animate UI.
-   - <div data-island="gradient"> → fondo degradado animado de Animate UI.
+   - <nidu-ic class="aico" data-ai="i-…"> que genera ic() en public/js/ui.js → icono animado de Animate UI.
+   - <div data-island="…"> → fondo degradado de Animate UI, código SMS de Rare UI o vista previa de la tarjeta.
    Usa portales de React: el HTML antiguo puede rehacerse con innerHTML y el puente se sincroniza solo. */
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { Component, useEffect, useLayoutEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from './icons/Icon.jsx';
 import GradientBackground from './backgrounds/GradientBackground.jsx';
+import OtpIsland from './forms/OtpIsland.jsx';
+import CardPreview from './forms/CardPreview.jsx';
+import UploadDelete from './forms/UploadDelete.jsx';
+import TeamArt from '../landing/components/TeamArt.jsx';
 
 const SEL = '.aico[data-ai], [data-island]';
-const ISLANDS = { gradient: GradientBackground };
+const ISLANDS = { gradient: GradientBackground, otp: OtpIsland, cardpreview: CardPreview, delbtn: UploadDelete, teamart: TeamArt };
 
 const keys = new WeakMap();
 let seq = 0;
@@ -35,7 +39,15 @@ function HostedIcon({ el }) {
 
 function Island({ el }) {
   const C = ISLANDS[el.dataset.island];
-  return C ? <C /> : null;
+  return C ? <C el={el} /> : null;
+}
+
+/* Aísla cada icono o isla: si el HTML antiguo cambia algo por debajo, solo se pierde esa pieza. */
+class Guard extends Component {
+  constructor(props) { super(props); this.state = { failed: false }; }
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(err) { console.warn('[NidU] pieza animada omitida:', err?.message); }
+  render() { return this.state.failed ? null : this.props.children; }
 }
 
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
@@ -52,5 +64,5 @@ export default function IslandHost() {
     mo.observe(document.body, { childList: true, subtree: true });
     return () => mo.disconnect();
   }, []);
-  return els.map((el) => createPortal(el.dataset.ai ? <HostedIcon el={el} /> : <Island el={el} />, el, keyOf(el)));
+  return els.map((el) => createPortal(<Guard>{el.dataset.ai ? <HostedIcon el={el} /> : <Island el={el} />}</Guard>, el, keyOf(el)));
 }

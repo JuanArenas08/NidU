@@ -107,8 +107,34 @@ NidU-web/
    ├─ screens/explore/     Explorar: lista, chips de color, tarjetas, mapa y comparar
    ├─ screens/detail/      Detalle: galería, menú de secciones, bloques, precio y ruta
    ├─ screens/auth/        Inicio de sesión y registro
+   ├─ forms/               Tarjeta, vista previa animada, OTP, Delete Button y Rail TOC (StepRail) de Rare UI
+   ├─ tutorial/            Tutorial del agente nuevo con el Step Player de Rare UI
    └─ app.css              Transiciones, tonos de acento y contraste
 ```
+
+### Cambios de la v16
+
+- Registro de agente en 5 etapas (datos, contraseña, identidad, plan, pago) con la guía Rail TOC de
+  Rare UI; Enter avanza y cada etapa se valida antes de seguir.
+- Tutorial de una sola vez para agentes nuevos («cómo publicar tu primer arriendo»), con el Step
+  Player de Rare UI: se puede saltar, pausar o avanzar con botones o flechas; Escape lo cierra.
+- «Quiénes somos» pasa a página propia (como Privacidad), con el equipo de la ESPOL.
+- Logo animado al cargar el inicio, intro más rápida y menú superior con fundido (sin saltos).
+- Menú de secciones del detalle sin temblor y siempre lleva a la sección correcta.
+- Explorar sin espacio extra al final; «Eliminar cuenta» con el Delete Button en ambos perfiles.
+
+### Cambios de la v15
+
+- Scroll del mouse arreglado: Lenis se destruye fuera de la portada (pausado bloqueaba la rueda) y los
+  mapas pequeños dejan pasar la rueda (Ctrl + rueda acerca). Escape cierra ventanas o vuelve atrás.
+- Registro: identidad obligatoria con opción de quitar el archivo, ver/ocultar contraseña y código SMS
+  con el OTP de Rare UI (`src/app/forms`). Pago: tarjeta de 16 dígitos con Luhn, MM/AA automático y no
+  vencido, CVV de 3–4, nombre en mayúsculas, teclado numérico y Ahorros/Corriente en débito.
+- Portada: más espaciado, panel de tiempo de viaje con promedios de varias ciudades y universidades,
+  ilustraciones animadas propias en Agentes y nueva sección «Quiénes somos».
+- v15.1: botón «Quitar» con el Delete Button de Rare UI; la tarjeta solo exige 16 dígitos (sin Luhn) y
+  detecta la marca (Visa, Mastercard, American Express, Diners, Discover, JCB).
+- Los iconos del HTML antiguo usan la etiqueta `<nidu-ic>` (no `span`) y cada pieza animada está aislada.
 
 ### Migración a React (por etapas)
 

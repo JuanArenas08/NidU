@@ -5,7 +5,10 @@ import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { MotionConfig } from 'motion/react';
 import './app.css';
+import './forms/forms.css';
+import { installCardFields } from './forms/card.js';
 import IslandHost from './IslandHost.jsx';
+import TutorialHost from './tutorial/Tutorial.jsx';
 import Explore from './screens/explore/Explore.jsx';
 import Detail from './screens/detail/Detail.jsx';
 import Auth, { authView } from './screens/auth/Auth.jsx';
@@ -20,6 +23,12 @@ const hostEl = document.createElement('div');
 hostEl.id = 'islandHost';
 document.body.append(hostEl);
 createRoot(hostEl).render(withMotion(<IslandHost />));
+
+/* Tutorial del agente nuevo: capa propia, visible (islandHost está oculto). */
+const tutEl = document.createElement('div');
+tutEl.id = 'tutorialHost';
+document.body.append(tutEl);
+createRoot(tutEl).render(withMotion(<TutorialHost />));
 
 /* 2. Explorar en React. Las acciones antiguas (filtros, comparar, orden) siguen llamando a estas funciones. */
 let exploreRoot = null;
@@ -66,6 +75,7 @@ window.render = routed;
 window.addEventListener('hashchange', routed);
 installTabCrossfade();
 trackCards();
+installCardFields();
 
 /* 4. Si la página cargó directo en Explorar, React toma la pantalla ya. */
 const startView = document.querySelector('.view.on')?.dataset.view;

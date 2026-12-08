@@ -11,7 +11,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
   case 'agentSignup':regRole='agente';go('registro');break;
   case 'role':e.preventDefault();regRole=a.dataset.r;sstep='pick';authUni=null;agentPay=false;reAuth();break;
   case 'agentTab':agentTab=a.dataset.t;agentPay=false;reAuth();break;
-  case 'payKind':a.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===a));break;
+  case 'payKind':a.parentNode.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b===a);b.setAttribute('aria-pressed',String(b===a));});{const ac=$('#payAcct');if(ac){const on=a.dataset.k==='debito';ac.classList.toggle('open',on);ac.setAttribute('aria-hidden',String(!on));ac.querySelectorAll('button').forEach(b=>b.tabIndex=on?0:-1);}}break;
   case 'payBack':agentPay=false;reAuth();break;
   case 'editL':editListing(id);break;
   case 'tenant':tenantModal(id);break;
@@ -91,7 +91,10 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
   case 'flowBack':flowStep--;renderSharedFlow();break;
   case 'flowPay':flowG.members.find(m=>m.me).paid=true;flowStep=3;renderSharedFlow();break;
   case 'flowFinish':finalizeGroup(flowG);break;
-  case 'smsOk':{const c=(($('#smsCode')&&$('#smsCode').value)||'').trim();if(!/^\d{4,6}$/.test(c)){vfld('#smsCode',false);toast('Ingresa el código (4 a 6 dígitos)');break;}const cb=smsCb;smsCb=null;closeModal();if(cb)cb();break;}
+  case 'smsOk':{const c=(($('#smsCode')&&$('#smsCode').value)||'').trim();if(!/^\d{6}$/.test(c)){vfld('#smsCode',false);toast('Ingresa los 6 dígitos del código');break;}const cb=smsCb;smsCb=null;closeModal();if(cb)cb();break;}
+  case 'pwToggle':{const i=a.parentNode.querySelector('input');if(!i)break;const show=i.type==='password';i.type=show?'text':'password';a.classList.toggle('on',show);a.setAttribute('aria-pressed',String(show));a.setAttribute('aria-label',show?'Ocultar contraseña':'Mostrar contraseña');i.focus();break;}
+  case 'uplClear':{const k=a.dataset.k;S.upl[k]=false;const lb=$('#upl'+k);if(lb){lb.classList.remove('done');const inp=lb.querySelector('input');if(inp)inp.value='';const sp=lb.querySelector('span');if(sp)sp.textContent=k==='ced'?'Cédula o RUC (foto o PDF)':'Documento del inmueble';lb.focus();}toast('Archivo quitado. Puedes elegir otro');break;}
+  case 'payAcct':a.parentNode.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b===a);b.setAttribute('aria-pressed',String(b===a));});break;
   case 'smsResend':toast('Código reenviado por SMS (demo)');break;
   case 'sendLink':sendLink(+a.dataset.i);break;
   case 'linkWiz':$('#menu')?.classList.remove('on');closeModal();if(isRenting()){toast('Ya tienes un arriendo activo. Solo puedes tener uno a la vez');break;}linkWizard(id);break;
@@ -127,10 +130,14 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
   }syncSw();});
 document.addEventListener('change',e=>{const up=e.target.dataset.up;if(up){const f=e.target.files[0];if(f){const lb=e.target.closest('.upl,.upl2');progressPop('Subiendo documento',['Subiendo '+f.name,'Verificando archivo'],{okText:'Carga exitosa',okText2:f.name,onDone:()=>{S.upl[up]=true;if(lb&&lb.classList.contains('upl')){lb.classList.add('done');lb.classList.remove('bad');const sp=lb.querySelector('span');if(sp)sp.textContent='✓ '+f.name;}const er=$('#'+(up==='ced'?'cedErr':'docErr'));if(er)er.style.display='none';if(up==='ced'&&S.user&&S.user.role==='agente'&&S.verif==='pend'){startVerif();if(location.hash==='#agente')renderAgent();}}});}return;}
 if(e.target.id==='rgTerms'||e.target.id==='payAuto'){const bx=e.target.closest('.consent');if(bx)bx.classList.toggle('e',!e.target.checked);return;}const c=e.target.dataset.chg;if(!c)return;if(c==='uni'){S.uni=e.target.value;store();const v=location.hash.slice(1);if(v==='arriendo')renderDetail();else{go('explorar');renderExplore();}}if(c==='sort'){S.f.sort=e.target.value;paintResults();}if(c==='orig'){S.orig=e.target.value;store();renderDetail();document.getElementById('costo').scrollIntoView({block:'center'});}});
-document.addEventListener('input',e=>{if('phone' in e.target.dataset){const mx=+e.target.dataset.max||10;const v=e.target.value.replace(/\D/g,'').slice(0,mx);if(v!==e.target.value)e.target.value=v;e.target.closest('.fld')?.classList.remove('e');e.target.classList.remove('err');}if(e.target.id==='rgPass')pwUpdate(e.target.value);if(e.target.dataset.chg==='q'){S.f.q=e.target.value;if(location.hash!=='#explorar'){go('explorar');}else paintResults();}});
+document.addEventListener('input',e=>{if('phone' in e.target.dataset){const mx=+e.target.dataset.max||10;const v=e.target.value.replace(/\D/g,'').slice(0,mx);if(v!==e.target.value)e.target.value=v;e.target.closest('.fld')?.classList.remove('e');e.target.classList.remove('err');}if(e.target.id==='rgPass')pwUpdate(e.target.value);if(e.target.dataset.chg==='q'){S.f.q=e.target.value;if(location.hash!=='#explorar'){go('explorar');/* al cambiar de pantalla la barra se redibuja: el cursor vuelve al buscador, al final del texto */setTimeout(()=>{const i=document.querySelector('#appTop input[data-chg=q]');if(i){i.focus({preventScroll:true});const n=i.value.length;i.setSelectionRange(n,n);}},420);}else paintResults();}});
 document.addEventListener('keydown',e=>{
   const ovOn=$('#ov').classList.contains('on');
-  if(e.key==='Escape'){if(ovOn)closeModal();else $('#menu')?.classList.remove('on');return;}
+  if(e.key==='Escape'){if(ovOn){closeModal();return;}const mn=$('#menu');if(mn&&mn.classList.contains('on')){mn.classList.remove('on');return;}
+    /* Escape también vuelve atrás: primero suelta el campo en edición (para no perder lo escrito), luego regresa de pantalla. */
+    const t=e.target;if(t&&t.matches&&t.matches('input,textarea,select')){t.blur();return;}
+    const v=location.hash.slice(1)||'inicio';const back={arriendo:'explorar',registro:'inicio',ingresar:'inicio',perfil:'explorar',amigos:'explorar',zonas:'explorar',visitas:'explorar',mensajes:'explorar',publicar:'agente'}[v]||(LEGALV.includes(v)?(legalFrom||'inicio'):null);
+    if(back){e.preventDefault();go(back);}return;}
   if(e.key==='Tab'&&ovOn){const mo=$('#modal');const f=[...mo.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>x.offsetParent!==null);
     if(!f.length){e.preventDefault();mo.focus();return;}const first=f[0],last=f[f.length-1],ae=document.activeElement;
     if(!mo.contains(ae)||ae===mo){e.preventDefault();(e.shiftKey?last:first).focus();}

@@ -24,7 +24,7 @@ function Slogan() {
             return (
               <span key={i} className="lp-mask" aria-hidden="true">
                 <motion.span className="inline-block" initial={{ y: '105%' }} animate={{ y: 0 }}
-                  transition={{ duration: 0.9, ease: EASE, delay: 0.1 + i * 0.07 }}>
+                  transition={{ duration: 0.6, ease: EASE, delay: 0.05 + i * 0.045 }}>
                   {word}
                 </motion.span>
               </span>
@@ -37,7 +37,7 @@ function Slogan() {
   );
 }
 
-const fadeUp = (delay) => ({ initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.8, ease: EASE, delay } });
+const fadeUp = (delay) => ({ initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.55, ease: EASE, delay } });
 
 export default function Hero() {
   const stage = useRef(null);
@@ -49,10 +49,10 @@ export default function Hero() {
     <header className="lp-tile pt-[clamp(40px,7vw,88px)] pb-0 text-center">
       <div className="lp-wrap flex flex-col items-center">
         <Slogan />
-        <motion.p {...fadeUp(0.45)} className="lp-lead mt-5 max-w-[40ch]">
+        <motion.p {...fadeUp(0.25)} className="lp-lead mt-5 max-w-[40ch]">
           Arriendos cerca de tu universidad en Guayaquil, con el precio comparado con tu presupuesto y la ruta en bus hasta tu campus.
         </motion.p>
-        <motion.form {...fadeUp(0.58)} data-form="hero" className="lp-search mt-8">
+        <motion.form {...fadeUp(0.32)} data-form="hero" className="lp-search mt-8">
           <label className="lp-field">
             <span>Universidad</span>
             <select id="heroUni" defaultValue="espol">
@@ -67,13 +67,13 @@ export default function Hero() {
             <AnimatedIcon name="search" size={18} stroke={2.4} />Buscar arriendos
           </button>
         </motion.form>
-        <motion.p {...fadeUp(0.7)} className="mt-3 text-[12.5px] text-ink3">
+        <motion.p {...fadeUp(0.4)} className="mt-3 text-[12.5px] text-ink3">
           Proyecto independiente: no tiene relación ni respaldo de ninguna universidad.
         </motion.p>
       </div>
 
       <motion.div ref={stage} style={{ scale }} className="lp-stage"
-        initial={{ opacity: 0, y: 32 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease: EASE, delay: 0.3 }}>
+        initial={{ opacity: 0, y: 32 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.15 }}>
         <div id="heroMap" className="lp-map" />
         <motion.div style={{ y: chipY }} className="lp-chip right-4 top-4 sm:right-7 sm:top-7 flex-col items-start">
           <small className="text-[12px] font-semibold text-ink3">Arriendos cerca de ESPOL</small>

@@ -1,7 +1,8 @@
-/* Agentes inmobiliarios: precio claro y tres razones, en dos columnas. */
+/* Agentes inmobiliarios: texto con aire a la izquierda e ilustración animada a la derecha. */
 import { motion } from 'motion/react';
 import { CountingNumber } from '@animate-ui/react/primitives/texts/counting-number';
 import AnimatedIcon from '../components/AnimatedIcon.jsx';
+import AgentsArt from '../components/AgentsArt.jsx';
 import { rise } from '../motion.js';
 import { PLAN_PRICE } from '../data.js';
 
@@ -13,26 +14,27 @@ const POINTS = [
 
 export default function Agents() {
   return (
-    <section id="agentes" className="lp-tile-alt lp-pad">
-      <div className="lp-wrap grid items-center gap-10 md:grid-cols-[1.1fr_1fr] md:gap-16">
+    <section id="agentes" className="lp-tile-alt lp-pad" aria-labelledby="agentes-h">
+      <div className="lp-wrap grid items-center gap-14 md:grid-cols-[1fr_1.05fr] md:gap-20">
         <motion.div {...rise()}>
-          <h2 className="lp-h2 max-w-[16ch]">¿Tienes arriendos cerca de una universidad?</h2>
-          <p className="lp-lead mt-4">Muéstralos a estudiantes foráneos justo cuando están buscando.</p>
-          <p className="mt-6 text-[16px] text-ink2">
-            <b className="lp-num mr-1 text-[48px] text-head">$<CountingNumber number={PLAN_PRICE} inView inViewOnce /></b>al mes
-            <small className="mt-1 block text-[13.5px] text-ink3">Primer mes gratis. Se renueva solo y cancelas con un clic.</small>
-          </p>
-          <button className="lp-btn lp-btn-gold mt-6" data-act="agentSignup">
+          <h2 id="agentes-h" className="lp-h2 max-w-[16ch]">¿Tienes arriendos cerca de una universidad?</h2>
+          <p className="lp-lead mt-5 max-w-[42ch]">Muéstralos a estudiantes foráneos justo cuando están buscando.</p>
+          <ul className="lp-checks mt-8">
+            {POINTS.map((t, i) => (
+              <motion.li key={t} {...rise(0.1 + i * 0.07)}>
+                <span className="lp-check"><AnimatedIcon name="check" size={18} stroke={3} /></span>{t}
+              </motion.li>
+            ))}
+          </ul>
+          <div className="lp-price mt-10">
+            <b className="lp-num">$<CountingNumber number={PLAN_PRICE} inView inViewOnce /></b>
+            <span>al mes<small>Primer mes gratis. Se renueva solo y cancelas con un clic.</small></span>
+          </div>
+          <button type="button" className="lp-btn lp-btn-gold mt-8" data-act="agentSignup">
             Publicar mis arriendos<AnimatedIcon name="arrow" size={18} stroke={2.4} className="lp-arr" />
           </button>
         </motion.div>
-        <ul className="border-t border-line">
-          {POINTS.map((t, i) => (
-            <motion.li key={i} {...rise(i * 0.08)} className="flex items-start gap-3 border-b border-line py-5 text-[17px] leading-snug text-ink">
-              <span className="text-good"><AnimatedIcon name="check" size={24} stroke={2.6} /></span>{t}
-            </motion.li>
-          ))}
-        </ul>
+        <motion.div {...rise(0.12)}><AgentsArt /></motion.div>
       </div>
     </section>
   );

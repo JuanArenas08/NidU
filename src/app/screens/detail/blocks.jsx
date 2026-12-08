@@ -143,8 +143,8 @@ export function RouteBlock({ l }) {
     const u = G.UNIS[S.uni], d = G.km(l);
     const mid = G.routePath(l, S.uni);
     m.layer.innerHTML = G.uniMarkers(S.uni)
-      + `<div class="pin good" style="left:${l.x}px;top:${l.y}px;--c:var(--blue)"><div class="p"><span class="aico xs" data-ai="i-home"><svg class="ico ico-fb xs"><use href="#i-home"/></svg></span></div><div class="t"></div></div>`
-      + (d >= 0.9 ? `<div class="pin" style="left:${(mid.cx + l.x + u.x) / 3}px;top:${(mid.cy + l.y + u.y) / 3}px;--c:#fff"><div class="p dline"><span class="aico xs" data-ai="i-bus"><svg class="ico ico-fb xs"><use href="#i-bus"/></svg></span>${G.lineOf(l)}</div></div>` : '');
+      + `<div class="pin good" style="left:${l.x}px;top:${l.y}px;--c:var(--blue)"><div class="p"><nidu-ic class="aico xs" data-ai="i-home"><svg class="ico ico-fb xs"><use href="#i-home"/></svg></nidu-ic></div><div class="t"></div></div>`
+      + (d >= 0.9 ? `<div class="pin" style="left:${(mid.cx + l.x + u.x) / 3}px;top:${(mid.cy + l.y + u.y) / 3}px;--c:#fff"><div class="p dline"><nidu-ic class="aico xs" data-ai="i-bus"><svg class="ico ico-fb xs"><use href="#i-bus"/></svg></nidu-ic>${G.lineOf(l)}</div></div>` : '');
     G.drawRoute(m, l, S.uni);
     const fit = () => m.fit([[l.x, l.y], [u.x, u.y]], 60);
     requestAnimationFrame(fit);

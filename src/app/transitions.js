@@ -12,7 +12,9 @@ export const canTransition = () =>
   typeof document.startViewTransition === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const viewOn = () => document.querySelector('.view.on')?.dataset.view;
-const hashView = () => location.hash.slice(1) || 'inicio';
+/* Las anclas del inicio (#como, #beneficios…) son la misma pantalla: se desplaza sin transición. */
+const LANDING_ANCHORS = ['como', 'beneficios', 'agentes', 'cierre'];
+const hashView = () => { const h = location.hash.slice(1) || 'inicio'; return LANDING_ANCHORS.includes(h) ? 'inicio' : h; };
 const detailHero = () => document.querySelector('#detail .gal > div:first-child');
 const cardThumb = (id) => (id == null ? null : document.querySelector(`#explore .card[data-id="${id}"] .th`));
 

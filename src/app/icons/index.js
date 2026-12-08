@@ -8,6 +8,10 @@ import { ChevronRight } from './registry/chevron-right.tsx';
 import { Clock } from './registry/clock.tsx';
 import { Droplet } from './registry/droplet.tsx';
 import { Eye } from './registry/eye.tsx';
+import { EyeOff } from './registry/eye-off.tsx';
+import { CreditCard } from './registry/credit-card.tsx';
+import { CircleCheck } from './registry/circle-check.tsx';
+import { Upload } from './registry/upload.tsx';
 import { GraduationCap } from './registry/graduation-cap.tsx';
 import { Heart } from './registry/heart.tsx';
 import { House } from './registry/house.tsx';
@@ -51,4 +55,5 @@ export const ICONS = {
   'i-swap': ArrowLeftRight, 'i-clock': Clock, 'i-trend': TrendingUp, 'i-target': Target, 'i-users': Users,
   'i-building': Building, 'i-edit': Pencil, 'i-trash': Trash2, 'i-lock': Lock, 'i-mail': Mail,
   'i-sun': Sun, 'i-moon': Moon, 'i-wallet': Wallet, 'i-arrow': ArrowRight,
+  'i-eyeoff': EyeOff, 'i-card': CreditCard, 'i-ok': CircleCheck, 'i-upload': Upload,
 };
