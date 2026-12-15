@@ -82,7 +82,9 @@ NidU-web/
 ├─ SEGURIDAD.md            Informe de seguridad: hallazgos, arreglos y pruebas
 ├─ .env.example            Ejemplo de variables (el .env real no se sube)
 ├─ scripts/check-secrets.mjs  Revisa que no haya claves en el código (corre en cada publicación)
-├─ supabase/               Base de datos y reglas del servidor (schema.sql) y guía de configuración
+├─ supabase/               migrations/ (base de datos y reglas), functions/ (borrar cuenta, pagos, webhook, push), config.toml y guía
+├─ .github/workflows/      deploy.yml (publicar) y backup.yml (respaldo diario cifrado + prueba de restauración)
+├─ scripts/restore-check.sh  Restaura un respaldo y comprueba tablas y filas
 ├─ public/                 Se copia tal cual a dist/ (app sin compilar)
 │  ├─ config.js            Configuración pública: dirección del sitio, analítica y Supabase (sin secretos)
 │  ├─ boot/theme.js        Arranque: HTTPS, CSP, host oficial, antiiframe y tema
@@ -110,6 +112,10 @@ NidU-web/
    ├─ legacy.js            Acceso a los datos y ayudantes de public/js
    ├─ transitions.js       View Transitions: crossfade con desenfoque y elemento compartido
    ├─ security/            Antibots, límite de intentos, antispam (guard.js), archivos (files.js) y errores sin detalles
+   ├─ cloud/               Supabase: cliente, cuentas reales y sincronización (account.js), pagos y push (extras.js), anti doble envío (once.js)
+   ├─ net/network.js       Aviso sin conexión, tiempo máximo y reintento de peticiones, registro del service worker
+   ├─ geo/nearMe.js        «Cerca de mí» (ubicación solo al tocarlo, no se guarda)
+   ├─ share.js             «Copiar enlace» de un arriendo (#arriendo/ID)
    ├─ analytics.js         Analítica preparada: no mide nada hasta poner un ID y que la persona acepte
    ├─ IslandHost.jsx       Convierte los iconos y fondos del HTML antiguo en componentes React
    ├─ icons/               Iconos animados de Animate UI (registry/) y los propios (custom.jsx)
@@ -130,6 +136,18 @@ NidU-web/
    ├─ tutorial/            Tutorial del agente nuevo con el Step Player de Rare UI
    └─ app.css              Transiciones, tonos de acento y contraste
 ```
+
+### Cambios de la v26 (base de datos real y robustez)
+- **Cuentas reales con Supabase:** inicio de sesión de estudiantes y agentes con contraseña (hash bcrypt), registro con confirmación por correo, «¿Olvidaste tu contraseña?» con enlace que caduca, cierre automático tras 1 hora sin actividad. «Probar como…» sigue siendo local.
+- **Datos de la cuenta en el servidor** (`user_state`): favoritos, amigos, presupuesto… se sincronizan; en el dispositivo ya no quedan método de pago, teléfono ni aceptación legal. Si no hay internet, se suben al volver.
+- **Cada usuario solo ve lo suyo** (RLS probado con cuentas reales). **Borrar cuenta** elimina usuario, datos y archivos (función `delete-account`).
+- **Sin internet:** service worker (`public/sw.js`), aviso de conexión, peticiones con tiempo máximo y reintento.
+- **Anti doble envío:** `client_ref` único en la base de datos y botones bloqueados mientras se envía.
+- **Límites de peticiones** en la base de datos y en las funciones (`hit_rate`).
+- **«Cerca de mí»:** la ubicación se pide solo al tocarlo, una lectura aproximada que no se guarda. Cámara y micrófono bloqueados.
+- **Enlaces profundos:** `#arriendo/ID` abre ese arriendo; botón «Copiar enlace» en el detalle.
+- **Pagos con Stripe (modo prueba)** y **webhook** firmado e idempotente; **notificaciones push**; **respaldo diario cifrado** con prueba de restauración (`.github/workflows/backup.yml`).
+- **Migraciones:** `supabase/migrations/001…`, `002…` y tabla `schema_migrations`; los datos guardados en el navegador también llevan versión.
 
 ### Cambios de la v25 (seguridad y Google)
 Informe completo en [`SEGURIDAD.md`](SEGURIDAD.md).
@@ -372,6 +390,36 @@ enrutador. Para una acción nueva, añade un `data-act` al botón y su caso en
 
 ---
 
+## Puesta en marcha del servidor (Supabase)
+Ya hecho: proyecto creado, `001_base.sql` y `002_cuentas_pagos_push.sql` aplicadas, URL y clave publicable en `public/config.js`.
+
+**1. Correo (obligatorio para que los estudiantes confirmen su cuenta).** El correo de fábrica de Supabase solo llega a los miembros de tu organización.
+Crea una cuenta gratis en resend.com → API Keys → crea una → en Supabase: **Authentication → Emails → SMTP Settings** → activar:
+host `smtp.resend.com`, puerto `465`, usuario `resend`, contraseña = la API key, remitente `onboarding@resend.dev` (o tu dominio si lo verificas).
+
+**2. Funciones del servidor** (en tu computadora, dentro de la carpeta del proyecto):
+```bash
+npx supabase login
+npx supabase link --project-ref aeaosdmwtszudsroxndd
+npx supabase functions deploy delete-account
+npx supabase functions deploy push-test
+npx supabase functions deploy create-checkout
+npx supabase functions deploy stripe-webhook --no-verify-jwt
+```
+
+**3. Notificaciones push:** `npx web-push generate-vapid-keys`. Pega la **Public Key** en `public/config.js` (`push.vapidPublicKey`) y guarda ambas como secretos:
+`npx supabase secrets set VAPID_PUBLIC_KEY=... VAPID_PRIVATE_KEY=...` (la privada nunca va en el código).
+
+**4. Stripe (modo prueba):** crea la cuenta en stripe.com sin activar pagos reales. En **Developers → API keys** copia la *Secret key* de prueba (`sk_test_…`) y en **Developers → Webhooks** agrega el destino
+`https://aeaosdmwtszudsroxndd.supabase.co/functions/v1/stripe-webhook` con los eventos `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded` y `checkout.session.async_payment_failed`; copia su *Signing secret* (`whsec_…`). Luego:
+`npx supabase secrets set STRIPE_SECRET_KEY=sk_test_... STRIPE_WEBHOOK_SECRET=whsec_...` y en `public/config.js` pon `payments: { stripe: true }`. Tarjeta de prueba: 4242 4242 4242 4242.
+
+**5. Respaldos:** en GitHub → Settings → Secrets and variables → Actions crea `SUPABASE_DB_URL` (Supabase → Connect → *Session pooler*, con tu contraseña) y `BACKUP_PASSPHRASE` (una frase larga que guardes). Prueba en Actions → «Respaldo de la base de datos» → Run workflow. Para restaurar: descarga el archivo, descífralo con `openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in nidu-FECHA.dump.enc -out nidu.dump` y usa `pg_restore` (ver `scripts/restore-check.sh`).
+
+**6. Contraseñas:** Authentication → Sign In / Providers → Email → *Minimum password length* 8 y *Password requirements*: minúsculas, mayúsculas, números y símbolos.
+
+**Nuevas migraciones:** cada cambio de la base de datos va en un archivo nuevo `supabase/migrations/00N_nombre.sql` que se pega en SQL Editor (no hace falta guardar las consultas ahí: el repositorio es la copia).
+
 ## Seguridad
 - Qué hay y cómo se probó: [`SEGURIDAD.md`](SEGURIDAD.md).
 - En GitHub: **Settings → Pages → Enforce HTTPS** activado.
@@ -398,8 +446,8 @@ basta con Search Console y los datos estructurados que ya tiene la página.
 ## Limitaciones (es un prototipo)
 
 - Los arriendos, agentes y reseñas son **datos de ejemplo**.
-- La información se guarda **solo en el navegador** (`localStorage`); no hay
-  servidor ni base de datos compartida.
+- Las cuentas y sus datos se guardan en **Supabase**; los arriendos, agentes, chats y
+  opiniones siguen siendo de ejemplo en el navegador (siguiente paso: pasarlos a la base de datos).
 - El inicio de sesión universitario, la verificación por SMS y los pagos están
   **simulados** (no validan ni cobran nada real).
 - El mapa es **ilustrativo**, con avenidas y zonas de Guayaquil basadas en datos

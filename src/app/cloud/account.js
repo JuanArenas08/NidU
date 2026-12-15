@@ -1,0 +1,292 @@
+/* Cuentas reales con Supabase (v26).
+   La app de public/js sigue igual; este módulo reemplaza sus funciones de acceso por las reales:
+   - Inicio de sesión de estudiante (correo universitario) y de agente: contraseña verificada por Supabase (bcrypt).
+   - Registro: se crea la cuenta al terminar el perfil; si «Confirm email» está activo, hay que confirmar el correo.
+   - Los datos de la cuenta (favoritos, amigos, presupuesto…) se guardan en la tabla user_state y se sincronizan.
+   - En el dispositivo solo queda lo necesario: nada de método de pago, teléfono ni aceptación legal.
+   - La sesión se cierra sola tras 60 min sin actividad y al cerrar sesión en el servidor.
+   - «Probar como…» sigue siendo local (modo prueba): nunca toca la base de datos. */
+/* global S, store, go, toast, applySnap, userSnap, clearUserData, reAuth, pwValid, vfld, closeModal, wipeAccount,
+   UIDENT, UKEY, PLAN_FREE_DAYS, inDays, modal, mhead, esc, render */
+import { client, cloudOn, friendly } from './client.js';
+import { once } from './once.js';
+
+const SNAP_V = 1;            // formato de user_state.data
+const IDLE_MS = 60 * 60_000; // cierre por inactividad
+let sb = null;
+let uid = null;              // id de la cuenta con sesión real
+let pending = null;          // { email, password, role, name, uni } mientras se crea una cuenta nueva
+let pushTimer = 0;
+let lastPhone = null;
+
+const guard = () => window.niduGuard;
+/* Para otros módulos (pagos, push): cliente y cuenta con sesión real. */
+export const session = () => ({ sb, uid: real() ? uid : null });
+export async function reloadState() {
+  if (!sb || !uid) return;
+  const { data } = await sb.from('user_state').select('data, version').eq('user_id', uid).maybeSingle();
+  if (data?.data) { applySnap(migrateSnap(data.data, data.version)); store(); window.render?.(); }
+}
+const real = () => !!(uid && S.user && !S.preview);
+
+/* ---------- formato de los datos guardados (migraciones en el navegador) ---------- */
+export function migrateSnap(data = {}, version = 1) {
+  const d = { ...data };
+  // v1 es el formato actual. Cuando cambie, se agrega aquí: if (version < 2) { …; version = 2; }
+  if (!Array.isArray(d.fav)) d.fav = [];
+  if (!Array.isArray(d.friends)) d.friends = [];
+  return d;
+}
+
+/* ---------- datos en el dispositivo: solo lo mínimo ---------- */
+function scrubLocal() {
+  try {
+    const d = JSON.parse(localStorage.getItem('nidu') || 'null');
+    if (d) {
+      delete d.payMethod; delete d.accept;
+      if (d.user) d.user = { name: d.user.name, email: d.user.email, role: d.user.role, uni: d.user.uni };
+      localStorage.setItem('nidu', JSON.stringify(d));
+    }
+    if (S.user?.email) localStorage.removeItem(UKEY(S.user.email));
+  } catch (_) { /* almacenamiento bloqueado */ }
+}
+
+/* ---------- sincronizar ---------- */
+const dirty = (on) => { try { on ? localStorage.setItem('nidu-dirty', '1') : localStorage.removeItem('nidu-dirty'); } catch (_) {} };
+async function pushNow(snap = userSnap(), id = uid) {
+  clearTimeout(pushTimer);
+  if (!sb || !id) return;
+  if (!navigator.onLine) { dirty(true); return; }
+  const { error } = await sb.from('user_state').upsert({ user_id: id, data: snap, version: SNAP_V, updated_at: new Date().toISOString() });
+  dirty(!!error);
+  const ph = (S.user?.phone || '').replace(/\D/g, '');
+  if (!error && /^09\d{8}$/.test(ph) && ph !== lastPhone) {
+    const r = await sb.from('profiles').update({ phone: ph }).eq('id', id);
+    if (!r.error) lastPhone = ph;
+  }
+}
+const schedulePush = () => { clearTimeout(pushTimer); pushTimer = setTimeout(() => pushNow(), 1200); };
+
+async function loadAccount(user) {
+  const [p, st] = await Promise.all([
+    sb.from('profiles').select('full_name, role, uni, phone').eq('id', user.id).maybeSingle(),
+    sb.from('user_state').select('data, version').eq('user_id', user.id).maybeSingle(),
+  ]);
+  if (p.error || !p.data) throw p.error || new Error('sin perfil');
+  uid = user.id;
+  sessEmailSet(user.email);
+  clearUserData();
+  if (st.data?.data) applySnap(migrateSnap(st.data.data, st.data.version));
+  const pr = p.data;
+  lastPhone = pr.phone || null;
+  S.user = { name: pr.full_name, email: user.email, role: pr.role === 'agente' ? 'agente' : 'estudiante', uni: pr.uni || undefined, phone: pr.phone || undefined };
+  if (S.user.role === 'estudiante') { S.prof = true; if (pr.uni) S.uni = pr.uni; }
+  S.preview = false;
+  store();
+  return pr;
+}
+/* sessEmail es una variable de public/js/ui.js: evita que store() cargue datos locales de otra cuenta. */
+function sessEmailSet(v) { sessEmail = v; } // eslint-disable-line no-undef
+
+function localLogout(msg) {
+  uid = null; pending = null;
+  S.user = null; S.preview = false; sessEmailSet(null);
+  clearUserData(); store();
+  if (msg) toast(msg, 'info');
+  if (!['inicio', 'nosotros', 'privacidad', 'terminos', 'creditos', 'ingresar', 'registro'].includes(location.hash.slice(1).split('/')[0] || 'inicio')) go('inicio');
+}
+
+/* ---------- inicio de sesión y registro ---------- */
+async function signIn(email, password) {
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) return { error };
+  try { return { user: data.user, profile: await loadAccount(data.user) }; } catch (e) { return { error: e }; }
+}
+
+async function studentSso(btn) {
+  const m = document.querySelector('#ssoMail').value.trim();
+  const p = document.querySelector('#ssoPass').value;
+  const dom = UIDENT[authUni].e.split('@')[1]; // eslint-disable-line no-undef
+  const okMail = /^[^@\s]+@[^@\s]+$/.test(m) && new RegExp(`@${dom.replace(/[.]/g, '\\.')}$`, 'i').test(m);
+  if (![vfld('#ssoMail', okMail), vfld('#ssoPass', p.length > 0)].every(Boolean)) { toast('Revisa el correo y la contraseña'); return; }
+  const r = await signIn(m, p);
+  if (!r.error) {
+    guard()?.loginResult(true);
+    /* Cuenta creada sin universidad (por ejemplo desde el panel de Supabase): se toma la del correo. */
+    if (r.profile.role === 'estudiante' && !r.profile.uni && authUni) { // eslint-disable-line no-undef
+      await sb.from('profiles').update({ uni: authUni }).eq('id', uid); // eslint-disable-line no-undef
+      S.user.uni = authUni; S.uni = authUni; store(); // eslint-disable-line no-undef
+    }
+    if (r.profile.role === 'agente') { toast('Esta es una cuenta de agente: entra desde «Soy agente»', 'info'); }
+    toast(`Bienvenid@ de nuevo, ${S.user.name.split(' ')[0]}`); go(S.user.role === 'agente' ? 'agente' : window.niduDeep && S.sel ? 'arriendo' : 'explorar');
+    return;
+  }
+  const msg = String(r.error.message || '').toLowerCase();
+  if (msg.includes('not confirmed')) { toast(friendly(r.error), 'info'); return; }
+  if (!msg.includes('invalid login')) { toast(friendly(r.error), 'error'); return; }
+  guard()?.loginResult(false);
+  if (!pwValid(p)) { toast('Correo o contraseña incorrectos. Si eres nuevo, tu contraseña necesita 8 caracteres con mayúscula, minúscula, número y símbolo.', 'error'); return; }
+  /* No sabemos si es una cuenta nueva o una contraseña mal escrita: se ofrece completar el perfil. */
+  pending = { email: m, password: p, role: 'estudiante', uni: authUni }; // eslint-disable-line no-undef
+  S.authMail = m; S.prof = false; sstep = 'setup'; // eslint-disable-line no-undef
+  reAuth();
+  toast('Si ya tienes cuenta, la contraseña no coincide. Si eres nuevo, completa tu perfil para crearla.', 'info');
+  btn?.blur();
+}
+
+async function agentLogin() {
+  const m = document.querySelector('#lgMail').value.trim();
+  const p = document.querySelector('#lgPass').value;
+  if (![vfld('#lgMail', /^\S+@\S+\.\S+$/.test(m)), vfld('#lgPass', p.length > 0)].every(Boolean)) return;
+  const r = await signIn(m, p);
+  if (r.error) {
+    const msg = String(r.error.message || '').toLowerCase();
+    if (msg.includes('invalid login')) guard()?.loginResult(false);
+    toast(friendly(r.error), 'error');
+    return;
+  }
+  guard()?.loginResult(true);
+  if (r.profile.role !== 'agente') { toast('Esta cuenta es de estudiante: entra con tu universidad', 'info'); go('explorar'); return; }
+  if (!S.subRenew && !S.subUntil) { S.subscribed = true; S.subRenew = inDays(PLAN_FREE_DAYS).toISOString(); store(); }
+  toast('Sesión iniciada'); go('agente');
+}
+
+/* Se llama cuando public/js terminó de crear la cuenta en el navegador (S.user ya existe). */
+async function finishSignUp() {
+  const c = pending; pending = null;
+  const { data, error } = await sb.auth.signUp({
+    email: c.email, password: c.password,
+    options: { emailRedirectTo: window.NIDU_CONFIG?.siteUrl || location.href.split('#')[0], data: { full_name: S.user.name, role: c.role, uni: c.uni || null } },
+  });
+  if (error) { toast(friendly(error), 'error'); localLogout(); go(c.role === 'agente' ? 'registro' : 'ingresar'); return; }
+  if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+    toast('Ese correo ya tiene una cuenta. Inicia sesión con tu contraseña.', 'error'); localLogout(); go('ingresar'); return;
+  }
+  if (data.session) { uid = data.user.id; await pushNow(); return; }
+  /* Falta confirmar el correo: la cuenta queda creada y los datos se suben al entrar por el enlace. */
+  try { localStorage.setItem('nidu-signup-snap', JSON.stringify({ email: c.email, snap: userSnap() })); } catch (_) {}
+  localLogout();
+  modal(`${mhead('Confirma tu correo')}<div class="mb"><p>Te enviamos un enlace a <b>${esc(c.email)}</b>. Ábrelo para activar tu cuenta; el enlace caduca en 1 hora.</p></div><div class="mf"><button class="btn pri" data-act="close">Entendido</button></div>`);
+}
+
+/* ---------- recuperar contraseña ---------- */
+async function forgot(email) {
+  if (!/^\S+@\S+\.\S+$/.test(email)) { toast('Escribe tu correo arriba para enviarte el enlace'); return; }
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.NIDU_CONFIG?.siteUrl || location.href.split('#')[0] });
+  /* Mismo mensaje exista o no la cuenta: así nadie puede averiguar qué correos están registrados. */
+  toast(error && !navigator.onLine ? friendly(error) : 'Si el correo tiene cuenta, te llegará un enlace para cambiar la contraseña (caduca en 1 hora).', 'info');
+}
+function newPasswordModal() {
+  modal(`<form data-form="newpw">${mhead('Nueva contraseña')}<div class="mb"><div class="fld"><label for="npPass">Contraseña nueva</label><input id="npPass" type="password" autocomplete="new-password" required></div><p class="hint">Mínimo 8 caracteres, con mayúscula, minúscula, número y símbolo.</p></div><div class="mf"><button class="btn pri" type="submit">Guardar</button></div></form>`);
+}
+function addForgotLinks() {
+  for (const id of ['#lgPass', '#ssoPass']) {
+    const f = document.querySelector(id)?.closest('.fld');
+    if (f && !f.parentElement.querySelector('.forgot')) {
+      f.insertAdjacentHTML('afterend', `<button type="button" class="forgot linkbtn" data-forgot="${id === '#lgPass' ? '#lgMail' : '#ssoMail'}">¿Olvidaste tu contraseña?</button>`);
+    }
+  }
+}
+
+/* ---------- eliminar cuenta ---------- */
+async function deleteAccount() {
+  const { error } = await sb.functions.invoke('delete-account', { method: 'POST' });
+  if (error) { toast('No pudimos eliminar tu cuenta en el servidor. Revisa tu conexión e inténtalo de nuevo.', 'error'); return; }
+  wipeAccount(); closeModal();
+  await sb.auth.signOut({ scope: 'local' });
+  uid = null;
+  toast('Tu cuenta y todos tus datos fueron eliminados'); go('inicio');
+}
+
+/* ---------- inactividad ---------- */
+let idleTimer = 0; let lastPoke = 0;
+function poke() {
+  const now = Date.now();
+  if (now - lastPoke < 30_000) return; // como mucho 1 vez cada 30 s: casi sin consumo de batería
+  lastPoke = now;
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(async () => {
+    if (!real()) return;
+    await pushNow(); await sb.auth.signOut({ scope: 'local' });
+    localLogout('Por seguridad cerramos tu sesión tras 1 hora sin actividad');
+  }, IDLE_MS);
+}
+
+export async function installCloud() {
+  if (!cloudOn) return;
+  window.niduCloud = { on: true };
+  sb = await client();
+
+  /* Reemplazar el acceso simulado por el real (las funciones de public/js son globales). */
+  window.submitSso = () => once('sso', () => studentSso(document.querySelector('[data-form=sso] [type=submit]')));
+  window.submitLogin = () => once('login', agentLogin);
+  const origStore = window.store;
+  window.store = function storeCloud() {
+    origStore();
+    if (S.preview || !S.user) return;
+    if (pending && S.user.email?.toLowerCase() === pending.email.toLowerCase() && !uid) { once('signup', finishSignUp); return; }
+    if (uid) { scrubLocal(); schedulePush(); }
+  };
+
+  /* El agente escribe su contraseña en el registro: se guarda solo en memoria hasta crear la cuenta. */
+  window.addEventListener('submit', (e) => {
+    const f = e.target;
+    if (f?.dataset?.form === 'reg' && document.querySelector('#rgPass')) {
+      pending = { email: document.querySelector('#rgMail').value.trim(), password: document.querySelector('#rgPass').value, role: 'agente' };
+    }
+    if (f?.dataset?.form === 'newpw') {
+      e.preventDefault(); e.stopImmediatePropagation();
+      const v = document.querySelector('#npPass').value;
+      if (!pwValid(v)) { vfld('#npPass', false); toast('La contraseña no cumple los requisitos'); return; }
+      once('newpw', async () => {
+        const { error } = await sb.auth.updateUser({ password: v });
+        if (error) { toast(friendly(error), 'error'); return; }
+        closeModal(); toast('Contraseña actualizada');
+      });
+    }
+  });
+
+  window.addEventListener('click', (e) => {
+    const t = e.target.closest?.('[data-forgot], [data-act]');
+    if (!t) return;
+    if (t.dataset.forgot) { once('forgot', () => forgot(document.querySelector(t.dataset.forgot)?.value.trim() || '')); return; }
+    const act = t.dataset.act;
+    if (act === 'logout' && uid) {
+      const snap = userSnap(); const id = uid; uid = null; // el cierre local lo hace public/js
+      pushNow(snap, id).finally(() => sb.auth.signOut({ scope: 'local' }));
+    }
+    if (act === 'delAcct2' && uid) { e.preventDefault(); e.stopImmediatePropagation(); once('delete', deleteAccount); }
+  }, true);
+
+  new MutationObserver(addForgotLinks).observe(document.body, { childList: true, subtree: true });
+
+  sb.auth.onAuthStateChange((ev, session) => {
+    if (ev === 'PASSWORD_RECOVERY') setTimeout(newPasswordModal, 300);
+    if (ev === 'SIGNED_OUT' && uid) localLogout('Tu sesión terminó. Vuelve a iniciar sesión.');
+    if (ev === 'SIGNED_IN' && session && !uid) setTimeout(() => restore(session), 0);
+  });
+
+  ['pointerdown', 'keydown'].forEach((t) => window.addEventListener(t, poke, { passive: true }));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && uid) pushNow(); });
+  window.addEventListener('online', () => { let d = false; try { d = !!localStorage.getItem('nidu-dirty'); } catch (_) {} if (d && uid) pushNow(); });
+  poke();
+
+  const { data } = await sb.auth.getSession();
+  if (data.session) await restore(data.session);
+  else if (S.user && !S.preview) localLogout('Inicia sesión de nuevo para usar tu cuenta.');
+}
+
+/* Sesión existente (recarga, enlace de confirmación): cargar la cuenta; si había cambios sin subir, se suben primero. */
+async function restore(session) {
+  if (uid) return;
+  let localDirty = false; let signupSnap = null;
+  try {
+    localDirty = !!localStorage.getItem('nidu-dirty') && S.user?.email === session.user.email;
+    signupSnap = JSON.parse(localStorage.getItem('nidu-signup-snap') || 'null');
+  } catch (_) {}
+  const keep = localDirty ? userSnap() : null;
+  try { await loadAccount(session.user); } catch (e) { toast(friendly(e), 'error'); return; }
+  if (signupSnap && signupSnap.email === session.user.email) { applySnap(migrateSnap(signupSnap.snap)); try { localStorage.removeItem('nidu-signup-snap'); } catch (_) {} await pushNow(); }
+  else if (keep) { applySnap(keep); await pushNow(); }
+  store(); window.render?.();
+}

@@ -32,6 +32,12 @@ import { installGuard } from './security/guard.js';
 import { installAnalytics } from './analytics.js';
 import { installFileGuard } from './security/files.js';
 import { installErrorShield } from './security/errors.js';
+import { installCloud } from './cloud/account.js';
+import { installExtras } from './cloud/extras.js';
+import { installDoubleClickGuard } from './cloud/once.js';
+import { installNetwork } from './net/network.js';
+import { installNearMe } from './geo/nearMe.js';
+import { installShare } from './share.js';
 import ErrorBoundary from './security/ErrorBoundary.jsx';
 import './security/security.css';
 import { transitionTo, installTabCrossfade, trackCards } from './transitions.js';
@@ -42,6 +48,10 @@ const withMotion = (node) => <ErrorBoundary><MotionConfig reducedMotion="user">{
 installErrorShield();
 installGuard();
 installFileGuard();
+installDoubleClickGuard();
+installNetwork();
+installNearMe();
+installShare();
 installAnalytics();
 
 /* 1. Iconos animados y fondos para las pantallas que aún no están en React. */
@@ -156,6 +166,8 @@ installLandingMenu();
 installToasts();
 installResub();
 installPayMethod();
+/* Cuentas reales (Supabase): reemplaza el acceso simulado y sincroniza los datos de la cuenta. */
+installCloud().then(installExtras);
 const toastEl = document.createElement('div');
 toastEl.id = 'toastHost';
 document.body.append(toastEl);

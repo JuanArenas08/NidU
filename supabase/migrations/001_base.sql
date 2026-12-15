@@ -163,6 +163,20 @@ create trigger trg_rl_reports before insert on public.reports for each row execu
 drop trigger if exists trg_rl_listings on public.listings;
 create trigger trg_rl_listings before insert on public.listings for each row execute function public.rate_limit('5','agent_id');
 
+-- ---------- Permisos de la API (mínimos; RLS decide qué filas) ----------
+-- Visitante sin sesión: solo leer arriendos y opiniones.
+grant usage on schema public to anon, authenticated;
+grant select on public.listings, public.reviews to anon;
+-- Con sesión: lo necesario por tabla. security_events no se toca desde la web.
+grant select, insert, update, delete on public.profiles, public.listings, public.favorites, public.visits,
+  public.payment_methods to authenticated;
+grant select, insert on public.messages, public.reports to authenticated;
+grant select, insert, delete on public.reviews to authenticated;
+grant update on public.reports to authenticated;
+grant select on public.security_events to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
+
 -- ---------- Row Level Security ----------
 alter table public.profiles        enable row level security;
 alter table public.listings        enable row level security;

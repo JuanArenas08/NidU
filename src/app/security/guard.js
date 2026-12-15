@@ -58,11 +58,10 @@ const textOf = (root) => [...root.querySelectorAll('textarea, input[type=text]:n
 /* ---------- límite de intentos ---------- */
 function lockLeft() { const g = read(); return g.lockUntil && g.lockUntil > Date.now() ? Math.ceil((g.lockUntil - Date.now()) / 1000) : 0; }
 function fmt(s) { return s >= 60 ? `${Math.ceil(s / 60)} min` : `${s} s`; }
-function afterLogin() {
-  /* El envío de public/js corre justo después: si entró, se borra el contador; si no, suma un intento fallido. */
-  setTimeout(() => {
+/* Resultado de un intento de inicio de sesión: si entró, se borra el contador; si no, suma un intento fallido. */
+export function loginResult(ok) {
     const g = read();
-    if (G.S.user) { write({ locks: g.locks || 0 }); return; }
+    if (ok) { write({ locks: g.locks || 0 }); return; }
     const tries = (g.tries || 0) + 1;
     if (tries >= MAX_TRIES) {
       const locks = (g.locks || 0) + 1;
@@ -73,7 +72,12 @@ function afterLogin() {
       write({ ...g, tries });
       if (tries >= 3) toast(`Te quedan ${MAX_TRIES - tries} intentos antes de un bloqueo temporal`, 'warning');
     }
-  }, 60);
+}
+function afterLogin() {
+  /* Con Supabase, el resultado llega por loginResult() cuando responde el servidor. Sin él (modo local),
+     el envío de public/js corre justo después y basta con mirar si hay usuario. */
+  if (window.niduCloud?.on) return;
+  setTimeout(() => loginResult(!!G.S.user), 60);
 }
 
 export function installGuard() {
@@ -116,5 +120,5 @@ export function installGuard() {
     if (blocked) { e.preventDefault(); e.stopImmediatePropagation(); toast(why || 'Demasiados envíos seguidos. Espera un minuto', 'warning'); }
   }, true);
 
-  window.niduGuard = { canSend, spamReason };
+  window.niduGuard = { canSend, spamReason, loginResult, lockLeft };
 }

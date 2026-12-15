@@ -1,12 +1,14 @@
 // Revisa que no se suban claves al repositorio. Uso: node scripts/check-secrets.mjs
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
-const ROOTS = ['src', 'public', 'index.html', 'vite.config.js'];
-const EXT = new Set(['.js', '.jsx', '.mjs', '.html', '.css', '.json', '.webmanifest', '.txt', '.xml']);
+const ROOTS = ['src', 'public', 'supabase', 'scripts', '.github', 'index.html', 'vite.config.js'];
+const EXT = new Set(['.js', '.jsx', '.mjs', '.ts', '.sql', '.toml', '.yml', '.sh', '.html', '.css', '.json', '.webmanifest', '.txt', '.xml']);
 const RULES = [
   ['Clave de Google', /AIza[0-9A-Za-z_-]{35}/],
   ['Clave de Stripe', /\b(sk|rk)_(live|test)_[0-9A-Za-z]{16,}/],
   ['Token de GitHub', /\bgh[pousr]_[0-9A-Za-z]{30,}/],
+  ['Clave secreta de Supabase', /\bsb_secret_[0-9A-Za-z_-]{10,}/],
+  ['Secreto de webhook de Stripe', /\bwhsec_[0-9A-Za-z]{16,}/],
   ['Clave de AWS', /\bAKIA[0-9A-Z]{16}\b/],
   ['Clave privada', /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
   ['Token JWT', /\beyJ[0-9A-Za-z_-]{10,}\.[0-9A-Za-z_-]{10,}\.[0-9A-Za-z_-]{10,}/],

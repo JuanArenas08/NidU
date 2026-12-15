@@ -1,0 +1,14 @@
+# Configuración de las funciones de NidU para la CLI de Supabase (supabase functions deploy).
+project_id = "aeaosdmwtszudsroxndd"
+
+[functions.stripe-webhook]
+verify_jwt = false   # Stripe no manda sesión de usuario: la seguridad es la firma del aviso
+
+[functions.delete-account]
+verify_jwt = true
+
+[functions.create-checkout]
+verify_jwt = true
+
+[functions.push-test]
+verify_jwt = true

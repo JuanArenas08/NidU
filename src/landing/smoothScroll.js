@@ -29,6 +29,7 @@ function stop() {
 
 export function startSmoothScroll() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (navigator.connection?.saveData) return; /* «Ahorro de datos» del teléfono: sin animación de scroll (menos batería) */
   const sync = () => (onLanding() ? start() : stop());
   addEventListener('hashchange', sync);
   sync();

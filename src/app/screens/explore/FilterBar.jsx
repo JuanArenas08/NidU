@@ -16,6 +16,7 @@ export default function FilterBar() {
   const chips = [
     { act: 'filters', on: !!fc, tone: 'blue', icon: 'i-sliders', label: `Filtros${fc ? ` · ${fc}` : ''}` },
     { act: 'qSafe', on: F.safe >= 4, tone: 'good', icon: 'i-shield', label: 'Seguridad alta (est.)' },
+    { act: 'qNear', on: F.sort === 'yo', tone: 'blue', icon: 'i-pin', label: 'Cerca de mí' },
     { act: 'qCheap', on: F.sort === 'precio', tone: 'gold', icon: 'i-trend', label: 'Más económico' },
     { act: 'qBudget', on: F.max <= S.budget, tone: 'good', icon: 'i-tag', label: `Hasta $${S.budget}` },
     ...Object.keys(TYPES).slice(0, 3).map((t) => ({ act: 'qType', data: { t }, on: F.types.has(t), tone: 'blue', icon: TYPES[t], label: t })),

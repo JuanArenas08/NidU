@@ -10,5 +10,12 @@
 window.NIDU_CONFIG = {
   siteUrl: 'https://juanarenas08.github.io/NidU/',
   analytics: { provider: '', id: '' },
-  supabase: { url: '', anonKey: '' },
+  supabase: {
+    url: 'https://aeaosdmwtszudsroxndd.supabase.co',
+    anonKey: 'sb_publishable_gGQbrZp6G1AR4QXvLvcoWg_BfqH5CYM', // clave publicable: pública a propósito
+  },
+  // Pagos con Stripe en modo prueba: true cuando las funciones create-checkout y stripe-webhook estén publicadas.
+  payments: { stripe: false },
+  // Notificaciones push: clave PÚBLICA VAPID (la privada va solo en los secretos de Supabase).
+  push: { vapidPublicKey: '' },
 };

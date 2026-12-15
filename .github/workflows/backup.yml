@@ -1,0 +1,54 @@
+# Respaldo diario de la base de datos de NidU (Supabase) + prueba de que se puede restaurar.
+# Secretos necesarios (GitHub → Settings → Secrets and variables → Actions):
+#   SUPABASE_DB_URL     cadena de conexión «Session pooler» de Supabase (incluye la contraseña de la base de datos)
+#   BACKUP_PASSPHRASE   frase larga para cifrar el respaldo (guárdala también en tu gestor de contraseñas)
+# El repositorio es público: por eso el archivo se sube CIFRADO (AES-256). Sin la frase no se puede leer.
+name: Respaldo de la base de datos
+on:
+  schedule:
+    - cron: '17 7 * * *'   # todos los días, 02:17 en Ecuador
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      pg:
+        image: postgres:17
+        env: { POSTGRES_PASSWORD: prueba }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar cliente de PostgreSQL 17
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+      - name: Respaldar (esquema public y datos)
+        env: { DB: '${{ secrets.SUPABASE_DB_URL }}' }
+        run: |
+          B=/usr/lib/postgresql/17/bin
+          $B/pg_dump "$DB" --schema=public --no-owner --no-privileges -Fc -f nidu.dump
+          # Cuentas (correos y contraseñas ya con hash): solo datos, para recrear los usuarios si hiciera falta.
+          $B/pg_dump "$DB" --data-only -t auth.users -t auth.identities -Fc -f nidu-auth.dump
+          ls -la nidu*.dump
+      - name: Prueba de restauración en una base vacía
+        env: { PGPASSWORD: prueba }
+        run: bash scripts/restore-check.sh nidu.dump "postgresql://postgres@localhost:5432/postgres"
+      - name: Cifrar
+        env: { PASS: '${{ secrets.BACKUP_PASSPHRASE }}' }
+        run: |
+          D=$(date -u +%F)
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in nidu.dump -out "nidu-$D.dump.enc" -pass env:PASS
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in nidu-auth.dump -out "nidu-auth-$D.dump.enc" -pass env:PASS
+          rm nidu.dump nidu-auth.dump
+      - uses: actions/upload-artifact@v4
+        with:
+          name: respaldo-nidu
+          path: nidu*.dump.enc
+          retention-days: 14

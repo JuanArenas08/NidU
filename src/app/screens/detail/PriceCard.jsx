@@ -17,7 +17,10 @@ export function PriceCard({ l }) {
     <aside className="sticky">
       <div className="pcard">
         <div className="pc-top"><span className="price">${l.price}<small>/mes</small></span>
-          <button type="button" className={`iconbtn fav ${fav ? 'on' : ''}`} data-act="fav" data-id={l.id} aria-label="Guardar en favoritos" aria-pressed={fav}><Icon name="i-heart" /></button>
+          <span className="pc-acts">
+            <button type="button" className="iconbtn" data-act="copyLink" data-id={l.id} aria-label="Copiar enlace de este arriendo" title="Copiar enlace"><Icon name="i-link" /></button>
+            <button type="button" className={`iconbtn fav ${fav ? 'on' : ''}`} data-act="fav" data-id={l.id} aria-label="Guardar en favoritos" aria-pressed={fav}><Icon name="i-heart" /></button>
+          </span>
         </div>
         <div className="pfx">
           <div className="r"><div className="h"><span>Para tu bolsillo</span><span className={`badge ${f.k}`}>{f.s}</span></div>

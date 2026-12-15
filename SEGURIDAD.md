@@ -1,4 +1,31 @@
-# Informe de seguridad de NidU (v25, 2026-12-08)
+# Informe de seguridad de NidU
+
+## v26 (2026-12-15): base de datos real
+
+| # | Revisión | Resultado | Arreglo o estado | Prueba |
+|---|---|---|---|---|
+| 1 | Conexión inestable | Peticiones sin tiempo máximo; sin conexión la app no abría | Tiempo máximo de 12 s, un reintento en lecturas, aviso de conexión, service worker, cambios pendientes se suben al volver | ✓ abre y navega sin internet; 0,3 s con red lenta |
+| 2 | Permisos de cámara, micrófono y ubicación | No se usaban | Cámara y micrófono bloqueados (`Permissions-Policy`); ubicación solo al tocar «Cerca de mí», sin guardar | ✓ |
+| 3 | Fugas de memoria | Ninguna | — | ✓ 17 vueltas por todas las pantallas: memoria, nodos y escuchadores estables |
+| 4 | Claves en el frontend | Solo la clave publicable (pública a propósito) | Revisión automática ampliada a `sb_secret_`, `whsec_`, funciones, SQL y workflows | ✓ 153 archivos |
+| 5 | Eliminar cuenta y sus datos | Solo se borraba del navegador | Función `delete-account`: archivos + usuario; la base de datos borra en cascada | ✓ en PostgreSQL; ✓ sin función publicada no borra nada |
+| 6 | Batería | Animación de scroll permanente en la portada | Se apaga con «Ahorro de datos» y movimiento reducido; ubicación de una sola lectura; temporizador de inactividad que se reinicia como mucho cada 30 s | ✓ |
+| 7 | Políticas RLS | Correctas | Permisos mínimos por tabla (sin acceso automático) | ✓ 13 casos en PostgreSQL + cuentas reales |
+| 8 | Notificaciones push | No existían | Suscripción solo al tocar el botón, envío desde el servidor, suscripciones vencidas se borran | Pendiente de publicar la función y las claves VAPID |
+| 9 | Sesiones | Sin servidor | Token de 1 h con rotación, PKCE en enlaces, cierre tras 1 h sin actividad, cierre local al terminar la sesión | ✓ recargar restaura; cerrar sesión borra el token |
+| 10 | Inyección SQL y XSS | Ninguna | — | ✓ Supabase y su firewall rechazan inyecciones; código en títulos y nombres no se ejecuta |
+| 11 | Navegación | Correcta | — | ✓ 17 pantallas × 2 roles, atrás y adelante |
+| 12 | Datos sensibles en el dispositivo | Método de pago, teléfono y aceptación quedaban en el navegador | Con cuenta real solo queda nombre, correo, rol y universidad | ✓ |
+| 13 | Un usuario ve datos de otro | No | — | ✓ con cuentas reales: no ve perfiles ni datos ajenos, no escribe a nombre de otro, no se hace admin, un estudiante no publica |
+| 14 | Enlaces profundos | Solo pantallas | `#arriendo/ID` y «Copiar enlace»; sin sesión pide entrar | ✓ |
+| 15 | Doble envío | Posible | `client_ref` único + botones bloqueados + doble clic ignorado en acciones de envío y pago | ✓ el mismo arriendo enviado 2 veces queda 1 |
+| 16 | Límites de peticiones | Solo en inserciones | `hit_rate` para funciones (borrar cuenta 3/h, pago 5/10 min, prueba push 3/h) | ✓ |
+| 17 | Actualización y migración de datos | No había | Migraciones numeradas + `schema_migrations`; datos del navegador con versión (`migrateSnap`) | ✓ se corrieron dos veces sin errores |
+| 18 | Pagos y webhooks | Simulados | Stripe Checkout (precio del servidor), webhook con firma verificada e idempotente | Revisado el tipado; prueba real pendiente de claves de Stripe |
+| 19 | Compatibilidad | — | Navegadores de 2023 en adelante (Chrome/Edge 111, Safari 16.4, Firefox 113). Push en iPhone solo con la web instalada en la pantalla de inicio | Probado en Chromium; probar en tu celular |
+| 20 | Copias de seguridad | No había | Respaldo diario cifrado (AES-256) en GitHub Actions + prueba de restauración en cada respaldo | ✓ cifrar, descifrar y restaurar en local |
+
+## v25 (2026-12-08)
 
 Alcance: la web publicada en GitHub Pages (`juanarenas08.github.io/NidU/`), su código, sus dependencias, el
 historial de git del repositorio `JuanArenas08/NidU` y la base de datos preparada para Supabase (`supabase/`).

@@ -12,3 +12,11 @@
 .nf h1 { color: var(--head); font-size: 26px; margin: 4px 0; }
 .nf p { color: var(--ink2); margin: 0 0 14px; }
 .nf-a { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+/* v26: «¿Olvidaste tu contraseña?» y botones ocupados */
+.forgot.linkbtn { display: inline-block; margin: -4px 0 10px; padding: 6px 0; min-height: 32px; background: none; border: 0; color: var(--blue, #0469E6); font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+[aria-busy='true'] { cursor: progress; opacity: 0.7; }
+
+/* v26: aviso sin conexión */
+.netbar { display: none; position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 74px); transform: translateX(-50%); z-index: 9000; max-width: min(560px, calc(100vw - 32px)); padding: 10px 16px; border-radius: 12px; background: var(--navy, #07275C); color: #fff; font-size: 0.875rem; line-height: 1.4; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+html.offline .netbar { display: block; }

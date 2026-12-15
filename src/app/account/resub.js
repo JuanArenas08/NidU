@@ -2,6 +2,7 @@
    Paso 1: resumen del plan, elegir el método de pago registrado o uno nuevo, y aceptar la renovación.
    Paso 2 (solo si es nuevo): datos de la tarjeta. Paso final: resumen y deslizar para pagar (Slide Commit de React Bits).
    Reemplaza window.reSubModal de public/js/ui.js; el formato de la tarjeta lo pone src/app/forms/card.js. */
+import { stripeOn, checkout } from '../cloud/extras.js';
 /* global S, PLAN_PRICE, PLAN_FREE_DAYS, inDays, fmtDate, modal, mhead, closeModal, ic, esc, store, renderAgent, toast, vfld */
 
 const pmLabel = (pm) => `${esc(pm.brand)} terminada en ${esc(pm.last4)}`;
@@ -64,12 +65,15 @@ function confirmPay(pm) {
   const rd = fmtDate(inDays(PLAN_FREE_DAYS));
   modal(`${mhead('Confirma tu suscripción')}<div class="mb rs">
     <div class="tenant"><div class="tgrid"><div><small>Plan</small><b>Plan Agente</b></div><div><small>Precio</small><b>$${PLAN_PRICE}.00 al mes</b></div>
-    <div><small>Primer cobro</small><b>${rd}</b></div><div><small>Método de pago</small><b>${esc(pm.brand)} •••• ${esc(pm.last4)}</b></div></div></div>
-    <div class="rs-slide"><div data-island="slide" data-act-target="rsCommit" data-label="Desliza para reactivar" data-done="Plan reactivado"></div><button type="button" hidden tabindex="-1" data-act="rsCommit" id="rsCommit">Reactivar</button></div>
-    <p class="mini">Prototipo: no se cobra nada de verdad.</p>
+    <div><small>Primer cobro</small><b>${stripeOn() ? 'Hoy' : rd}</b></div><div><small>Método de pago</small><b>${stripeOn() ? 'Tarjeta, en la página segura de Stripe' : `${esc(pm.brand)} •••• ${esc(pm.last4)}`}</b></div></div></div>
+    ${stripeOn() ? `<button type="button" class="btn pri rs-stripe" id="rsStripe">Pagar $${PLAN_PRICE}.00 con Stripe</button>
+    <p class="mini">Modo prueba de Stripe: usa la tarjeta 4242 4242 4242 4242, cualquier fecha futura y cualquier CVC. No se cobra dinero real.</p>`
+    : `<div class="rs-slide"><div data-island="slide" data-act-target="rsCommit" data-label="Desliza para reactivar" data-done="Plan reactivado"></div><button type="button" hidden tabindex="-1" data-act="rsCommit" id="rsCommit">Reactivar</button></div>
+    <p class="mini">Prototipo: no se cobra nada de verdad.</p>`}
   </div><div class="mf"><button class="btn ghost" id="rsBack2">Volver</button></div>`);
-  document.getElementById('rsBack2').addEventListener('click', () => stepOne(pm === S.payMethod ? 'saved' : 'new'));
-  document.getElementById('rsCommit').addEventListener('click', () => activate(pm));
+  document.getElementById('rsBack2').addEventListener('click', () => (stripeOn() ? closeModal() : stepOne(pm === S.payMethod ? 'saved' : 'new')));
+  document.getElementById('rsCommit')?.addEventListener('click', () => activate(pm));
+  document.getElementById('rsStripe')?.addEventListener('click', () => checkout('suscripcion'));
 }
 
 function activate(pm) {
@@ -80,4 +84,5 @@ function activate(pm) {
   if (location.hash === '#agente') renderAgent();
 }
 
-export function installResub() { window.reSubModal = () => stepOne(); }
+/* Con Stripe la tarjeta se escribe en su página: se va directo al resumen. */
+export function installResub() { window.reSubModal = () => (stripeOn() ? confirmPay(S.payMethod || {}) : stepOne()); }
