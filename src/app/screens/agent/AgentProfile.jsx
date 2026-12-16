@@ -10,12 +10,13 @@ function selfAgent() {
   return {
     n, col: '#0469E6', v: S.verif === 'ok', ph: S.user?.phone || '—', email: S.user?.email || '',
     agency: 'Agente independiente', joined: 'este mes', bio: 'Agente en NidU.',
-    lic: S.verif === 'ok' ? 'Revisado (simulación del prototipo)' : S.verif === 'pend' ? 'Sin verificar' : 'En revisión',
+    lic: S.verif === 'ok' ? 'Verificado (simulación del prototipo)' : S.verif === 'rev' ? 'En revisión' : 'Sin documento',
   };
 }
 
 export function AgentProfile({ agentKey }) {
   const A = agentKey === 'me' ? selfAgent() : G.AGENTS[agentKey];
+  const own = G.S.user?.role === 'agente' && agentKey === G.selfKey(); // es mi propio perfil
   const ls = G.agentListings(agentKey);
   const occ = ls.filter((l) => l.rented).length;
   const revs = G.agentReviews(agentKey);
@@ -23,10 +24,11 @@ export function AgentProfile({ agentKey }) {
   return (
     <motion.section className="blk ag-prof" {...rise(1)} aria-labelledby="agProfName">
       <div className="sx-row ag-prof-h">
-        <Avatar name={A.n} col={A.col} size={64} src={agentKey === 'me' ? G.S.user?.avatar : undefined} />
+        <Avatar name={A.n} col={A.col} size={64} src={own ? G.S.user?.avatar : undefined} />
         <div className="sx-grow">
           <div className="sx-hero-name"><h2 id="agProfName">{A.n}</h2>
-            {A.v ? <span className="badge good"><Icon name="i-shield" cls="xs" />Verificado (ejemplo)</span> : <span className="badge mid">Sin verificar</span>}</div>
+            {A.v ? <span className="badge good"><Icon name="i-shield" cls="xs" />Verificado{own ? '' : ' (ejemplo)'}</span>
+              : own && G.S.verif === 'rev' ? <span className="badge blue">En revisión</span> : <span className="badge mid">Sin verificar</span>}</div>
           <small>{A.agency || 'Agente'} · en NidU desde {A.joined || '—'}</small>
           <div className="sx-rate"><Stars v={avg} cls="sm" /><b>{avg || '—'}</b><span>({revs.length} reseñas)</span></div>
         </div>

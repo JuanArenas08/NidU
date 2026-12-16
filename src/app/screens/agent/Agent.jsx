@@ -12,6 +12,7 @@ import Icon from '../../icons/Icon.jsx';
 import { Avatar, Thumb, rise } from '../student/shared.jsx';
 import { Settings } from '../student/Profile.jsx';
 import { AgentProfile, Subscription } from './AgentProfile.jsx';
+import AgentAccount from './AgentAccount.jsx';
 import DeleteListing from './DeleteListing.jsx';
 import './agent.css';
 
@@ -222,7 +223,7 @@ export default function Agent() {
             )}
             {tab === 'perfil' && (
               <div className="sx-grid">
-                <div className="sx-main"><AgentProfile agentKey={G.selfKey()} /></div>
+                <div className="sx-main"><AgentProfile agentKey={G.selfKey()} /><AgentAccount /></div>
                 <aside className="sx-aside"><Subscription /><Settings /></aside>
               </div>
             )}

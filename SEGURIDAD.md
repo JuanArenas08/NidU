@@ -70,6 +70,8 @@ en el paso de la base de datos.
 | Alguien llama a la función de recordatorios | `payment-reminders` exige el encabezado `x-cron-secret` (comparación en tiempo constante) guardado en Vault y en los secretos de funciones; nada en el repositorio. |
 | Correos repetidos o masivos | `reminder_log` (clave única por persona, fecha y tipo) y tope de 300 por día. |
 | Cuenta de Google tomando un rol indebido | Google crea siempre **agente**, nunca admin (`protect_role`). El *Client secret* vive solo en Supabase. |
+| Ver la cédula o RUC de otro agente | Bucket privado `documents`: solo el dueño (carpeta = su id) y un admin pueden leerlo; se abre con un enlace firmado que caduca en 2 minutos. |
+| Agente sin identidad publica | Sin documento la cuenta queda «Sin verificar», sus arriendos con cupo se pausan y no se pueden reactivar hasta subir otro. |
 | Dos personas arriendan lo mismo | El agente confirma la solicitud y el arriendo queda reservado para esa persona. En producción: restricción única en la base de datos (un arriendo activo por anuncio/cuarto). |
 
 ## Si una clave se filtra

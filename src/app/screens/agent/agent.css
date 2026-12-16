@@ -123,3 +123,15 @@
 @media (max-width: 520px) { .deal .row2 { grid-template-columns: 1fr; } }
 .deal-who { display: flex; flex-wrap: wrap; gap: 6px; }
 .pub-share { display: flex; gap: 8px; align-items: center; margin: 4px 0 14px; font-size: 13.5px; color: var(--ink2); } .pub-share input { accent-color: var(--blue); width: 18px; height: 18px; }
+
+/* v28.1 · cuenta del agente: teléfono y documento */
+.ag-acct { margin-top: 16px; }
+.ag-acct h3 { margin: 0 0 12px; }
+.ag-acct .slab { margin-top: 18px; }
+.doc-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface2, var(--surface)); }
+.doc-row small { display: block; color: var(--ink3); font-size: 12.5px; }
+.doc-row b { word-break: break-all; }
+.doc-up { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.ag-phone-add { display: grid; gap: 8px; justify-items: start; }
+.ag-phone-add .fld { width: 100%; }
+@media (max-width: 560px) { .doc-row .ph-acts { width: 100%; display: flex; gap: 8px; } .doc-row .ph-acts .btn { flex: 1; } }

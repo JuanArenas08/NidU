@@ -137,6 +137,13 @@ NidU-web/
    └─ app.css              Transiciones, tonos de acento y contraste
 ```
 
+### Cambios de la v28.1 (cuentas reales de agente)
+- **Entrar con Google ya no abre el panel directo:** aparece el **registro pendiente** con los pasos que falten (datos y teléfono, foto, cédula o RUC, plan y términos, método de pago). Al terminar se abre el panel con el mini tutorial. También aplica a cualquier cuenta real de agente a la que le falte algo.
+- **Cédula o RUC en «Mi perfil»:** subir, **ver** (enlace firmado de 2 minutos, bucket privado `documents`) y **eliminar**. Sin documento la cuenta queda «Sin verificar» y los arriendos publicados con cupo se **pausan**; al verificar uno nuevo (simulado, ~7 s) vuelven a publicarse solos.
+- **Teléfono del agente:** se agrega, cambia o elimina desde «Mi perfil», como el del estudiante.
+- **Cuentas reales nuevas empiezan vacías** (sin avisos, mensajes ni ejemplos). Los ejemplos quedan solo en «Probar como…» y en `prueba.estudiante` / `prueba.agente`.
+- La foto también se ve en el menú de la cuenta. La suscripción ya no aparece «Cancelada» en cuentas nuevas: se activa al poner el método de pago.
+
 ### Cambios de la v28 (arriendo compartido y pagos)
 - **Modalidad del anuncio:** «Por cuarto» (1 persona) o «Casa/depa completo» con capacidad 1–5 y casilla «Permite roomies».
 - **Solicitud con confirmación:** «Quiero arrendar» (con o sin visita) es una solicitud; el agente la **confirma por el chat** y el arriendo queda **reservado** para esa persona (nadie más lo pide a la vez). Luego envía el acuerdo. En la demo: «Simular: el agente confirmó» / «Simular: pidió arrendar sin visita».

@@ -117,7 +117,7 @@ async function save(btn, required) {
     btn.disabled = false; btn.textContent = 'Guardar foto';
     err('No pudimos subir la foto. Revisa tu conexión e inténtalo de nuevo.'); return;
   }
-  st = null; lock(false); store(); bump(); window.render?.();
+  st = null; lock(false); store(); bump(); window.render?.(); window.dispatchEvent(new Event('nidu:avatar'));
   closeModal(); toast('Foto de perfil actualizada');
 }
 
@@ -148,6 +148,7 @@ export function installAvatar() {
   /* Cuenta real sin foto: se pide al entrar */
   window.addEventListener('nidu:signedin', () => {
     const { uid } = session();
+    if (window.niduOnboard?.needed()) return; // la foto se pide dentro del registro pendiente
     if (uid && S.user && !S.user.avatar) setTimeout(() => { if (!document.getElementById('ov')?.classList.contains('on')) avatarModal(true); }, 900);
   });
 }

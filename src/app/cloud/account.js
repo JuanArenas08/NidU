@@ -10,6 +10,7 @@
    UIDENT, UKEY, PLAN_FREE_DAYS, inDays, modal, mhead, esc, render */
 import { client, cloudOn, friendly } from './client.js';
 import { once } from './once.js';
+import { applyAccountSeeds, restoreSeeds, isSeedEmail } from './seeds.js';
 
 const SNAP_V = 1;            // formato de user_state.data
 const IDLE_MS = 60 * 60_000; // cierre por inactividad
@@ -67,7 +68,7 @@ async function pushNow(snap = userSnap(), id = uid) {
 }
 const schedulePush = () => { clearTimeout(pushTimer); pushTimer = setTimeout(() => pushNow(), 1200); };
 
-async function loadAccount(user) {
+async function loadAccount(user, announce = true) {
   const [p, st] = await Promise.all([
     sb.from('profiles').select('*').eq('id', user.id).maybeSingle(), // '*': sirve aunque falte una columna nueva (avatar_url antes de la migración 004)
     sb.from('user_state').select('data, version').eq('user_id', user.id).maybeSingle(),
@@ -82,8 +83,9 @@ async function loadAccount(user) {
   S.user = { name: pr.full_name, email: user.email, role: pr.role === 'agente' ? 'agente' : 'estudiante', uni: pr.uni || undefined, phone: pr.phone || undefined, avatar: pr.avatar_url || undefined };
   if (S.user.role === 'estudiante') { S.prof = true; if (pr.uni) S.uni = pr.uni; }
   S.preview = false;
+  applyAccountSeeds(user.email, st.data?.data || {}); // cuenta nueva = vacía (salvo las 2 cuentas de prueba)
   store();
-  window.dispatchEvent(new Event('nidu:signedin')); // amigos y otros módulos cargan sus datos
+  if (announce) window.dispatchEvent(new Event('nidu:signedin')); // amigos, foto, registro pendiente…
   return pr;
 }
 /* sessEmail es una variable de public/js/ui.js: evita que store() cargue datos locales de otra cuenta. */
@@ -92,7 +94,7 @@ function sessEmailSet(v) { sessEmail = v; } // eslint-disable-line no-undef
 function localLogout(msg) {
   uid = null; pending = null;
   S.user = null; S.preview = false; sessEmailSet(null);
-  clearUserData(); store();
+  clearUserData(); restoreSeeds(); store();
   if (msg) toast(msg, 'info');
   if (!['inicio', 'nosotros', 'privacidad', 'terminos', 'creditos', 'ingresar', 'registro'].includes(location.hash.slice(1).split('/')[0] || 'inicio')) go('inicio');
 }
@@ -148,7 +150,9 @@ async function agentLogin() {
   }
   guard()?.loginResult(true);
   if (r.profile.role !== 'agente') { toast('Esta cuenta es de estudiante: entra con tu universidad', 'info'); go('explorar'); return; }
-  if (!S.subRenew && !S.subUntil) { S.subscribed = true; S.subRenew = inDays(PLAN_FREE_DAYS).toISOString(); store(); }
+  /* Solo la cuenta de prueba recibe el plan sin pasar por el pago; las demás lo hacen en el registro pendiente */
+  if (isSeedEmail(m) && !S.subRenew && !S.subUntil) { S.subscribed = true; S.subRenew = inDays(PLAN_FREE_DAYS).toISOString(); store(); }
+  if (window.niduOnboard?.needed()) return; // falta completar el registro: lo muestra agentOnboard.js
   toast('Sesión iniciada'); go('agente');
 }
 
@@ -173,7 +177,7 @@ async function finishSignUp() {
   if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
     closeModal(); toast('Ese correo ya tiene una cuenta. Inicia sesión con tu contraseña.', 'error'); localLogout(); releaseNav('ingresar'); return;
   }
-  if (data.session) { uid = data.user.id; await pushNow(); closeModal(); releaseNav(); return; }
+  if (data.session) { uid = data.user.id; await pushNow(); closeModal(); releaseNav(); window.dispatchEvent(new Event('nidu:signedin')); return; }
   /* Falta confirmar el correo: la cuenta queda creada y los datos se suben al entrar por el enlace. */
   try { localStorage.setItem('nidu-signup-snap', JSON.stringify({ email: c.email, snap: userSnap() })); } catch (_) {}
   localLogout();
@@ -344,17 +348,14 @@ async function restore(session) {
     signupSnap = JSON.parse(localStorage.getItem('nidu-signup-snap') || 'null');
   } catch (_) {}
   const keep = localDirty ? userSnap() : null;
-  try { await loadAccount(session.user); } catch (e) { toast(friendly(e), 'error'); return; }
-  /* Regreso de Google: el agente entra a su panel (con la prueba gratis si es nuevo) */
-  let oauth = null; try { oauth = sessionStorage.getItem('nidu-oauth'); sessionStorage.removeItem('nidu-oauth'); } catch (_) {}
-  if (oauth === 'agente') {
-    if (S.user.role !== 'agente') toast('Esta cuenta es de estudiante: entra con tu universidad', 'info');
-    else {
-      if (!S.subRenew && !S.subUntil) { S.subscribed = true; S.subRenew = inDays(PLAN_FREE_DAYS).toISOString(); } // eslint-disable-line no-undef
-      toast(`Hola, ${S.user.name.split(' ')[0]}`); setTimeout(() => go('agente'), 0);
-    }
-  }
+  try { await loadAccount(session.user, false); } catch (e) { toast(friendly(e), 'error'); return; }
   if (signupSnap && signupSnap.email === session.user.email) { applySnap(migrateSnap(signupSnap.snap)); try { localStorage.removeItem('nidu-signup-snap'); } catch (_) {} await pushNow(); }
   else if (keep) { applySnap(keep); await pushNow(); }
   store(); window.render?.();
+  /* Regreso de Google (v28.1): si a la cuenta le falta algo (teléfono, foto, documento, plan y pago), NO se abre el
+     panel: el registro pendiente (account/agentOnboard.js) aparece con el evento nidu:signedin. */
+  let oauth = null; try { oauth = sessionStorage.getItem('nidu-oauth'); sessionStorage.removeItem('nidu-oauth'); } catch (_) {}
+  if (oauth === 'agente' && S.user.role !== 'agente') toast('Esta cuenta es de estudiante: entra con tu universidad', 'info');
+  window.dispatchEvent(new Event('nidu:signedin'));
+  if (oauth === 'agente' && S.user.role === 'agente' && !window.niduOnboard?.needed()) { toast(`Hola, ${S.user.name.split(' ')[0]}`); go('agente'); }
 }
