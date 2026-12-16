@@ -7,7 +7,8 @@
    - La sesión se cierra sola tras 60 min sin actividad y al cerrar sesión en el servidor.
    - «Probar como…» sigue siendo local (modo prueba): nunca toca la base de datos. */
 /* global S, store, go, toast, applySnap, userSnap, clearUserData, reAuth, pwValid, vfld, closeModal, wipeAccount, ic,
-   UIDENT, UKEY, PLAN_FREE_DAYS, inDays, modal, mhead, esc, render */
+   UIDENT, UKEY, PLAN_FREE_DAYS, inDays, modal, mhead, esc, render, regRole, authUni, sstep, consentCheck, smsVerify,
+   mkAccept */
 import { client, cloudOn, friendly } from './client.js';
 import { once } from './once.js';
 import { applyAccountSeeds, restoreSeeds, isSeedEmail } from './seeds.js';
@@ -95,6 +96,7 @@ function localLogout(msg) {
   uid = null; pending = null;
   S.user = null; S.preview = false; sessEmailSet(null);
   clearUserData(); restoreSeeds(); store();
+  window.dispatchEvent(new Event('nidu:signedout')); // v29: los arriendos propios dejan de ser «míos»
   if (msg) toast(msg, 'info');
   if (!['inicio', 'nosotros', 'privacidad', 'terminos', 'creditos', 'ingresar', 'registro'].includes(location.hash.slice(1).split('/')[0] || 'inicio')) go('inicio');
 }
@@ -190,12 +192,81 @@ async function finishSignUp() {
   </div><div class="mf"><button type="button" class="btn ghost" data-resend-mail="${esc(c.email)}">Reenviar correo</button><button class="btn pri" data-act="close">Entendido</button></div>`);
 }
 
-/* Iniciar sesión con Microsoft (cuenta institucional). PREPARADO, NO ACTIVO: requiere registrar una app en Azure
-   (Microsoft Entra ID) y activar el proveedor «Azure» en Supabase; la universidad puede exigir aprobar el permiso.
-   Pasos en el README («Iniciar sesión con Microsoft»). Para activarlo: NIDU_CONFIG.microsoft = true. */
+/* Entrar con la cuenta de ESPOL (v29), igual que en Canvas: Microsoft lleva al portal propio de ESPOL
+   (sts.espol.edu.ec), el estudiante escribe allí su contraseña y vuelve a NidU con la cuenta validada.
+   NidU nunca ve esa contraseña: solo recibe nombre y correo.
+   - Requiere: una app registrada en Azure (Microsoft Entra ID, cuenta personal, multitenant) y el proveedor «Azure»
+     activado en Supabase con «Azure Tenant URL» = el directorio de ESPOL. Pasos en el README («Entrar con ESPOL»).
+   - El botón aparece solo cuando Supabase dice que el proveedor está activo (/auth/v1/settings): no hay que tocar
+     código para encenderlo o apagarlo.
+   - domain_hint salta la pantalla de Microsoft y va directo al portal de ESPOL; login_hint rellena el correo.
+   - En el servidor (handle_new_user, migración 005) solo se crea la cuenta si el correo es @espol.edu.ec del
+     directorio de ESPOL. ESPOL puede exigir que su TI apruebe la app: entonces Microsoft muestra «Se necesita
+     aprobación del administrador» y el estudiante usa el acceso con correo y contraseña de NidU.
+   FUTURO: otras universidades con Microsoft o Google se agregan con su dominio y su directorio. */
+const MS = window.NIDU_CONFIG?.microsoft || null; // { uni, domain, tenant } (datos públicos)
+let msOn = false;
+async function checkProviders() {
+  const c = window.NIDU_CONFIG?.supabase;
+  if (!MS || !c?.url) return;
+  try {
+    const r = await fetch(`${c.url}/auth/v1/settings`, { headers: { apikey: c.anonKey } });
+    const j = r.ok ? await r.json() : null;
+    msOn = !!j?.external?.azure;
+  } catch (_) { msOn = false; }
+  if (msOn) addForgotLinks();
+}
 export async function signInWithMicrosoft() {
-  if (!sb) return;
-  await sb.auth.signInWithOAuth({ provider: 'azure', options: { scopes: 'email openid profile', redirectTo: window.NIDU_CONFIG?.siteUrl || location.href.split('#')[0] } });
+  if (!sb || !msOn) return;
+  const typed = document.querySelector('#ssoMail')?.value.trim().toLowerCase() || '';
+  const hint = new RegExp(`^[a-z0-9._%+-]+@${MS.domain.replace(/[.]/g, '\\.')}$`).test(typed) ? typed : '';
+  try { sessionStorage.setItem('nidu-oauth', 'estudiante'); } catch (_) {}
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: 'azure',
+    options: {
+      scopes: 'email openid profile',
+      redirectTo: window.NIDU_CONFIG?.siteUrl || location.href.split('#')[0],
+      queryParams: { domain_hint: MS.domain, ...(hint ? { login_hint: hint } : {}) },
+    },
+  });
+  if (error) toast(friendly(error), 'error');
+}
+
+/* Regreso de Microsoft: si falta el perfil (teléfono, presupuesto, de dónde viene, aceptar Términos), se completa
+   una sola vez con el mismo paso del registro; si ya está, entra directo a Explorar. */
+/* Error al volver de Microsoft (cuenta que no es de ESPOL, permiso negado…): se muestra un aviso fijo.
+   El texto de la dirección NUNCA se pinta en la página (podría venir manipulado). */
+function oauthError() {
+  const q = new URLSearchParams(location.search);
+  const h = new URLSearchParams(location.hash.replace(/^#/, ''));
+  const d = q.get('error_description') || h.get('error_description') || q.get('error') || h.get('error');
+  if (!d) return;
+  const espol = /espol|database error|new user/i.test(d);
+  history.replaceState(null, '', `${location.pathname}#ingresar`);
+  setTimeout(() => toast(espol ? 'Solo se admiten cuentas institucionales de ESPOL (@espol.edu.ec).' : 'No se pudo entrar con tu cuenta. Inténtalo de nuevo.', 'error'), 600);
+}
+const needsSetup = () => S.user?.role === 'estudiante' && (!S.accept || !S.user.phone);
+function openStudentSetup() {
+  regRole = 'estudiante'; authUni = S.user.uni || MS?.uni || 'espol'; sstep = 'setup'; // eslint-disable-line no-undef
+  go('ingresar'); reAuth();
+}
+async function finishStudentSetup() {
+  const nm = S.user.name;
+  const ph = document.querySelector('#stPhone')?.value.trim() || '';
+  if (!vfld('#stPhone', /^09\d{8}$/.test(ph))) { toast('El teléfono debe tener 10 dígitos y empezar con 09'); return; }
+  if (!consentCheck()) { toast('Debes aceptar la Política de privacidad y los Términos para crear tu cuenta'); return; } // eslint-disable-line no-undef
+  const mkt = !!document.querySelector('#rgMkt')?.checked;
+  const at = new Date().toISOString();
+  const bud = +document.querySelector('#rgBudget')?.value || S.budget;
+  const org = document.querySelector('#rgOrig')?.value || S.orig;
+  smsVerify(ph, async () => { // eslint-disable-line no-undef
+    S.user.phone = ph; S.budget = bud; S.orig = org; S.prof = true;
+    S.accept = mkAccept(nm, S.user.email, 'estudiante', mkt, at); S.marketing = mkt; S.marketingAt = mkt ? at : null; // eslint-disable-line no-undef
+    if (S.user.uni) S.uni = S.user.uni;
+    store(); await pushNow();
+    await sb.from('profiles').update({ budget: Math.min(2000, Math.max(50, Math.round(bud))) }).eq('id', uid);
+    toast(`¡Listo, ${nm.split(' ')[0]}! Bienvenid@ a NidU`); go('explorar');
+  });
 }
 
 /* Continuar con Google (solo AGENTES, v28). ACTIVO si NIDU_CONFIG.google = true.
@@ -228,8 +299,9 @@ function newPasswordModal() {
 function addForgotLinks() {
   /* Botón de Microsoft: solo si se activa en config.js (ver signInWithMicrosoft) */
   const sso = document.querySelector('form[data-form="sso"]');
-  if (window.NIDU_CONFIG?.microsoft && sso && !sso.querySelector('.ms-btn')) {
-    sso.insertAdjacentHTML('afterbegin', '<button type="button" class="btn sec block ms-btn" data-ms-login><svg viewBox="0 0 21 21" width="18" height="18" aria-hidden="true"><rect width="9" height="9" fill="#F25022"/><rect x="11" width="9" height="9" fill="#7FBA00"/><rect y="11" width="9" height="9" fill="#00A4EF"/><rect x="11" y="11" width="9" height="9" fill="#FFB900"/></svg>Continuar con Microsoft (cuenta de tu universidad)</button><p class="hint" style="text-align:center;margin:8px 0">o con tu correo y contraseña de NidU</p>');
+  if (msOn && MS && authUni === MS.uni && sso && !sso.parentElement.querySelector('.ms-btn')) { // eslint-disable-line no-undef
+    sso.insertAdjacentHTML('beforebegin', '<button type="button" class="btn pri block ms-btn" data-ms-login><svg viewBox="0 0 21 21" width="18" height="18" aria-hidden="true"><rect width="9" height="9" fill="#F25022"/><rect x="11" width="9" height="9" fill="#7FBA00"/><rect y="11" width="9" height="9" fill="#00A4EF"/><rect x="11" y="11" width="9" height="9" fill="#FFB900"/></svg>Entrar con mi cuenta ESPOL</button><p class="hint ms-note">Te lleva al portal de ESPOL (con Microsoft). Tu contraseña la escribes allí: NidU nunca la ve.</p><p class="hint ms-or">o con correo y contraseña de NidU</p>');
+    sso.querySelector('[type=submit]')?.classList.replace('pri', 'sec'); // una sola acción principal
   }
   /* Botón de Google en el acceso y el registro de agentes */
   const ag = document.querySelector('form[data-form="login"], form[data-form="reg"]');
@@ -275,6 +347,11 @@ export async function installCloud() {
 
   /* Reemplazar el acceso simulado por el real (las funciones de public/js son globales). */
   window.submitSso = () => once('sso', () => studentSso(document.querySelector('[data-form=sso] [type=submit]')));
+  /* Perfil del estudiante que ya entró con ESPOL (sesión real): se completa sin crear otra cuenta */
+  const legacySetup = window.studentSetup;
+  window.studentSetup = () => (uid && S.user && !S.preview ? once('setup', finishStudentSetup) : legacySetup());
+  checkProviders();
+  oauthError();
   window.submitLogin = () => once('login', agentLogin);
   const origStore = window.store;
   /* Navegación en espera mientras se crea la cuenta (ver finishSignUp) */
@@ -356,6 +433,11 @@ async function restore(session) {
      panel: el registro pendiente (account/agentOnboard.js) aparece con el evento nidu:signedin. */
   let oauth = null; try { oauth = sessionStorage.getItem('nidu-oauth'); sessionStorage.removeItem('nidu-oauth'); } catch (_) {}
   if (oauth === 'agente' && S.user.role !== 'agente') toast('Esta cuenta es de estudiante: entra con tu universidad', 'info');
+  if (oauth === 'estudiante') {
+    if (S.user.role === 'agente') { toast('Esa cuenta es de agente: entra desde «Soy agente»', 'info'); go('agente'); return; }
+    if (needsSetup()) { openStudentSetup(); return; }
+    toast(`Hola, ${S.user.name.split(' ')[0]}`); go('explorar');
+  }
   window.dispatchEvent(new Event('nidu:signedin'));
   if (oauth === 'agente' && S.user.role === 'agente' && !window.niduOnboard?.needed()) { toast(`Hola, ${S.user.name.split(' ')[0]}`); go('agente'); }
 }

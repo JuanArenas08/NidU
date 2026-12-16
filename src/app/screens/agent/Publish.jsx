@@ -9,7 +9,7 @@ import Icon from '../../icons/Icon.jsx';
 import { rise } from '../student/shared.jsx';
 
 export const pubSession = { n: 0 };
-const DEFAULT = () => ({ t: '', type: 'Habitación', zone: 'Prosperina', price: 170, m2: 14, bath: 'Privado', sv: new Set(['wifi', 'agua', 'luz']), x: 360, y: 304, imgs: [], g: '1 mes', c: '6 meses', r: 'Solo estudiantes' });
+const DEFAULT = () => ({ t: '', type: 'Habitación', zone: 'Prosperina', price: 170, m2: 14, bath: 'Privado', sv: new Set(['wifi', 'agua', 'luz']), x: 293, y: 276, imgs: [], g: '1 mes', c: '6 meses', r: 'Solo estudiantes' });
 export const ensurePub = () => { if (!G.S.pub) G.S.pub = DEFAULT(); return G.S.pub; };
 
 /* Lee los campos al escribir (lo mismo que hacía pubPrev) y redibuja la vista previa. */

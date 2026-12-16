@@ -2,12 +2,10 @@
    - El permiso de ubicación se pide SOLO al tocar el chip, nunca al abrir la página.
    - Se usa una sola lectura aproximada (sin GPS fino ni seguimiento continuo: casi no gasta batería).
    - La ubicación vive solo en memoria: no se guarda en el dispositivo ni se envía a ningún servidor.
-   - El mapa de NidU es ilustrativo, así que la posición se traslada con un ajuste aproximado
-     (calculado con la ubicación real de las 4 universidades; error de ~1 km). */
+   - v29: el mapa es real (OpenStreetMap), así que la posición se pasa al plano con la proyección exacta (geoXY). */
 /* global S, store, renderExplore, toast */
-const AX = [6226.951, 3016.916, 504718.786];   // x = a·lng + b·lat + c
-const AY = [42.882, -4703.644, -6427.313];     // y = a·lng + b·lat + c
-const toMap = (lat, lng) => ({ x: AX[0] * lng + AX[1] * lat + AX[2], y: AY[0] * lng + AY[1] * lat + AY[2] });
+/* global geoXY */
+const toMap = (lat, lng) => geoXY(lat, lng);
 const inGye = (lat, lng) => lat > -2.35 && lat < -1.95 && lng > -80.15 && lng < -79.75;
 
 function locate() {

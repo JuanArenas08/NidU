@@ -6,7 +6,7 @@
    agentLoginBody, agentRegBody, paymentBody, bindStudentAuth, cityArt, vfld, pwValid, toast,
    FR, CONTACT_MAIL, myRentals, myTenant, invFrom, zoneComments, myVisits, visitStatus, simulateReply, fmtDate, topbar, go,
    AGENTS, ZONEXY, PLAN_PRICE, PLAN_FREE_DAYS, LEGAL_PAGES, LEGAL_UPDATED, mine, myMsgs, selfKey, agentListings,
-   agentReviews, planLine, subRenewDate, cardHTML, nearestUni, nearestZone, pubPin, progressPop, notifList */
+   agentReviews, planLine, subRenewDate, cardHTML, nearestUni, nearestZone, pubPin, progressPop, notifList, geoXY, geoLL, GEO */
 export const G = {
   get S() { return S; },
   get L() { return L; },
@@ -78,6 +78,12 @@ export const G = {
   /* Etapa 4: panel del agente, publicar y páginas legales */
   get AGENTS() { return AGENTS; },
   get ZONEXY() { return ZONEXY; },
+  /* v29: plano ↔ coordenadas reales (lat, lng) */
+  get GEO() { return GEO; },
+  /* v29: arriendo de ejemplo = no viene de la base de datos y no es del agente que mira */
+  isDemoL: (l) => !!l && !l.cloud && l.ag !== 'me' && !l.mine,
+  geoXY: (lat, lng) => geoXY(lat, lng),
+  geoLL: (x, y) => geoLL(x, y),
   get PLAN_PRICE() { return PLAN_PRICE; },
   get PLAN_FREE_DAYS() { return PLAN_FREE_DAYS; },
   get LEGAL_PAGES() { return LEGAL_PAGES; },

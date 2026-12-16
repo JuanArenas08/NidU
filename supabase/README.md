@@ -22,6 +22,14 @@ servidor: inicio de sesión real, base de datos con reglas por usuario y archivo
 
 Supabase guarda las contraseñas con **bcrypt** (hash con sal); NidU nunca las ve ni las guarda.
 
+**Proveedores externos:** Google (agentes) y Azure (estudiantes de ESPOL, v29). En Azure, *Azure Tenant URL* =
+`https://login.microsoftonline.com/b7af8caf-83d8-4644-85ae-317c545223c1` (solo cuentas del directorio de ESPOL). Los
+*Client secret* van **solo** aquí. Pasos completos en el README principal («Entrar con ESPOL»).
+
+**Migraciones:** `migrations/001` a `005`, en orden, en SQL Editor. La 005 (v29) agrega los arriendos compartidos
+(validación de textos, fotos y zonas en el servidor, tope de 30 por agente, `listing_agents` con datos mínimos) y la
+regla de cuentas de ESPOL en `handle_new_user`.
+
 ## 3. Claves
 - **Project URL** y **anon / publishable key** → van en `public/config.js` (`supabase: { url, anonKey }`).
   Son públicas a propósito; lo que protege los datos son las reglas RLS.

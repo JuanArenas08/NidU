@@ -74,7 +74,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
   case 'call':{const A=agentOf(S.sel);toast(A?`Teléfono de ${A.n}: ${A.ph}`:'Teléfono no disponible');break;}
   case 'zoomImg':{const k=a.dataset.k;modal(`${mhead(`${esc(a.dataset.c||'Foto')}`)}<div style="height:420px">${k?room(k,S.sel.pal):`<img src="${S.sel.imgs[+a.dataset.i]}" alt="${esc((a.dataset.c||'Foto')+' de '+S.sel.t)}" style="width:100%;height:100%;object-fit:contain;background:#000">`}</div>`,true);break;}
   case 'aTab':S.aTab=a.dataset.t;renderAgent();break;
-  case 'toggleL':{const l=L.find(x=>x.id===id);l.st=!l.st;toast(l.st?'Arriendo activado: visible para estudiantes':'Arriendo pausado: ya no aparece en el mapa');renderAgent();break;}
+  case 'toggleL':{const l=L.find(x=>x.id===id);l.st=!l.st;if(window.niduListingSaved)window.niduListingSaved(l,'status');toast(l.st?'Arriendo activado: visible para estudiantes':'Arriendo pausado: ya no aparece en el mapa');renderAgent();break;}
   case 'readMsg':readMsg(+a.dataset.i);break;
   case 'reply':closeModal();toast('Respuesta enviada (demo)');break;
   case 'addPh':$('#phIn').click();break;

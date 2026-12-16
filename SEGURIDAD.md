@@ -61,6 +61,19 @@ en el paso de la base de datos.
 2. Conectar la web (supabase-js) y mover el inicio de sesión simulado al real.
 3. Activar CAPTCHA Turnstile y nombrar al primer admin.
 
+## v29: arriendos compartidos, mapa real y cuenta ESPOL
+| Riesgo | Protección |
+|---|---|
+| Un agente inyecta HTML o scripts en su anuncio (XSS) para atacar a quien lo vea | Servidor: `listings` rechaza `< > " \`` y caracteres de control en título, descripción y condiciones (`safe_text`). Navegador: todo lo que llega se limpia otra vez, tipo/zona/baño/servicios solo de listas cerradas, números en rango, filas inválidas se descartan. Probado con `<img onerror>` y `<script>`: no se ejecuta. |
+| Fotos o enlaces maliciosos en un anuncio | `valid_listing_photos`: solo URLs del bucket `listing-photos` y de la carpeta del propio agente. El navegador vuelve a filtrar (`javascript:` y otros dominios se descartan). Las fotos se redibujan en canvas (WebP ≤1600 px, sin GPS ni metadatos). |
+| Editar o borrar el anuncio de otro | RLS (`p_listings_write`): solo el dueño; el trigger impide cambiar el dueño. Solo cuentas con rol agente publican. |
+| Spam de anuncios | 5 por minuto (migración 001) y máximo 30 por agente. Lectura limitada a 300 filas. |
+| Exponer datos de agentes | `listing_agents` devuelve solo nombre, foto y fecha de alta, y solo de agentes con anuncios activos. Teléfono, correo y documento no salen. |
+| Alguien de otra organización entra como estudiante de ESPOL | Proveedor Azure fijado al directorio de ESPOL; `handle_new_user` rechaza correos que no sean `@espol.edu.ec` o emisores de otro directorio. El *Client secret* vive solo en Supabase. NidU nunca ve la contraseña de ESPOL. |
+| Mensaje de error manipulado en la dirección al volver de Microsoft | Se muestra un texto fijo; lo que trae la URL nunca se pinta en la página. |
+| Mapa de terceros | Solo imágenes de `tile.openstreetmap.org` (CSP `img-src`); no se envían datos de la cuenta. Hasta 120 mosaicos por vista; sin conexión, dibujo local. |
+| Contraseña de la universidad escrita en NidU | El formulario de correo y contraseña avisa que se use una contraseña distinta, solo para NidU. |
+
 ## v28: fotos, Google y recordatorios
 | Riesgo | Protección |
 |---|---|

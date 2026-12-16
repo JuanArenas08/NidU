@@ -8,9 +8,9 @@ inmobiliarios** publican y administran sus arriendos y llegan directo a esos
 estudiantes.
 
 > Proyecto académico de *Emprendimiento e Innovación* (ESPOL, 2026-PAO2) —
-> Grupo *Los desubicados*. Es un **prototipo de media fidelidad**: los datos son
-> de ejemplo y los servicios externos (inicio de sesión universitario, SMS,
-> pagos) están **simulados**, no son reales.
+> Grupo *Los desubicados*. Es un **prototipo**: ya tiene cuentas reales (Supabase),
+> mapa real (OpenStreetMap) y arriendos reales publicados por agentes; los arriendos
+> marcados «Ejemplo», los chats, los SMS y los pagos siguen **simulados**.
 
 ---
 
@@ -39,9 +39,12 @@ módulos de JavaScript desde `file://`. Usa `npm run preview` o súbela a un hos
   sesión): entras en **modo prueba**. Puedes navegar y explorar todo, pero al
   intentar una función (contactar, agendar, publicar…) aparece un aviso para
   iniciar sesión o crear cuenta.
-- **Estudiante (flujo completo):** elige tu universidad → escribe cualquier
-  contraseña → ingresa cualquier código de 4 a 6 dígitos (SMS de demostración)
-  → define presupuesto y teléfono.
+- **Estudiante de ESPOL:** «Entrar con mi cuenta ESPOL» → portal de ESPOL (Microsoft)
+  → vuelves validado y completas presupuesto, teléfono y Términos una sola vez.
+  Requiere configurar Azure (ver «Entrar con ESPOL»).
+- **Estudiante con correo y contraseña de NidU** (otras universidades, o si ESPOL
+  bloquea la app): correo institucional + una contraseña solo para NidU → confirmas
+  el correo → código SMS de demostración → presupuesto y teléfono.
 - **Agente (flujo completo):** crea una cuenta con una contraseña segura, sube
   los documentos, verifica por SMS y completa el pago de suscripción (todo de
   demostración; no se cobra nada).
@@ -51,7 +54,7 @@ módulos de JavaScript desde `file://`. Usa `npm run preview` o súbela a un hos
 ## Qué puede hacer
 
 **Estudiante**
-- Explorar arriendos en un mapa con filtros, orden y comparación de hasta 3.
+- Explorar arriendos en el **mapa real de Guayaquil** (OpenStreetMap) con filtros, orden y comparación de hasta 3; los publicados por agentes reales aparecen junto a los de ejemplo.
 - Ver el detalle: costo real al mes, seguridad de la zona (índice NidU +
   opiniones de estudiantes), rutas de bus de ida y regreso, reseñas y el perfil
   del agente.
@@ -64,7 +67,7 @@ módulos de JavaScript desde `file://`. Usa `npm run preview` o súbela a un hos
 
 **Agente**
 - Panel con métricas (vistas, interesados, tasa de contacto).
-- Publicar arriendos (fotos, precio comparado con la zona, zona ↔ mapa).
+- Publicar arriendos (fotos, precio comparado con la zona, pin en el mapa real); con cuenta real se guardan en la base de datos y los ven todos los estudiantes.
 - Administrar arriendos (disponibles / pausados / arrendados) e inquilinos.
 - Responder mensajes y **vincular** a un estudiante con su arriendo.
 - Perfil visible para los estudiantes.
@@ -112,9 +115,10 @@ NidU-web/
    ├─ legacy.js            Acceso a los datos y ayudantes de public/js
    ├─ transitions.js       View Transitions: crossfade con desenfoque y elemento compartido
    ├─ security/            Antibots, límite de intentos, antispam (guard.js), archivos (files.js) y errores sin detalles
-   ├─ cloud/               Supabase: cliente, cuentas reales y sincronización (account.js), pagos y push (extras.js), anti doble envío (once.js)
+   ├─ cloud/               Supabase: cliente, cuentas reales, ESPOL/Google y sincronización (account.js), arriendos compartidos (listings.js), pagos y push (extras.js), anti doble envío (once.js)
    ├─ net/network.js       Aviso sin conexión, tiempo máximo y reintento de peticiones, registro del service worker
    ├─ geo/nearMe.js        «Cerca de mí» (ubicación solo al tocarlo, no se guarda)
+   ├─ geo/osmTiles.js      Mapa real: mosaicos de OpenStreetMap bajo los pines (respaldo sin conexión)
    ├─ share.js             «Copiar enlace» de un arriendo (#arriendo/ID)
    ├─ analytics.js         Analítica preparada: no mide nada hasta poner un ID y que la persona acepte
    ├─ IslandHost.jsx       Convierte los iconos y fondos del HTML antiguo en componentes React
@@ -136,6 +140,13 @@ NidU-web/
    ├─ tutorial/            Tutorial del agente nuevo con el Step Player de Rare UI
    └─ app.css              Transiciones, tonos de acento y contraste
 ```
+
+### Cambios de la v29 (mapa real, arriendos compartidos y cuenta ESPOL)
+- **Mapa real de OpenStreetMap** (gratis, sin clave) en Explorar, detalle, publicar y portada. El plano de NidU ahora es un recorte real de Guayaquil (Web Mercator, 62 px/km): universidades, zonas y arriendos de ejemplo están en su lugar y la distancia a cada universidad es real. Sin internet vuelve el dibujo ilustrativo. Atribución «© colaboradores de OpenStreetMap» visible, también en celular. «Cerca de mí» usa la proyección exacta.
+- **Arriendos compartidos entre cuentas:** lo que publica un agente con cuenta real (con fotos y su pin en el mapa) se guarda en Supabase y lo ven todos los estudiantes. Editar, pausar, eliminar y «Deshacer» también se guardan. Los arriendos de muestra llevan la etiqueta **«Ejemplo»**; los reales dicen «Publicado por un agente con cuenta real». Del agente solo se muestra el nombre.
+- **Entrar con mi cuenta ESPOL** (como Canvas): Microsoft lleva al portal de ESPOL y el estudiante vuelve validado. El botón aparece solo cuando el proveedor «Azure» está activo en Supabase. La cuenta solo se crea si el correo es `@espol.edu.ec` del directorio de ESPOL.
+- **Registro de estudiantes con contraseña:** ahora pide el nombre real (antes usaba uno de ejemplo) y avisa que no se use la contraseña de la universidad.
+- Privacidad, Términos y Créditos actualizados (OpenStreetMap, Microsoft, anuncios públicos). Migración `005_arriendos_mapa_espol.sql`.
 
 ### Cambios de la v28.1 (cuentas reales de agente)
 - **Entrar con Google ya no abre el panel directo:** aparece el **registro pendiente** con los pasos que falten (datos y teléfono, foto, cédula o RUC, plan y términos, método de pago). Al terminar se abre el panel con el mini tutorial. También aplica a cualquier cuenta real de agente a la que le falte algo.
@@ -472,6 +483,8 @@ npx supabase functions deploy stripe-webhook --no-verify-jwt
 Corre todos los días a las 08:00 (Ecuador). Para probar sin esperar: Integrations → Cron → `nidu-payment-reminders` → *Run*. El reloj «Simular» del prototipo no afecta al servidor.
 Sobre Brevo: los avisos de «IP compartida», DKIM y DMARC son normales sin dominio propio; con un dominio se configuran sus registros DNS y llegan menos a Spam.
 
+**8. Migración 005 (v29): arriendos compartidos y cuenta ESPOL.** SQL Editor → pega `supabase/migrations/005_arriendos_mapa_espol.sql` → Run. Sin ella, los arriendos que publiques se quedan solo en tu navegador y aparece un aviso de error.
+
 **Nuevas migraciones:** cada cambio de la base de datos va en un archivo nuevo `supabase/migrations/00N_nombre.sql` que se pega en SQL Editor (no hace falta guardar las consultas ahí: el repositorio es la copia).
 
 ## Iniciar sesión con Google (agentes, activo)
@@ -480,13 +493,13 @@ Sobre Brevo: los avisos de «IP compartida», DKIM y DMARC son normales sin domi
 3. Supabase → **Authentication → Sign In / Providers → Google**: activar y pegar *Client ID* y *Client secret* (el secret solo va aquí). En **URL Configuration** deja `https://juanarenas08.github.io/NidU/` en *Site URL* y en *Redirect URLs*.
 4. `public/config.js` → `google: true` (ya está). El botón aparece en «Soy agente» (entrar y crear cuenta). La cuenta nace como **agente** con el nombre y la foto de Google (migración 004). Si Google aún no está configurado, el botón muestra un error de Supabase.
 
-## Iniciar sesión con Microsoft (preparado, apagado)
-Lo ideal para estudiantes es entrar con la cuenta institucional (como en Canvas). Para activarlo:
-1. portal.azure.com → **Microsoft Entra ID → App registrations → New registration**: nombre `NidU`, *Accounts in any organizational directory* (multitenant), *Redirect URI* (Web) = `https://aeaosdmwtszudsroxndd.supabase.co/auth/v1/callback`.
-2. En la app: **Certificates & secrets → New client secret** (copia el *Value*) y anota el *Application (client) ID*.
-3. Supabase → **Authentication → Sign In / Providers → Azure**: activar, pegar Client ID y Secret, *Azure Tenant URL* `https://login.microsoftonline.com/organizations`.
-4. En `public/config.js`: `microsoft: true`. Aparece «Continuar con Microsoft» en el acceso de estudiantes.
-Ojo: muchas universidades exigen que un administrador apruebe apps externas; si ESPOL lo bloquea, verás «Need admin approval».
+## Entrar con ESPOL (Microsoft, v29)
+ESPOL usa Microsoft: al poner el correo `@espol.edu.ec`, Microsoft lleva al portal propio de ESPOL (`sts.espol.edu.ec`). NidU hace lo mismo que Canvas.
+1. portal.azure.com con una cuenta **personal** de Microsoft (no la de ESPOL, para no registrar nada en el directorio de la universidad) → **App registrations → New registration**: nombre `NidU`; *Supported account types*: **Accounts in any organizational directory (Multitenant)**; *Redirect URI* (Web) = `https://aeaosdmwtszudsroxndd.supabase.co/auth/v1/callback`.
+2. En la app: **Certificates & secrets → New client secret** (copia el *Value*; **solo** va en Supabase) y anota el *Application (client) ID*.
+3. Supabase → **Authentication → Sign In / Providers → Azure**: activar, pegar Client ID y Secret, y en *Azure Tenant URL*: `https://login.microsoftonline.com/b7af8caf-83d8-4644-85ae-317c545223c1` (el directorio de ESPOL: así solo entran cuentas de ESPOL).
+4. Corre la migración 005 (paso 8). `public/config.js` ya trae `microsoft: { uni: 'espol', … }` (datos públicos). El botón «Entrar con mi cuenta ESPOL» aparece solo cuando el proveedor está activo; para quitarlo, `microsoft: null`.
+Ojo: si ESPOL exige que su TI apruebe apps externas, Microsoft mostrará «Need admin approval». Entonces el estudiante entra con correo y contraseña de NidU, que sigue disponible debajo del botón.
 
 ## Seguridad
 - Qué hay y cómo se probó: [`SEGURIDAD.md`](SEGURIDAD.md).
@@ -513,17 +526,25 @@ basta con Search Console y los datos estructurados que ya tiene la página.
 
 ## Limitaciones (es un prototipo)
 
-- Los arriendos, agentes y reseñas son **datos de ejemplo**.
-- Las cuentas y sus datos se guardan en **Supabase**; los arriendos, agentes, chats y
-  opiniones siguen siendo de ejemplo en el navegador (siguiente paso: pasarlos a la base de datos).
-- El inicio de sesión universitario, la verificación por SMS y los pagos están
-  **simulados** (no validan ni cobran nada real).
-- El mapa es **ilustrativo**, con avenidas y zonas de Guayaquil basadas en datos
-  públicos.
+**Ya es real:**
+- Backend y base de datos en **Supabase**: cuentas, perfil, foto, cédula o RUC (privada),
+  estado de cada cuenta y **arriendos publicados por agentes reales** (con fotos), con reglas
+  RLS para que cada persona solo cambie lo suyo.
+- Inicio de sesión con **correo y contraseña**, **Google** (agentes) y **cuenta ESPOL**
+  (Microsoft, cuando se configura Azure).
+- **Mapa real** de OpenStreetMap y distancias reales a cada universidad.
+- **Recordatorios de pago por correo** automáticos (cron + Brevo).
 
-Para una versión real (alta fidelidad) haría falta backend, base de datos,
-autenticación real, pasarela de pagos y un mapa con datos en vivo. La base de datos y
-la autenticación ya están preparadas en `supabase/` (siguiente paso).
+**Sigue simulado o de ejemplo:**
+- Arriendos marcados «Ejemplo», sus agentes y reseñas.
+- Chats, solicitudes, visitas e inquilinos (viven en el navegador de cada cuenta). Siguiente paso:
+  tablas con RLS y avisos en vivo (Supabase Realtime).
+- Verificación de la cédula o RUC (se aprueba sola a los ~7 s).
+- SMS (necesita un proveedor de pago como Twilio) y el inicio de sesión de UG, UCSG y UEES.
+- Pagos (Stripe solo en modo prueba; en Ecuador habría que evaluar pasarelas locales).
+- Rutas de bus (curva aproximada, no el recorrido real) y mosaicos del mapa servidos por
+  OpenStreetMap, pensados para poco tráfico: con muchos usuarios habría que usar un proveedor
+  de mosaicos o un servidor propio.
 
 ---
 

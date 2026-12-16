@@ -166,3 +166,28 @@ html.ob-open { overflow: hidden; }
 .menu .mav img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .menu .mav { overflow: hidden; }
 @media (max-width: 560px) { .ob { padding: 12px 10px 40px; } .ob-card { padding: 18px 16px 22px; border-radius: 18px; } }
+
+/* ---------- v29: mapa real (OpenStreetMap) ---------- */
+.osm .map-inner { background: #f2efe9; }
+.osm:not(.osm-off) .map-inner > svg:not(.route) { display: none; }
+.osm .tiles { position: absolute; inset: 0; width: 1000px; height: 680px; overflow: hidden; pointer-events: none; }
+.osm .tiles .tz { position: absolute; inset: 0; }
+.osm .tiles img { position: absolute; max-width: none; user-select: none; -webkit-user-drag: none; opacity: 0; transition: opacity .25s ease; }
+.osm .tiles img.on { opacity: 1; }
+.osm-off .tiles { display: none; }
+html[data-theme=dark] .osm .map-inner { background: #1b2433; }
+html[data-theme=dark] .osm .tiles { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6); }
+.osm .mnote.osm-attr, #heroMap .mnote.osm-attr { display: block; font-size: 11px; padding: 3px 8px; left: 10px; bottom: 10px; }
+.osm .mnote.osm-attr a { color: var(--blue); text-decoration: underline; }
+@media (max-width: 700px) {
+  .osm .mnote.osm-attr, #heroMap .mnote.osm-attr { font-size: 10px; padding: 2px 6px; left: 6px; bottom: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .osm .tiles img { transition: none; } }
+/* v29: etiqueta «Ejemplo» en los arriendos de muestra (los reales no la llevan) */
+.card .th .tag.tdemo { left: auto; right: 6px; background: rgba(7, 39, 92, .82); color: #fff; }
+.tag.tdemo-d { background: var(--bg); color: var(--ink2); border: 1px solid var(--line); }
+/* v29: entrar con la cuenta ESPOL (Microsoft) */
+.ms-btn { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.ms-btn svg { background: #fff; border-radius: 3px; padding: 2px; box-sizing: content-box; }
+.hint.ms-note { text-align: center; margin: 8px 0 4px; font-size: 12.5px; }
+.hint.ms-or { text-align: center; margin: 14px 0 10px; font-weight: 600; }

@@ -15,6 +15,7 @@ function remove(l) {
   const i = L.findIndex((x) => x.id === l.id);
   if (i < 0) return;
   L.splice(i, 1);
+  window.niduListingSaved?.(l, 'delete'); // v29: también se borra de la base de datos (y sus fotos)
   G.S.fav.delete(l.id);
   G.S.cmp?.delete?.(l.id);
   G.store();

@@ -31,7 +31,7 @@ function verifyLater() {
     if (!S.doc || S.verif !== 'rev' || S.user?.role !== 'agente') return;
     S.verif = 'ok';
     const back = own().filter((l) => l.docPaused);
-    back.forEach((l) => { l.st = true; l.docPaused = false; });
+    back.forEach((l) => { l.st = true; l.docPaused = false; window.niduListingSaved?.(l, 'status'); });
     S.notifAgent.unshift({ t: 'Identidad verificada (simulación)', s: back.length ? `Tus ${back.length} arriendo${back.length > 1 ? 's' : ''} pausado${back.length > 1 ? 's' : ''} volvieron a publicarse` : 'Tus anuncios muestran la insignia de identidad revisada', h: 'ahora', k: 'verif' });
     toast('Documento verificado (simulación)');
     refresh();
@@ -98,7 +98,7 @@ async function deleteDoc() {
   if (demoUrl) { URL.revokeObjectURL(demoUrl); demoUrl = null; }
   S.doc = null; S.verif = 'pend';
   const paused = own().filter((l) => l.st && !l.rented);
-  paused.forEach((l) => { l.st = false; l.docPaused = true; });
+  paused.forEach((l) => { l.st = false; l.docPaused = true; window.niduListingSaved?.(l, 'status'); });
   S.notifAgent.unshift({ t: 'Documento eliminado', s: paused.length ? `Pausamos ${paused.length} arriendo${paused.length > 1 ? 's' : ''} hasta que subas otro documento` : 'Tu cuenta quedó sin verificar', h: 'ahora', k: 'verif' });
   closeModal(); toast('Documento eliminado. Tu cuenta quedó sin verificar');
   refresh();

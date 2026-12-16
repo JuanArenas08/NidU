@@ -36,6 +36,8 @@ export function Summary({ l, d }) {
       <div className="tagrow">
         {l.rented && <span className="tag occ">Ocupado</span>}
         {l.isNew && <span className="tag">Nuevo</span>}
+        {G.isDemoL(l) && <span className="tag tdemo-d" title="Arriendo de ejemplo del prototipo (no es real)">Ejemplo: no es un arriendo real</span>}
+        {l.cloud && l.ag !== 'me' && <span className="tag green">Publicado por un agente con cuenta real</span>}
         <span className="tag blue"><Icon name={TYPES[l.type]} cls="xs" />{l.type}</span>
         {l.vph && <span className="tag green"><Icon name="i-camera" cls="xs" />Fotos revisadas (ejemplo)</span>}
       </div>

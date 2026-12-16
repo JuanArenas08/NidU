@@ -28,6 +28,7 @@ export default function Card({ l, i }) {
       <div className="th">
         <div className="thimg" dangerouslySetInnerHTML={{ __html: G.thumb(l) }} />
         {l.isNew && <span className="tag tnew">Nuevo</span>}
+        {G.isDemoL(l) && <span className="tag tdemo" title="Arriendo de ejemplo del prototipo (no es real)">Ejemplo</span>}
         {l.vph && <span className="tag blue vph" title="Fotos revisadas"><Icon name="i-camera" cls="xs" /><span className="vph-t">Fotos revisadas</span></span>}
       </div>
       <div className="cbody">
