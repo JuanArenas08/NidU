@@ -186,7 +186,7 @@ export function ReviewsBlock({ l }) {
   const rt = G.rating(l);
   return (
     <Section plain
-      aside={<button type="button" className="btn sec sm" data-act="review"><Icon name="i-edit" cls="sm" />Escribir opinión</button>}>
+      aside={window.canReview?.(l) ? <button type="button" className="btn sec sm" data-act="review"><Icon name="i-edit" cls="sm" />Escribir opinión</button> : null}>
       {rt ? (<>
         <div className="rsum2">
           <div><span className="price drate">{rt.avg}</span><div><Stars v={rt.avg} cls="sm" /></div><small>{rt.n} opiniones</small></div>

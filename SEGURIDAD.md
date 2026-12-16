@@ -61,6 +61,17 @@ en el paso de la base de datos.
 2. Conectar la web (supabase-js) y mover el inicio de sesión simulado al real.
 3. Activar CAPTCHA Turnstile y nombrar al primer admin.
 
+## v28: fotos, Google y recordatorios
+| Riesgo | Protección |
+|---|---|
+| Subir archivos peligrosos o enormes como foto | Navegador: solo JPG/PNG/WebP ≤ 5 MB y ≥ 400×400; se redibuja en canvas y se sube un WebP 512×512 nuevo (sin metadatos EXIF ni GPS). Servidor: bucket `avatars` con límite 5 MB y tipos permitidos. |
+| Cambiar la foto de otra persona | RLS en `storage.objects`: solo se escribe en la carpeta con tu id (`avatars/<uid>/`). |
+| URL de foto maliciosa | `profiles.avatar_url` solo acepta `https://` y ≤ 500 caracteres; se muestra con `<img>` escapada. CSP: imágenes solo de NidU, Supabase y `*.googleusercontent.com`. |
+| Alguien llama a la función de recordatorios | `payment-reminders` exige el encabezado `x-cron-secret` (comparación en tiempo constante) guardado en Vault y en los secretos de funciones; nada en el repositorio. |
+| Correos repetidos o masivos | `reminder_log` (clave única por persona, fecha y tipo) y tope de 300 por día. |
+| Cuenta de Google tomando un rol indebido | Google crea siempre **agente**, nunca admin (`protect_role`). El *Client secret* vive solo en Supabase. |
+| Dos personas arriendan lo mismo | El agente confirma la solicitud y el arriendo queda reservado para esa persona. En producción: restricción única en la base de datos (un arriendo activo por anuncio/cuarto). |
+
 ## Si una clave se filtra
 1. Generarla de nuevo donde se creó (Supabase: Project Settings → API → Roll).
 2. Cambiarla en el lugar donde se usa (nunca en el repositorio).

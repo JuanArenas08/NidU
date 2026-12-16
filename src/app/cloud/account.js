@@ -6,7 +6,7 @@
    - En el dispositivo solo queda lo necesario: nada de método de pago, teléfono ni aceptación legal.
    - La sesión se cierra sola tras 60 min sin actividad y al cerrar sesión en el servidor.
    - «Probar como…» sigue siendo local (modo prueba): nunca toca la base de datos. */
-/* global S, store, go, toast, applySnap, userSnap, clearUserData, reAuth, pwValid, vfld, closeModal, wipeAccount,
+/* global S, store, go, toast, applySnap, userSnap, clearUserData, reAuth, pwValid, vfld, closeModal, wipeAccount, ic,
    UIDENT, UKEY, PLAN_FREE_DAYS, inDays, modal, mhead, esc, render */
 import { client, cloudOn, friendly } from './client.js';
 import { once } from './once.js';
@@ -69,7 +69,7 @@ const schedulePush = () => { clearTimeout(pushTimer); pushTimer = setTimeout(() 
 
 async function loadAccount(user) {
   const [p, st] = await Promise.all([
-    sb.from('profiles').select('full_name, role, uni, phone').eq('id', user.id).maybeSingle(),
+    sb.from('profiles').select('*').eq('id', user.id).maybeSingle(), // '*': sirve aunque falte una columna nueva (avatar_url antes de la migración 004)
     sb.from('user_state').select('data, version').eq('user_id', user.id).maybeSingle(),
   ]);
   if (p.error || !p.data) throw p.error || new Error('sin perfil');
@@ -79,10 +79,11 @@ async function loadAccount(user) {
   if (st.data?.data) applySnap(migrateSnap(st.data.data, st.data.version));
   const pr = p.data;
   lastPhone = pr.phone || null;
-  S.user = { name: pr.full_name, email: user.email, role: pr.role === 'agente' ? 'agente' : 'estudiante', uni: pr.uni || undefined, phone: pr.phone || undefined };
+  S.user = { name: pr.full_name, email: user.email, role: pr.role === 'agente' ? 'agente' : 'estudiante', uni: pr.uni || undefined, phone: pr.phone || undefined, avatar: pr.avatar_url || undefined };
   if (S.user.role === 'estudiante') { S.prof = true; if (pr.uni) S.uni = pr.uni; }
   S.preview = false;
   store();
+  window.dispatchEvent(new Event('nidu:signedin')); // amigos y otros módulos cargan sus datos
   return pr;
 }
 /* sessEmail es una variable de public/js/ui.js: evita que store() cargue datos locales de otra cuenta. */
@@ -151,22 +152,63 @@ async function agentLogin() {
   toast('Sesión iniciada'); go('agente');
 }
 
-/* Se llama cuando public/js terminó de crear la cuenta en el navegador (S.user ya existe). */
+/* Se llama cuando public/js terminó de crear la cuenta en el navegador (S.user ya existe).
+   v27: mientras Supabase responde, la navegación al panel queda EN ESPERA (holdNav). Si hay que confirmar
+   el correo, NO se muestra el panel: primero aparece «Revisa tu correo» y solo después de abrir el enlace se entra.
+   NOTA: este paso existe porque el acceso es con correo y contraseña de Supabase. Lo ideal para estudiantes
+   es «Iniciar sesión con Microsoft» (la cuenta institucional, como en Canvas): ver signInWithMicrosoft() abajo. */
+let holdNav = false;
+let heldView = null;
+const releaseNav = (view) => { holdNav = false; const v = view ?? heldView; heldView = null; if (v) origGo(v); };
+let origGo = (v) => window.go(v);
 async function finishSignUp() {
   const c = pending; pending = null;
+  holdNav = true;
+  modal(`${mhead('Creando tu cuenta…')}<div class="mb"><div class="cs-skel" style="height:14px;border-radius:7px;width:70%"></div><p class="hint" style="margin-top:12px">Un momento, estamos registrando tu cuenta de forma segura.</p></div>`);
   const { data, error } = await sb.auth.signUp({
     email: c.email, password: c.password,
     options: { emailRedirectTo: window.NIDU_CONFIG?.siteUrl || location.href.split('#')[0], data: { full_name: S.user.name, role: c.role, uni: c.uni || null } },
   });
-  if (error) { toast(friendly(error), 'error'); localLogout(); go(c.role === 'agente' ? 'registro' : 'ingresar'); return; }
+  if (error) { closeModal(); toast(friendly(error), 'error'); localLogout(); releaseNav(c.role === 'agente' ? 'registro' : 'ingresar'); return; }
   if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-    toast('Ese correo ya tiene una cuenta. Inicia sesión con tu contraseña.', 'error'); localLogout(); go('ingresar'); return;
+    closeModal(); toast('Ese correo ya tiene una cuenta. Inicia sesión con tu contraseña.', 'error'); localLogout(); releaseNav('ingresar'); return;
   }
-  if (data.session) { uid = data.user.id; await pushNow(); return; }
+  if (data.session) { uid = data.user.id; await pushNow(); closeModal(); releaseNav(); return; }
   /* Falta confirmar el correo: la cuenta queda creada y los datos se suben al entrar por el enlace. */
   try { localStorage.setItem('nidu-signup-snap', JSON.stringify({ email: c.email, snap: userSnap() })); } catch (_) {}
   localLogout();
-  modal(`${mhead('Confirma tu correo')}<div class="mb"><p>Te enviamos un enlace a <b>${esc(c.email)}</b>. Ábrelo para activar tu cuenta; el enlace caduca en 1 hora.</p></div><div class="mf"><button class="btn pri" data-act="close">Entendido</button></div>`);
+  releaseNav('inicio');
+  modal(`${mhead('Revisa tu correo')}<div class="mb mailck">
+    <div class="mailck-ic">${ic('i-mail', 'lg')}</div>
+    <p>Te enviamos un enlace a <b>${esc(c.email)}</b>.</p>
+    <ol><li>Abre el correo de NidU (revisa también «Spam» o «Promociones»).</li><li>Toca <b>Confirmar mi cuenta</b>.</li><li>Volverás aquí con tu cuenta lista y tu perfil guardado.</li></ol>
+    <p class="hint">El enlace caduca en 1 hora. Hasta confirmar, no puedes usar el panel.</p>
+  </div><div class="mf"><button type="button" class="btn ghost" data-resend-mail="${esc(c.email)}">Reenviar correo</button><button class="btn pri" data-act="close">Entendido</button></div>`);
+}
+
+/* Iniciar sesión con Microsoft (cuenta institucional). PREPARADO, NO ACTIVO: requiere registrar una app en Azure
+   (Microsoft Entra ID) y activar el proveedor «Azure» en Supabase; la universidad puede exigir aprobar el permiso.
+   Pasos en el README («Iniciar sesión con Microsoft»). Para activarlo: NIDU_CONFIG.microsoft = true. */
+export async function signInWithMicrosoft() {
+  if (!sb) return;
+  await sb.auth.signInWithOAuth({ provider: 'azure', options: { scopes: 'email openid profile', redirectTo: window.NIDU_CONFIG?.siteUrl || location.href.split('#')[0] } });
+}
+
+/* Continuar con Google (solo AGENTES, v28). ACTIVO si NIDU_CONFIG.google = true.
+   Requiere: cliente OAuth «Aplicación web» en Google Cloud (pantalla de consentimiento con email/profile/openid,
+   URI de redirección https://aeaosdmwtszudsroxndd.supabase.co/auth/v1/callback) y el proveedor Google activado en
+   Supabase → Authentication → Sign In / Providers con ese Client ID y Client secret (el secret SOLO va en Supabase).
+   La cuenta nueva nace como agente con el nombre y la foto de Google (handle_new_user, migración 004).
+   Los estudiantes NO usan Google: entran con el correo de su universidad (y en el futuro con Microsoft). */
+const GOOGLE_SVG = '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+export async function signInWithGoogle() {
+  if (!sb) return;
+  try { sessionStorage.setItem('nidu-oauth', 'agente'); } catch (_) {}
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: window.NIDU_CONFIG?.siteUrl || location.href.split('#')[0], queryParams: { prompt: 'select_account' } },
+  });
+  if (error) toast(friendly(error), 'error');
 }
 
 /* ---------- recuperar contraseña ---------- */
@@ -180,6 +222,16 @@ function newPasswordModal() {
   modal(`<form data-form="newpw">${mhead('Nueva contraseña')}<div class="mb"><div class="fld"><label for="npPass">Contraseña nueva</label><input id="npPass" type="password" autocomplete="new-password" required></div><p class="hint">Mínimo 8 caracteres, con mayúscula, minúscula, número y símbolo.</p></div><div class="mf"><button class="btn pri" type="submit">Guardar</button></div></form>`);
 }
 function addForgotLinks() {
+  /* Botón de Microsoft: solo si se activa en config.js (ver signInWithMicrosoft) */
+  const sso = document.querySelector('form[data-form="sso"]');
+  if (window.NIDU_CONFIG?.microsoft && sso && !sso.querySelector('.ms-btn')) {
+    sso.insertAdjacentHTML('afterbegin', '<button type="button" class="btn sec block ms-btn" data-ms-login><svg viewBox="0 0 21 21" width="18" height="18" aria-hidden="true"><rect width="9" height="9" fill="#F25022"/><rect x="11" width="9" height="9" fill="#7FBA00"/><rect y="11" width="9" height="9" fill="#00A4EF"/><rect x="11" y="11" width="9" height="9" fill="#FFB900"/></svg>Continuar con Microsoft (cuenta de tu universidad)</button><p class="hint" style="text-align:center;margin:8px 0">o con tu correo y contraseña de NidU</p>');
+  }
+  /* Botón de Google en el acceso y el registro de agentes */
+  const ag = document.querySelector('form[data-form="login"], form[data-form="reg"]');
+  if (window.NIDU_CONFIG?.google && ag && (ag.querySelector('#lgMail') || ag.querySelector('#rgMail')) && !ag.querySelector('.g-btn')) {
+    ag.querySelector('.fld')?.insertAdjacentHTML('beforebegin', `<button type="button" class="btn sec block g-btn" data-google-login>${GOOGLE_SVG}Continuar con Google</button><p class="mini g-or">Trae tu nombre y tu foto de Google · o usa tu correo y contraseña</p>`);
+  }
   for (const id of ['#lgPass', '#ssoPass']) {
     const f = document.querySelector(id)?.closest('.fld');
     if (f && !f.parentElement.querySelector('.forgot')) {
@@ -221,6 +273,10 @@ export async function installCloud() {
   window.submitSso = () => once('sso', () => studentSso(document.querySelector('[data-form=sso] [type=submit]')));
   window.submitLogin = () => once('login', agentLogin);
   const origStore = window.store;
+  /* Navegación en espera mientras se crea la cuenta (ver finishSignUp) */
+  const goReal = window.go;
+  origGo = (v) => goReal(v);
+  window.go = (v, ...r) => { if (holdNav) { heldView = v; return undefined; } return goReal(v, ...r); };
   window.store = function storeCloud() {
     origStore();
     if (S.preview || !S.user) return;
@@ -247,8 +303,11 @@ export async function installCloud() {
   });
 
   window.addEventListener('click', (e) => {
-    const t = e.target.closest?.('[data-forgot], [data-act]');
+    const t = e.target.closest?.('[data-forgot], [data-resend-mail], [data-ms-login], [data-google-login], [data-act]');
     if (!t) return;
+    if (t.hasAttribute('data-ms-login')) { signInWithMicrosoft(); return; }
+    if (t.hasAttribute('data-google-login')) { once('google', signInWithGoogle); return; }
+    if (t.dataset.resendMail) { once('resend', async () => { const { error } = await sb.auth.resend({ type: 'signup', email: t.dataset.resendMail }); toast(error ? friendly(error) : 'Te enviamos el correo otra vez', error ? 'error' : undefined); }); return; }
     if (t.dataset.forgot) { once('forgot', () => forgot(document.querySelector(t.dataset.forgot)?.value.trim() || '')); return; }
     const act = t.dataset.act;
     if (act === 'logout' && uid) {
@@ -286,6 +345,15 @@ async function restore(session) {
   } catch (_) {}
   const keep = localDirty ? userSnap() : null;
   try { await loadAccount(session.user); } catch (e) { toast(friendly(e), 'error'); return; }
+  /* Regreso de Google: el agente entra a su panel (con la prueba gratis si es nuevo) */
+  let oauth = null; try { oauth = sessionStorage.getItem('nidu-oauth'); sessionStorage.removeItem('nidu-oauth'); } catch (_) {}
+  if (oauth === 'agente') {
+    if (S.user.role !== 'agente') toast('Esta cuenta es de estudiante: entra con tu universidad', 'info');
+    else {
+      if (!S.subRenew && !S.subUntil) { S.subscribed = true; S.subRenew = inDays(PLAN_FREE_DAYS).toISOString(); } // eslint-disable-line no-undef
+      toast(`Hola, ${S.user.name.split(' ')[0]}`); setTimeout(() => go('agente'), 0);
+    }
+  }
   if (signupSnap && signupSnap.email === session.user.email) { applySnap(migrateSnap(signupSnap.snap)); try { localStorage.removeItem('nidu-signup-snap'); } catch (_) {} await pushNow(); }
   else if (keep) { applySnap(keep); await pushNow(); }
   store(); window.render?.();

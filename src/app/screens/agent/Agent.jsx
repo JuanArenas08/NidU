@@ -7,6 +7,7 @@ import { CountingNumber } from '@animate-ui/react/primitives/texts/counting-numb
 import { useTick } from '../../store.js';
 import { G } from '../../legacy.js';
 import { EASE } from '../../motion.js';
+import AgentChats, { agentChatView } from './AgentChats.jsx';
 import Icon from '../../icons/Icon.jsx';
 import { Avatar, Thumb, rise } from '../student/shared.jsx';
 import { Settings } from '../student/Profile.jsx';
@@ -73,7 +74,7 @@ function MsgRow({ m }) {
   const l = G.L.find((x) => x.id === m.lid);
   const i = G.S.msgs.indexOf(m);
   return (
-    <button type="button" className={`ag-msg ${m.u ? 'unread' : ''}`} data-act="readMsg" data-i={i}>
+    <button type="button" className={`ag-msg ${m.u ? 'unread' : ''}`} data-act="aTab" data-t="msgs" data-i={i} onClick={() => { agentChatView.active = m; }}>
       <Avatar name={m.n} col={m.col} size={40} />
       <span className="sx-grow">
         <span className="sx-row"><b>{m.n}</b><small>{m.h}</small></span>
@@ -216,7 +217,7 @@ export default function Agent() {
             {tab === 'list' && <section className="blk" aria-label="Mis arriendos"><Listings rows={my} /></section>}
             {tab === 'msgs' && (
               <section className="blk" aria-label="Mensajes">
-                {msgs.length ? msgs.map((m, i) => <MsgRow key={i} m={m} />) : <p className="sx-muted">Aún no tienes mensajes.</p>}
+                <AgentChats msgs={msgs} />
               </section>
             )}
             {tab === 'perfil' && (

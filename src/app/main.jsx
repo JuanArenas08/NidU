@@ -41,6 +41,12 @@ import { installShare } from './share.js';
 import { installHeaderSearch } from './headerSearch.js';
 import { installCompare } from './compare/compare.js';
 import { installNotifPanel } from './feedback/notifPanel.js';
+import { installRentFlow } from './rentflow/rentflow.js';
+import { installPhone } from './account/phone.js';
+import { installFriends } from './friends/friends.js';
+import { installRental } from './rentflow/rental.js';
+import { installAvatar } from './account/avatar.js';
+import { installAgentRent } from './rentflow/agentRent.js';
 import ErrorBoundary from './security/ErrorBoundary.jsx';
 import './security/security.css';
 import { transitionTo, installTabCrossfade, trackCards } from './transitions.js';
@@ -58,6 +64,12 @@ installShare();
 installHeaderSearch();
 installCompare();
 installNotifPanel();
+installRentFlow();
+installPhone();
+installFriends();
+installRental();
+installAvatar();
+installAgentRent();
 installAnalytics();
 
 /* 1. Iconos animados y fondos para las pantallas que aún no están en React. */

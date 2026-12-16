@@ -43,9 +43,10 @@ export function Kpi({ icon, value, label, tone = 'blue', decimals = 0, i = 0 }) 
   );
 }
 
-export const Avatar = ({ name, col = '#0469E6', size = 42 }) => (
+/* src: foto de perfil (v28). Sin foto se muestran las iniciales. */
+export const Avatar = ({ name, col = '#0469E6', size = 42, src }) => (
   <span className="sx-av" style={{ '--av': col, width: size, height: size, fontSize: Math.round(size * 0.32) }} aria-hidden="true">
-    {G.initials(name).toUpperCase()}
+    {src ? <img src={src} alt="" width={size} height={size} referrerPolicy="no-referrer" /> : G.initials(name).toUpperCase()}
   </span>
 );
 

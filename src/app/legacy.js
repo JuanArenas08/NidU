@@ -27,6 +27,9 @@ export const G = {
   get agentTab() { return agentTab; },
   get UCOL() { return UCOL; },
   results: () => results(),
+  /* v27: modales y fechas para el chat del agente */
+  modal: (h, w) => modal(h, w), mhead: (t) => mhead(t), esc: (t) => esc(t), closeModal: () => closeModal(),
+  fmtD: (d) => fmtD(d), fmtDay: (d) => fmtDay(d), addDays: (d, n) => addDays(d, n), today0: () => today0(), tenantDates: (d, x) => tenantDates(d, x),
   km: (l) => km(l),
   kmTo: (l, u) => km(l, u),
   visibleL: () => visible(),

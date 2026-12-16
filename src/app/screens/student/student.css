@@ -190,3 +190,41 @@
 .sx-wrap .sx-grow { flex: 1 1 200px; }
 @media (max-width: 600px) { .sx-wrap .sx-actions { flex: 1 1 100%; } .sx-wrap .sx-actions .btn { flex: 1; justify-content: center; } }
 .sx-quick { mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); padding-right: 40px; }
+
+/* v27 · Chat con flujo de arriendo */
+.sx-quick .chip.pri { background: var(--blue); color: #fff; border-color: var(--blue); }
+.sx-quick .chip.demo { border-style: dashed; background: color-mix(in srgb, var(--gold) 12%, var(--surface)); color: var(--ink); gap: 6px; }
+.sx-msg.sys { align-self: center; max-width: 90%; background: none; box-shadow: none; padding: 2px 0; }
+.sx-sys { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; background: var(--bg); border: 1px dashed var(--line); font-size: 12px; color: var(--ink3); }
+.sx-deal { display: flex; align-items: center; gap: 10px; width: 100%; margin: 8px 0 4px; padding: 10px 12px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--blue) 35%, var(--line)); background: var(--surface); color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+.sx-deal:hover:not(:disabled) { border-color: var(--blue); }
+.sx-deal:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.sx-deal-ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--blue-50); color: var(--blue); flex: none; }
+.sx-deal.done .sx-deal-ic { background: color-mix(in srgb, var(--good) 14%, transparent); color: var(--good); }
+.sx-deal b { display: block; font-size: 13.5px; color: var(--head); }
+.sx-deal small { display: block; font-size: 12px; color: var(--ink3); }
+.sx-deal-go { display: inline-flex; align-items: center; gap: 2px; font-size: 12.5px; font-weight: 700; color: var(--tone-blue-ink, var(--blue)); }
+.sx-deal.done { cursor: default; }
+.sx-endrent { margin-top: 10px; border-style: dashed; }
+.wz-mates { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.wz-mates small { width: 100%; color: var(--ink3); font-size: 12px; }
+
+/* v28 · panel del arriendo activo */
+.rt-h { margin: 18px 0 8px; font-size: 14px; }
+.rt-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rt-m { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
+.rt-m small { display: block; color: var(--ink3); font-size: 12.5px; }
+.rt-pend { border-style: dashed; }
+.rt-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.rt-note { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--gold-50); color: var(--ink); font-size: 13.5px; }
+.rt-danger:not(:disabled) { color: var(--bad-ink, var(--bad)); }
+.rt-sim { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.rt-sim span { width: 100%; font-size: 12px; color: var(--ink3); }
+.rt-steps { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; color: var(--ink2); }
+.rt-posts { display: grid; gap: 8px; }
+@media (max-width: 560px) { .rt-m .btn { width: 100%; } .rt-acts .btn { flex: 1 1 100%; } }
+.rt-sim .chip.demo, .rt-m .chip.demo, .rp-host .chip.demo { border-style: dashed; background: color-mix(in srgb, var(--gold) 12%, var(--surface)); color: var(--ink); gap: 6px; }
+.rt-acts + .mini, .rt .mini { margin-top: 8px; }
+.rt-sim .chip, .rt-m .chip, .rp-host .chip { justify-content: flex-start; text-align: left; max-width: 100%; height: auto; min-height: 36px; white-space: normal; }
+.rt-m .badge { white-space: nowrap; }
+@media (max-width: 560px) { .rt-m .sx-grow { min-width: 0; flex: 1 1 60%; } }

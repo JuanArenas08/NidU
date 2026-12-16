@@ -6,12 +6,14 @@
 .cmp-sum small { display: block; font-size: 11.5px; color: var(--ink3); font-weight: 600; }
 .cmp-sum b { display: block; font-size: 13.5px; color: var(--head); line-height: 1.25; }
 
-.cmp-scroll { overflow: auto; max-height: min(62vh, 640px); border: 1px solid var(--line); border-radius: 16px; overscroll-behavior: contain; }
+/* Un solo desplazamiento vertical (el de la ventana); la tabla solo se desplaza de lado si no cabe */
+.cmp-scroll { overflow-x: auto; overflow-y: visible; border: 1px solid var(--line); border-radius: 16px; overscroll-behavior-x: contain; }
 .cmp-tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; min-width: 560px; }
 .cmp-tbl th, .cmp-tbl td { padding: 11px 12px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; background: var(--surface); }
 .cmp-tbl tbody th { position: sticky; left: 0; z-index: 1; width: 132px; color: var(--ink3); font-weight: 600; font-size: 12.5px; }
 .cmp-tbl tbody th small { display: block; font-weight: 500; font-size: 11px; margin-top: 2px; }
-.cmp-tbl thead th, .cmp-tbl thead td { position: sticky; top: 0; z-index: 2; border-top: 0; box-shadow: 0 1px 0 var(--line); }
+.cmp-tbl thead th, .cmp-tbl thead td { border-top: 0; }
+.cmp-tbl thead .cmp-corner { position: sticky; }
 .cmp-tbl thead .cmp-corner { left: 0; z-index: 3; }
 .cmp-tbl td.best { background: color-mix(in srgb, var(--good) 10%, var(--surface)); font-weight: 700; }
 .cmp-tbl td.best, .cmp-card .best dd { position: relative; padding-right: 30px; }

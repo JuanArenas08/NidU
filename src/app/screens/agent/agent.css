@@ -117,3 +117,9 @@
 .stat .top2 { min-height: 2.7em; align-items: flex-start; gap: 8px; }
 .stat .top2 .ico { flex: none; margin-top: 1px; }
 .top .tag.blue { white-space: nowrap; }
+
+/* v27 · Enviar acuerdo */
+.deal .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 520px) { .deal .row2 { grid-template-columns: 1fr; } }
+.deal-who { display: flex; flex-wrap: wrap; gap: 6px; }
+.pub-share { display: flex; gap: 8px; align-items: center; margin: 4px 0 14px; font-size: 13.5px; color: var(--ink2); } .pub-share input { accent-color: var(--blue); width: 18px; height: 18px; }

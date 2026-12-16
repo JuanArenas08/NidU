@@ -48,6 +48,31 @@ export default function Friends() {
         <Kpi icon="i-mail" value={inc.length} label="Invitaciones" tone="gold" i={3} />
       </div>
 
+      {/* v27 · Solicitudes de amistad (reales con Supabase o de ejemplo) */}
+      {(() => {
+        const realR = S.realFriends || [];
+        const incoming = realR.filter((r) => r.incoming && r.status === 'pendiente');
+        const sent = [...realR.filter((r) => !r.incoming && r.status === 'pendiente').map((r) => r.full_name),
+          ...(S.frReqs || []).filter((r) => r.status === 'pendiente').map((r) => G.FR[r.to]?.n).filter(Boolean)];
+        const realFriends = realR.filter((r) => r.status === 'aceptada');
+        if (!incoming.length && !sent.length && !realFriends.length) return null;
+        return (
+          <motion.section className="blk sx-accent" {...rise(2)} aria-labelledby="sxFrReq">
+            <h3 id="sxFrReq">Solicitudes de amistad {incoming.length > 0 && <span className="count">{incoming.length}</span>}</h3>
+            {incoming.map((r) => (
+              <div key={r.request_id} className="sx-card sx-row sx-wrap">
+                <Avatar name={r.full_name} col="#0469E6" size={40} />
+                <div className="sx-grow"><b>{r.full_name}</b><small>Quiere ser tu amigo en NidU</small></div>
+                <button type="button" className="btn ghost sm" data-fr-answer={r.request_id} data-ok="0">Rechazar</button>
+                <button type="button" className="btn pri sm" data-fr-answer={r.request_id} data-ok="1">Aceptar</button>
+              </div>
+            ))}
+            {sent.length > 0 && <p className="sx-muted sx-small">Esperando respuesta: {sent.join(', ')}</p>}
+            {realFriends.length > 0 && <p className="sx-small"><b>Amigos con cuenta:</b> {realFriends.map((r) => r.full_name).join(', ')}</p>}
+          </motion.section>
+        );
+      })()}
+
       <AnimatePresence initial={false}>
         {inc.length > 0 && (
           <motion.section className="blk sx-accent" {...rise(2)} aria-labelledby="sxInv">

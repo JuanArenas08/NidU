@@ -1,6 +1,7 @@
 /* Comparar arriendos (v26.2). Reemplaza cmpModal de public/js/ui.js.
    - Arriba, un resumen con el ganador de lo que más importa (precio, cercanía, opiniones, seguridad).
-   - Tabla con encabezado y primera columna fijos al desplazarse; cada arriendo se quita con su «×».
+   - Tabla con la primera columna fija al desplazarse de lado; cada arriendo se quita con su «×».
+     Un solo desplazamiento vertical (el del modal): antes había dos y la rueda del mouse no bajaba el modal.
    - Lo principal a la vista; lo secundario (zona, área, baño, servicios…) dentro de «Más detalles».
    - En celular: tarjetas que se deslizan de lado, una por arriendo, en vez de una tabla ancha.
    - «Lo mejor» se marca con color Y con un ícono de visto (no solo con color). */
@@ -74,7 +75,7 @@ export function compareModal() {
   const ls = [...S.cmp].map((id) => L.find((l) => l.id === id)).filter(Boolean);
   if (ls.length < 2) { closeModal(); if (ls.length) toast('Elige al menos 2 arriendos para comparar'); return; }
   const mobile = matchMedia('(max-width: 640px)').matches;
-  modal(`${mhead(`Comparar ${ls.length} arriendos`)}<div class="mb cmpx">
+  modal(`${mhead(`Comparar ${ls.length} arriendos`)}<div class="mb cmpx" data-lenis-prevent>
     ${summary(ls)}
     ${mobile ? cards(ls) : table(ls)}
     <button type="button" class="cmp-more" aria-expanded="false">${ic('i-chev', 'xs')}<span>Más detalles</span></button>
@@ -85,6 +86,8 @@ export function compareModal() {
     const b = e.currentTarget; const on = b.getAttribute('aria-expanded') !== 'true';
     b.setAttribute('aria-expanded', String(on)); b.querySelector('span').textContent = on ? 'Menos detalles' : 'Más detalles';
     m.querySelectorAll('.cmp-more-body, .cmp-more-row').forEach((x) => { x.hidden = !on; });
+    /* Llevar la vista a lo que se acaba de abrir (antes quedaba fuera de la vista y parecía que no pasaba nada) */
+    if (on) requestAnimationFrame(() => m.querySelector('.cmp-more-body tr, .cmp-more-row:not([hidden])')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }));
   });
 }
 

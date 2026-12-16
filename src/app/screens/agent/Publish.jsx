@@ -157,6 +157,12 @@ function Form() {
             <div className="fld"><label htmlFor="pG">Garantía</label><select className="inp" id="pG" defaultValue={P.g}><option>Sin garantía</option><option>1 mes</option><option>2 meses</option></select></div>
             <div className="fld"><label htmlFor="pC">Contrato mínimo</label><select className="inp" id="pC" defaultValue={P.c}><option>Mes a mes</option><option>6 meses</option><option>12 meses</option></select></div>
           </div>
+          {/* v28: modalidad y capacidad. «Casa o depa completo» tiene un titular que puede sumar roomies si lo permites. */}
+          <div className="row2">
+            <div className="fld"><label htmlFor="pMode">Modalidad</label><select className="inp" id="pMode" defaultValue={P.mode || 'pieza'}><option value="pieza">Por cuarto (una persona)</option><option value="entero">Casa o depa completo</option></select></div>
+            <div className="fld"><label htmlFor="pCap">Máximo de personas</label><select className="inp" id="pCap" defaultValue={String(P.cap || 1)}>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}</select></div>
+          </div>
+          <label className="pub-share"><input type="checkbox" id="pShare" defaultChecked={P.shareOk ?? false} /> El titular puede sumar roomies (tú apruebas a cada uno)</label>
           <div className="fld"><label htmlFor="pR">Reglas de la casa</label><input className="inp" id="pR" defaultValue={P.r} onInput={syncPub} /></div>
           <div className="fld"><label htmlFor="pD">Descripción</label><textarea className="inp" id="pD" rows={3} placeholder="Cuenta qué hace especial a tu arriendo…" defaultValue={P.desc || ''} /></div>
         </motion.section>

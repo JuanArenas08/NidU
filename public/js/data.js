@@ -7,8 +7,26 @@ const initials=s=>String(s==null?'':s).split(' ').map(w=>w[0]).filter(Boolean).s
 // Cabecera estándar de un modal (título + botón cerrar).
 const mhead=t=>`<div class="mh"><h3 id="mtitle">${t}</h3><button class="iconbtn" data-act="close" aria-label="Cerrar ventana" title="Cerrar">${ic('i-x')}</button></div>`;
 
+/* Fechas (v27): todo se calcula desde HOY, para que el prototipo nunca muestre fechas pasadas o viejas. */
+const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const DIAS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const today0=()=>{const d=new Date();d.setHours(12,0,0,0);return d;};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x;};
+const addMonths=(d,n)=>{const x=new Date(d);const day=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+n);x.setDate(Math.min(day,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return x;};
+const fmtD=d=>`${d.getDate()} ${MESES[d.getMonth()]} ${d.getFullYear()}`;        // 15 dic 2026
+const fmtDay=d=>`${DIAS[d.getDay()]} ${d.getDate()} ${MESES[d.getMonth()]}`;     // Mié 16 dic
+const monthsSince=d=>{const t=today0();let m=(t.getFullYear()-d.getFullYear())*12+t.getMonth()-d.getMonth();if(t.getDate()<d.getDate())m--;return Math.max(0,m);};
+/* Próximo pago: el mismo día del mes en que empezó el arriendo, a partir de hoy */
+const nextPay=since=>{let n=addMonths(since,monthsSince(since)+1);if(n<=today0())n=addMonths(n,1);return n;};
+/* Datos de un inquilino a partir de su fecha de inicio */
+const tenantDates=(since,extra={})=>({since:fmtD(since),sinceISO:since.toISOString(),months:monthsSince(since),next:fmtD(nextPay(since)),...extra});
+
+/* Historial de ejemplo para «Probar como…» (v27): cada entrada apunta a su arriendo (lid).
+   Solo se puede reseñar un arriendo terminado (ended) y sin reseña (r). Una cuenta real empieza sin historial. */
+const DEMO_HIST=[{lid:9,t:'Mini depa en Kennedy Norte',dur:'6 meses · terminó hace 2 semanas',ended:true,r:0},{lid:3,t:'Cuarto con baño privado',dur:'5 meses · 2025',ended:true,r:4,t2:'Buena zona, aunque el agua caliente a veces fallaba.'},{lid:0,t:'Residencia en Mapasingue',dur:'4 meses · 2024',ended:true,r:3}];
+
 /* Datos legales y de contacto (un solo lugar para no repetirlos) */
-const LEGAL_VERSION='2026-12-15';          // versión vigente de Términos y Política de privacidad
+const LEGAL_VERSION='2026-12-16';          // versión vigente de Términos y Política de privacidad
 const LEGAL_UPDATED=new Date(LEGAL_VERSION+'T12:00:00').toLocaleDateString('es-EC',{day:'numeric',month:'long',year:'numeric'}); // fecha visible, derivada de la versión
 const CONTACT_MAIL='jparenas@espol.edu.ec'; // correo de contacto del equipo
 const PLAN_PRICE=5;                        // Plan Agente: USD al mes
@@ -57,7 +75,14 @@ const L=[
 ];
 
 [1,2,5,6,8,9,12,15,16].forEach(i=>L.find(l=>l.id===i).vph=true);
-const TEN={1:[{n:'Luis Carrión',from:'Milagro',u:'ESPOL',since:'15 ago 2026',months:3,pay:'al día',amount:170,next:'1 dic 2026'}],2:[{n:'Doménica Vera',from:'Manta',u:'ESPOL',since:'1 jun 2026',months:5,pay:'atrasado',lateDays:8,amount:240,next:'5 nov 2026'}],16:[{n:'Mateo Salas',from:'Quevedo',u:'ESPOL',since:'1 oct 2026',months:1,pay:'al día',amount:210,next:'1 dic 2026'}]};
+/* v28 · Modalidad de cada arriendo (la define el agente al publicar):
+   - mode 'pieza': se arrienda por cuarto, a una sola persona (cap 1). No hay titular ni roomies.
+   - mode 'entero': casa o depa completo. Quien firma es el TITULAR y paga el total al agente; si el agente lo permite
+     (shareOk), el titular puede sumar roomies hasta el máximo de personas (cap), repartir cuánto paga cada uno
+     y el agente aprueba a cada roomie. Cada persona paga su parte en NidU y el agente recibe el total. */
+L.forEach(l=>{const whole=l.type==='Compartido'||l.type==='Mini depa';l.mode=l.mode||(whole?'entero':'pieza');l.cap=l.cap||(l.type==='Compartido'?3:whole?2:1);l.shareOk=l.shareOk??whole;});
+/* Inquilinos de ejemplo con fechas relativas a hoy (v27) */
+const TEN={1:[{n:'Luis Carrión',from:'Milagro',u:'ESPOL',pay:'al día',amount:170,...tenantDates(addMonths(today0(),-3))}],2:[{n:'Doménica Vera',from:'Manta',u:'ESPOL',pay:'atrasado',lateDays:8,amount:240,...tenantDates(addDays(addMonths(today0(),-5),-8)),next:fmtD(addDays(today0(),-8))}],16:[{n:'Mateo Salas',from:'Quevedo',u:'ESPOL',pay:'al día',amount:210,...tenantDates(addDays(addMonths(today0(),-1),-10))}]};
 Object.entries(TEN).forEach(([id,t])=>{const l=L.find(x=>x.id==id);if(l){l.rented=true;l.tenants=t;}});
 const RPOOL=[
  {n:'Daniela P.',from:'Milagro',u:'ESPOL',r:5,a:[5,4,5,5],t:'El cuarto es tal cual las fotos. El dueño responde rápido y la parada de bus está a una cuadra.'},
@@ -82,21 +107,21 @@ const S={user:null,uni:'espol',budget:180,notify:true,fav:new Set([3]),sel:null,
   subscribed:false,
   preview:false,
   notifStudent:[{t:'Nuevo arriendo cerca de ESPOL',s:'Habitación amoblada en Prosperina · $170/mes',id:1,h:'hace 2 h',k:'new'},{t:'Bajó de precio',s:'Cuarto con baño privado · ahora $150',id:3,h:'ayer',k:'price'}],
-  notifAgent:[{t:'Nuevo mensaje de Juan Pablo Arenas',s:'Sobre: Habitación amoblada en Prosperina',id:1,h:'10:24',k:'msg'},{t:'Nueva reseña · 4★',s:'Mini depa en Ceibos Norte: "Buen internet para clases"',id:2,h:'ayer',k:'rev'},{t:'Un usuario reportó un anuncio',s:'Cuarto en Urdesa Central: las fotos no coinciden',id:10,h:'hace 2 días',k:'report'},{t:'Pago atrasado',s:'Doménica Vera lleva 8 días de atraso · Mini depa en Ceibos',id:2,h:'hace 3 días',k:'pay'}],
+  notifAgent:[{t:'Nuevo mensaje de Juan Pablo Arenas',s:'Sobre: Habitación amoblada en Prosperina',id:1,h:'10:24',k:'msg'},{t:'Nueva reseña · 4★',s:'Mini depa en Ceibos Norte: "Buen internet para clases"',id:2,h:'ayer',k:'rev'},{t:'Un usuario reportó un anuncio',s:'Cuarto en Urdesa Central: las fotos no coinciden',id:10,h:'hace 2 días',k:'report'},{t:'Pago atrasado',s:'Doménica Vera lleva 8 días de atraso · Mini depa en Ceibos',id:2,h:'hace 3 días',k:'pay'},{t:'Roomie por aprobar',s:'Doménica Vera quiere sumar a Kevin Mora en Mini depa en Ceibos',id:2,h:'hace 1 día',k:'link'}],
   /* Novedades de NidU: [ícono, título, descripción, acción (data-act), destino (data-v o data-t), texto del botón] */
   notifApp:[
-   {t:'Novedades de NidU',s:'Tu cuenta ahora es real y funciona sin internet',h:'hoy',k:'app',r:'estudiante',ver:'Versión 26',date:'15 dic 2026',d:[['i-user','Tu cuenta en todos tus dispositivos','Entra con tu correo universitario y encuentra tus favoritos y tu presupuesto en el celular o la computadora.','go','perfil','Ver mi perfil'],['i-pin','«Cerca de mí»','Ordena los arriendos por distancia a donde estás. Tu ubicación no se guarda.','go','explorar','Probarlo'],['i-cmp','Comparar, más claro','Un resumen te dice cuál es el más barato, el más cercano y el mejor valorado.','go','explorar','Ir a Explorar']]},
-   {t:'Novedades de NidU',s:'Cuenta real, pagos con Stripe y panel más ordenado',h:'hoy',k:'app',r:'agente',ver:'Versión 26',date:'15 dic 2026',d:[['i-user','Tu cuenta en todos tus dispositivos','Tus datos se guardan en el servidor y se sincronizan solos.','agentGo','perfil','Ver mi perfil'],['i-grid','Panel más ordenado','En tablet, precio, estado y botones quedan alineados en cada arriendo.','agentGo','list','Mis arriendos'],['i-bell','Avisos en tu dispositivo','Activa las notificaciones desde el menú de tu cuenta para saber cuándo se confirma un pago.','menu','','Abrir menú']]}],
-  msgs:[{n:'Juan Pablo Arenas',ini:'JP',col:'#0469E6',lid:1,m:'Hola, ¿la habitación sigue disponible? Soy estudiante foráneo y entro a ESPOL este semestre.',h:'10:24',u:true},{n:'José Andrade',ini:'JA',col:'#2F8F6B',lid:2,m:'¿Se puede visitar el sábado en la mañana?',h:'ayer',u:true},{n:'Valentina Cruz',ini:'VC',col:'#7C5CC4',lid:10,m:'¿El precio incluye el internet?',h:'lun',u:false}],
+   {t:'Novedades de NidU',s:'Arrienda con roomies y paga solo tu parte',h:'hoy',k:'app',r:'estudiante',ver:'Versión 28',date:fmtD(today0()),d:[['i-users','Titular y roomies','En casas completas, el titular suma roomies, decide cuánto paga cada uno y el agente los aprueba.','go','perfil','Ver mi arriendo'],['i-bell','Recordatorios de pago','Te avisamos 15 días antes, 3 días antes y el día del pago. Paga tu parte desde el perfil.','go','perfil','Ver mis pagos'],['i-camera','Foto de perfil','Sube tu foto y recórtala; así los agentes saben con quién hablan.','go','perfil','Cambiar mi foto']]},
+   {t:'Novedades de NidU',s:'Confirma solicitudes y aprueba roomies',h:'hoy',k:'app',r:'agente',ver:'Versión 28',date:fmtD(today0()),d:[['i-msg','Solicitudes por chat','Quien quiere arrendar te envía una solicitud; al confirmarla el arriendo queda reservado y envías el acuerdo.','agentGo','msgs','Ver mensajes'],['i-users','Roomies por aprobar','En casas completas el titular suma roomies y tú los apruebas. Ves cuánto paga cada uno y si está al día.','agentGo','list','Mis arriendos'],['i-user','Entra con Google','Tu nombre y tu foto llegan solos desde tu cuenta de Google.','agentGo','perfil','Mi perfil']]}],  msgs:[{n:'Juan Pablo Arenas',ini:'JP',col:'#0469E6',lid:1,m:'Hola, ¿la habitación sigue disponible? Soy estudiante foráneo y entro a ESPOL este semestre.',h:'10:24',u:true},{n:'José Andrade',ini:'JA',col:'#2F8F6B',lid:2,m:'¿Se puede visitar el sábado en la mañana?',h:'ayer',u:true},{n:'Valentina Cruz',ini:'VC',col:'#7C5CC4',lid:10,m:'¿El precio incluye el internet?',h:'lun',u:false}],
   friends:new Set(['dome','kevin']), /* uno arrendando y otro libre, para mostrar los dos casos al invitar */
   invites:[{id:1,lid:5,from:'valen',to:'me',status:'pending',h:'hace 1 h'}],
   links:[],
   groups:[],
-  visits:[{id:1,lid:6,day:'Sáb 15 nov',hour:'11:00',status:'confirmada',h:'hace 2 días'}],
+  visits:[{id:1,lid:6,day:fmtDay(addDays(today0(),3)),hour:'11:00',status:'confirmada',h:'hace 2 días'}],
   chats:[{id:1,lid:8,agentKey:'andrea',msgs:[{me:true,text:'Hola, ¿la habitación sigue disponible? Soy estudiante foráneo de la UG.',h:'ayer'},{me:false,text:'¡Hola! Sí, sigue disponible. ¿Te gustaría visitarla este sábado?',h:'ayer'}],unread:1}],
   myRating:{v:4.8,n:5},
   zoneOps:[{zone:'Mapasingue',r:2,t:'De noche la calle interna es oscura; mejor regresar temprano y por la avenida.',who:'Bryan S.',h:'hace 1 semana'},{zone:'Mapasingue',r:3,t:'De día tranquilo, de noche con cuidado.',who:'Ana L.',h:'hace 2 semanas'},{zone:'Prosperina',r:3,t:'Cerca de ESPOL hay movimiento; en las calles internas camino acompañado.',who:'Kevin M.',h:'hace 3 días'},{zone:'Urdesa',r:5,t:'Muy iluminada y con negocios abiertos hasta tarde.',who:'Daniela P.',h:'ayer'},{zone:'Samborondón',r:5,t:'Urbanización con guardia, me siento segura.',who:'Doménica V.',h:'hace 1 mes'},{zone:'Kennedy',r:4,t:'Hay Estación de Acción Segura y patrullaje, bien.',who:'Jorge V.',h:'hace 2 semanas'},{zone:'Centro',r:3,t:'En avenidas bien; en calles internas de noche no tanto.',who:'Fernanda T.',h:'hace 5 días'},{zone:'Sauces',r:3,t:'Normal, algunos robos esporádicos.',who:'Mateo S.',h:'hace 1 semana'}],
-  myHistory:[{t:'Habitación amoblada en Prosperina',dur:'3 meses · actual',r:5,t2:'Muy cerca de ESPOL y el dueño responde rápido.'},{t:'Cuarto con baño privado',dur:'5 meses · 2025',r:4,t2:'Buena zona, aunque el agua caliente a veces fallaba.'},{t:'Residencia en Mapasingue',dur:'4 meses · 2024',r:3}],
+  /* Historial (v27): cada entrada apunta a su arriendo (lid). Solo se puede reseñar un arriendo terminado (ended) y sin reseña (r). */
+  myHistory:[],
   consent:null,            // elección de cookies: {necessary:true,analytics:bool,at:ISO,v:versión}
   accept:null,             // registro de aceptación de términos: {name,email,role,at,version,marketing}
   marketing:false,marketingAt:null, // correos de marketing (opcional, separado de los términos)

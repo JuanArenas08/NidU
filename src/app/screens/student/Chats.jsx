@@ -8,12 +8,12 @@ import { G } from '../../legacy.js';
 import { EASE } from '../../motion.js';
 import Icon from '../../icons/Icon.jsx';
 import { Avatar, Empty, ScreenHead, Thumb, rise } from './shared.jsx';
+import { studentChips, typing } from '../../rentflow/rentflow.js';
 
 /* Conversación abierta y las que esperan respuesta; vive fuera del componente para que openChat() de
    public/js (botones de avisos y del detalle) pueda elegirla antes de entrar a la pantalla. */
 export const chatView = { active: null, waiting: new Set() };
 
-const QUICK = ['¿Sigue disponible?', '¿Qué incluye el precio?', '¿Puedo visitarlo este fin de semana?'];
 
 function markRead(c) {
   if (c && c.unread) { c.unread = 0; G.store(); G.refreshTop(); }
@@ -37,13 +37,29 @@ function ChatItem({ c, on, onOpen, i }) {
   );
 }
 
+/* Tarjeta del acuerdo que envía el agente: se toca para revisarlo y aceptarlo (v27) */
+function AgreementCard({ linkId }) {
+  const lk = G.S.links.find((x) => x.id === linkId);
+  if (!lk) return null;
+  const l = G.L.find((x) => x.id === lk.lid);
+  const done = lk.status === 'done';
+  return (
+    <button type="button" className={`sx-deal ${done ? 'done' : ''}`} data-act="linkWiz" data-id={lk.id} disabled={done}>
+      <span className="sx-deal-ic"><Icon name={done ? 'i-check' : 'i-edit'} cls="sm" /></span>
+      <span className="sx-grow"><b>Acuerdo de arriendo</b><small>{l?.t} · ${lk.share}/mes{lk.mates?.length ? ` · con ${lk.mates.length} roomie${lk.mates.length > 1 ? 's' : ''}` : ''}</small></span>
+      <span className="sx-deal-go">{done ? 'Aceptado' : 'Revisar'}{!done && <Icon name="i-chev" cls="xs" />}</span>
+    </button>
+  );
+}
+
 function Thread({ c, onBack }) {
   const l = G.L.find((x) => x.id === c.lid);
   const A = G.agentOf(l);
   const box = useRef(null);
   const input = useRef(null);
   const [text, setText] = useState('');
-  const waiting = chatView.waiting.has(c.id);
+  const waiting = chatView.waiting.has(c.id) || typing.has(c.id);
+  const chips = studentChips(c);
 
   useLayoutEffect(() => {
     const el = box.current;
@@ -84,10 +100,13 @@ function Thread({ c, onBack }) {
       <div className="sx-msgs" ref={box} role="log" aria-live="polite" aria-label="Mensajes">
         <AnimatePresence initial={false}>
           {c.msgs.map((m, i) => (
-            <motion.div key={i} className={`sx-msg ${m.me ? 'me' : ''}`}
+            <motion.div key={i} className={`sx-msg ${m.me ? 'me' : ''} ${m.sys ? 'sys' : ''}`}
               initial={{ opacity: 0, y: 10, scale: 0.96, filter: 'blur(4px)' }} animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
               transition={{ duration: 0.28, ease: EASE }}>
-              <p>{m.text}</p><small>{m.me ? 'Tú' : A.n.split(' ')[0]} · {m.h}</small>
+              {m.sys ? <p className="sx-sys"><Icon name="i-clock" cls="xs" />{m.text}</p> : <>
+              <p>{m.text}</p>
+              {m.card?.type === 'acuerdo' && <AgreementCard linkId={m.card.linkId} />}
+              <small>{m.me ? 'Tú' : A.n.split(' ')[0]} · {m.h}</small></>}
             </motion.div>
           ))}
           {waiting && (
@@ -98,9 +117,16 @@ function Thread({ c, onBack }) {
           )}
         </AnimatePresence>
       </div>
-      <div className="sx-quick" role="group" aria-label="Preguntas rápidas">
-        {QUICK.map((q) => <button key={q} type="button" className="chip" onClick={() => send(q)}>{q}</button>)}
-      </div>
+      {chips.length > 0 && (
+        <div className="sx-quick" role="group" aria-label="Sugerencias">
+          {chips.map((q) => (
+            <button key={q.label} type="button" className={`chip ${q.demo ? 'demo' : ''} ${q.primary ? 'pri' : ''}`}
+              onClick={() => { if (q.text) send(q.text); else { q.run(); G.store(); bump(); } }}>
+              {q.demo && <Icon name="i-clock" cls="xs" />}{q.label}
+            </button>
+          ))}
+        </div>
+      )}
       <form className="sx-compose" onSubmit={(e) => { e.preventDefault(); send(); }}>
         <label htmlFor="chatInput" className="sr-only">Escribe un mensaje</label>
         <textarea id="chatInput" ref={input} className="inp" rows={1} placeholder="Escribe un mensaje…" value={text}

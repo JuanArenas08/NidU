@@ -20,3 +20,8 @@
 /* v26: aviso sin conexión */
 .netbar { display: none; position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 74px); transform: translateX(-50%); z-index: 9000; max-width: min(560px, calc(100vw - 32px)); padding: 10px 16px; border-radius: 12px; background: var(--navy, #07275C); color: #fff; font-size: 0.875rem; line-height: 1.4; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
 html.offline .netbar { display: block; }
+
+/* v27 · «Revisa tu correo» */
+.mailck { text-align: center; }
+.mailck-ic { width: 64px; height: 64px; margin: 2px auto 12px; border-radius: 50%; display: grid; place-items: center; background: var(--blue-50); color: var(--blue); }
+.mailck ol { text-align: left; margin: 12px auto; padding-left: 20px; max-width: 380px; display: grid; gap: 6px; color: var(--ink2); font-size: 14px; }

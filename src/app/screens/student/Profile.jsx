@@ -7,8 +7,13 @@ import Icon from '../../icons/Icon.jsx';
 import { Avatar, Kpi, Stars, Thumb, rise } from './shared.jsx';
 import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from '../../kit/coss/Accordion.jsx';
 import '../../kit/kit.css';
+import { maskPhone } from '../../account/phone.js';
+import RentPanel from './RentPanel.jsx';
+import RoomPosts from './RoomPosts.jsx';
 
 function Renting({ l, i }) {
+  const r = G.S.myRent;
+  if (r && r.members && r.lid === l.id) return <RentPanel r={r} l={l} i={i} />;
   const t = G.myTenant(l);
   const mates = t.mates || [];
   return (
@@ -24,22 +29,36 @@ function Renting({ l, i }) {
         <div><dt>{mates.length ? 'Roomies' : 'Compañía'}</dt><dd>{mates.length ? mates.join(', ') : 'Solitario'}</dd></div>
         <div><dt>Próximo pago</dt><dd>{t.next || '—'}</dd></div>
       </dl>
+      {/* v27 · Demostración: terminar el contrato para poder reseñar el arriendo después */}
+      <button type="button" className="btn ghost sm sx-endrent" data-act="endRent" data-id={l.id}><Icon name="i-clock" cls="sm" />Simular: terminó mi contrato</button>
     </motion.div>
   );
 }
 
 function Account() {
   const S = G.S;
-  const [phone] = useState(S.user.phone || '');
+  const phone = S.user.phone || '';
   return (
     <motion.section className="blk sx-side" {...rise(2)} aria-labelledby="sxAcc">
       <h3 id="sxAcc">Tu cuenta</h3>
-      <div className="fld">
-        <label htmlFor="spPhone">Número de teléfono (para llamadas)</label>
-        <input className="inp" id="spPhone" type="tel" inputMode="numeric" data-phone placeholder="0991234567" defaultValue={phone} autoComplete="tel" />
-        <div className="errtxt">El teléfono debe tener exactamente 10 dígitos (solo números).</div>
-      </div>
-      <button type="button" className="btn pri sm" data-act="savePhone">Guardar teléfono</button>
+      {phone ? (
+        /* v27: con número guardado no se edita directo; cambiar o eliminar pide un código del correo */
+        <div className="ph-box">
+          <span className="ph-ic"><Icon name="i-phone" cls="sm" /></span>
+          <div className="sx-grow"><small>Teléfono (para llamadas)</small><b>{maskPhone(phone)}</b></div>
+          <div className="ph-acts">
+            <button type="button" className="btn ghost sm" data-ph-change>Cambiar</button>
+            <button type="button" className="btn ghost sm ph-del" data-ph-del>Eliminar</button>
+          </div>
+        </div>
+      ) : (<>
+        <div className="fld">
+          <label htmlFor="spPhone">Número de teléfono (para llamadas)</label>
+          <input className="inp" id="spPhone" type="tel" inputMode="numeric" data-phone placeholder="0991234567" autoComplete="tel" />
+          <div className="errtxt">El teléfono debe tener exactamente 10 dígitos (solo números).</div>
+        </div>
+        <button type="button" className="btn pri sm" data-act="savePhone">Guardar teléfono</button>
+      </>)}
       <PayMethod />
       <div className="sx-menu">
         <button type="button" className="mi sx-report" data-act="reportBug"><Icon name="i-x" cls="sm" />Reportar un error</button>
@@ -144,7 +163,10 @@ export default function Profile() {
         <button type="button" data-act="go" data-v="explorar"><Icon name="i-back" cls="sm" />Volver a explorar</button>
       </div>
       <motion.header className="sx-hero" {...rise(0)}>
-        <Avatar name={name} size={76} />
+        <button type="button" className="av-edit" data-avatar-edit aria-label="Cambiar foto de perfil">
+          <Avatar name={name} size={76} src={S.user.avatar} />
+          <span className="av-cam" aria-hidden="true"><Icon name="i-camera" cls="xs" /></span>
+        </button>
         <div className="sx-grow">
           <div className="sx-hero-name"><h1>{name}</h1><span className="badge good"><Icon name="i-shield" cls="xs" />Cuenta universitaria</span></div>
           <p>Viene de {from} · estudia en {uni}</p>
@@ -165,7 +187,7 @@ export default function Profile() {
             <h3 id="sxRent">Dónde estás arrendando</h3>
             {ren.length
               ? ren.map((l, i) => <Renting key={l.id} l={l} i={i} />)
-              : <p className="sx-muted">Ahora mismo no estás arrendando. Cuando te vincules a un arriendo, aparecerá aquí con quién vives y hasta cuándo.</p>}
+              : <><p className="sx-muted">Ahora mismo no estás arrendando. Cuando te vincules a un arriendo, aparecerá aquí con quién vives y hasta cuándo.</p><RoomPosts /></>}
           </motion.section>
 
           {pend.length > 0 && (
@@ -190,7 +212,10 @@ export default function Profile() {
               {S.myHistory.map((h, i) => (
                 <li key={i}>
                   <div className="sx-row"><div className="sx-grow"><b>{h.t}</b><small>{h.dur}</small></div>
-                    {h.r ? <Stars v={h.r} /> : <span className="sx-muted sx-small">Sin reseña</span>}</div>
+                    {h.r ? <Stars v={h.r} />
+                      : h.ended && G.L.some((l) => l.id === h.lid)
+                        ? <button type="button" className="btn sec sm" data-act="histReview" data-id={h.lid}><Icon name="i-edit" cls="sm" />Escribir reseña</button>
+                        : <span className="sx-muted sx-small">Sin reseña</span>}</div>
                   {h.t2 && <p>{h.t2}</p>}
                 </li>
               ))}

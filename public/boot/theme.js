@@ -18,7 +18,7 @@
     var extra = a.provider === 'ga4' ? ' https://www.googletagmanager.com https://*.google-analytics.com' : a.provider === 'goatcounter' ? ' https://gc.zgo.at https://*.goatcounter.com' : '';
     var sb = cfg.supabase && cfg.supabase.url ? ' ' + cfg.supabase.url + ' ' + cfg.supabase.url.replace(/^https/, 'wss') : '';
     var csp = "default-src 'self'; script-src 'self'" + extra + "; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-      + "font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:" + extra + sb + "; connect-src 'self'" + extra + sb + "; "
+      + "font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.googleusercontent.com" + extra + sb + "; connect-src 'self'" + extra + sb + "; "
       + "object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests";
     var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy'; m.content = csp;
     document.head.appendChild(m);

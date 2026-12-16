@@ -11,6 +11,7 @@ import Card from './Card.jsx';
 import MapPane from './MapPane.jsx';
 import CompareBar from './CompareBar.jsx';
 import SideResizer from './SideResizer.jsx';
+import RoomPosts from '../student/RoomPosts.jsx';
 
 const LEGEND = [['good', 'Justo'], ['mid', 'Algo alto'], ['bad', 'Caro para ti']];
 
@@ -55,6 +56,8 @@ export default function Explore() {
           </div>
         </div>
         <motion.div className="list" id="rlist" layoutScroll>
+          {/* v28: cupos de casas completas que buscan roomie (solo para quien no está arrendando) */}
+          <div className="rp-host"><RoomPosts title="Cupos que buscan roomie" /></div>
           <AnimatePresence initial={false} mode="popLayout">
             {list.map((l, i) => <Card key={l.id} l={l} i={i} />)}
           </AnimatePresence>

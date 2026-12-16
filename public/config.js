@@ -18,4 +18,8 @@ window.NIDU_CONFIG = {
   payments: { stripe: false },
   // Notificaciones push: clave PÚBLICA VAPID (la privada va solo en los secretos de Supabase).
   push: { vapidPublicKey: '' },
+  // «Continuar con Microsoft» (cuenta institucional). Preparado, apagado: ver README «Iniciar sesión con Microsoft».
+  microsoft: false,
+  // «Continuar con Google» para AGENTES (nombre y foto de Google). Ver README «Iniciar sesión con Google».
+  google: true,
 };

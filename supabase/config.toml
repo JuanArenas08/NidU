@@ -12,3 +12,6 @@ verify_jwt = true
 
 [functions.push-test]
 verify_jwt = true
+
+[functions.payment-reminders]
+verify_jwt = false   # la llama pg_cron: la seguridad es el encabezado x-cron-secret (CRON_SECRET)

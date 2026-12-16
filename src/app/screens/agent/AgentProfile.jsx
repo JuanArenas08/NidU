@@ -23,7 +23,7 @@ export function AgentProfile({ agentKey }) {
   return (
     <motion.section className="blk ag-prof" {...rise(1)} aria-labelledby="agProfName">
       <div className="sx-row ag-prof-h">
-        <Avatar name={A.n} col={A.col} size={64} />
+        <Avatar name={A.n} col={A.col} size={64} src={agentKey === 'me' ? G.S.user?.avatar : undefined} />
         <div className="sx-grow">
           <div className="sx-hero-name"><h2 id="agProfName">{A.n}</h2>
             {A.v ? <span className="badge good"><Icon name="i-shield" cls="xs" />Verificado (ejemplo)</span> : <span className="badge mid">Sin verificar</span>}</div>

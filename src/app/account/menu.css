@@ -51,3 +51,14 @@ html[data-theme=dark] .menu .mav { background: var(--blue); }
 .rs-t small { color: var(--ink3); font-size: 12.5px; }
 .rs-dot { margin-left: auto; flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line); }
 .rs-opt.on .rs-dot { border: 6px solid var(--blue); }
+
+/* v27 · Teléfono guardado (cambiar o eliminar con código del correo) */
+.ph-box { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); }
+.ph-ic { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: var(--blue-50); color: var(--blue); flex: none; }
+.ph-box small { display: block; font-size: 12px; color: var(--ink3); }
+.ph-box b { font-size: 15px; color: var(--head); letter-spacing: .02em; }
+.ph-acts { display: flex; gap: 6px; }
+.ph-del { color: var(--bad); }
+.rv-asp { display: grid; gap: 10px; }
+.rv-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13.5px; font-weight: 600; color: var(--ink2); }
+.chips.mini .chip { min-width: 40px; min-height: 36px; justify-content: center; }

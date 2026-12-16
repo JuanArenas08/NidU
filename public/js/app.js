@@ -21,7 +21,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
   case 'ssoBack':sstep='pick';authUni=null;reAuth();break;
   case 'ssoGo':submitSso();break;
   case 'sw':S.notify=!S.notify;a.classList.toggle('on',S.notify);break;
-  case 'demo':S.preview=true;if(a.dataset.r==='agente'){S.verif='ok';S.subscribed=true;S.subUntil=null;S.subRenew=inDays(PLAN_FREE_DAYS).toISOString();}S.user=a.dataset.r==='agente'?{name:'Carlos Ríos',email:'carlos.rios@nidu.ec',role:'agente'}:{name:'Juan Pablo Arenas',email:'jparenas@espol.edu.ec',role:'estudiante',uni:'espol',phone:'098 123 4567'};S.prof=true;store();toast(`Entraste como ${S.user.name}`);go(S.user.role==='agente'?'agente':'explorar');break;
+  case 'demo':S.preview=true;if(a.dataset.r==='agente'){S.verif='ok';S.subscribed=true;S.subUntil=null;S.subRenew=inDays(PLAN_FREE_DAYS).toISOString();}S.user=a.dataset.r==='agente'?{name:'Carlos Ríos',email:'carlos.rios@nidu.ec',role:'agente'}:{name:'Juan Pablo Arenas',email:'jparenas@espol.edu.ec',role:'estudiante',uni:'espol',phone:'098 123 4567'};S.prof=true;store();if(S.user.role==='estudiante'&&!S.myHistory.length)S.myHistory=JSON.parse(JSON.stringify(DEMO_HIST));toast(`Entraste como ${S.user.name}`);go(S.user.role==='agente'?'agente':'explorar');break;
   case 'forgot':e.preventDefault();toast('Te enviaríamos un enlace para restablecerla (demo)');break;
   case 'menu':openMenu('menu');break;
   case 'bell':openMenu('bell');break;

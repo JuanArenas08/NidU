@@ -137,6 +137,29 @@ NidU-web/
    └─ app.css              Transiciones, tonos de acento y contraste
 ```
 
+### Cambios de la v28 (arriendo compartido y pagos)
+- **Modalidad del anuncio:** «Por cuarto» (1 persona) o «Casa/depa completo» con capacidad 1–5 y casilla «Permite roomies».
+- **Solicitud con confirmación:** «Quiero arrendar» (con o sin visita) es una solicitud; el agente la **confirma por el chat** y el arriendo queda **reservado** para esa persona (nadie más lo pide a la vez). Luego envía el acuerdo. En la demo: «Simular: el agente confirmó» / «Simular: pidió arrendar sin visita».
+- **Titular y roomies:** firma un **titular**; desde su perfil suma roomies (amigo o cupo «Busco roomie») hasta la capacidad, decide cuánto paga cada uno y **el agente aprueba** a cada roomie. Los cupos se ven en Explorar y en el perfil de quien no arrienda.
+- **Pagos por persona:** integrantes con fecha de ingreso, monto, % y estado (al día, por pagar, atrasado). «Pagar mi parte», «Recordar pago». El agente recibe el total; si alguien no paga, cubre el titular.
+- **Recordatorios:** 15 días antes, 3 días antes y el día del pago. Simulados («Avanzar…») y **reales por correo** (función `payment-reminders` + pg_cron + API de Brevo, migración 004).
+- **Terminar:** el titular avisa con 15 días (termina en la próxima fecha de pago, o la siguiente si faltan menos de 15). Un roomie puede salir con 15 días de aviso **solo si está al día**. Mientras arriendas no puedes arrendar otro lugar.
+- **Agente:** inquilinos con monto, % y estado; «Roomies por aprobar».
+- **Foto de perfil obligatoria** (cuentas reales): JPG/PNG/WebP, ≤ 5 MB, mínimo 400×400, recorte cuadrado → WebP 512×512 en Supabase Storage. Se cambia tocando la foto del perfil.
+- **Continuar con Google (agentes):** trae nombre y foto. Ver «Iniciar sesión con Google».
+- **Teléfono:** se aceptan números de prueba; el SMS sigue simulado (en el código está cómo activarlo con Twilio).
+
+### Cambios de la v27 (arrendar desde el chat)
+- **Fechas reales:** inicio, tiempo, próximo pago, días de visita y novedades se calculan desde hoy (`fmtD`, `tenantDates` en `data.js`).
+- **Opiniones verificadas:** solo se opina de un arriendo del historial cuyo contrato terminó y sin reseña previa; ya no existe la casilla «Confirmo que viví aquí». «Simular: terminó mi contrato» en el perfil (demostración). Las opiniones de zonas siguen abiertas.
+- **Cuenta nueva:** antes de entrar al panel aparece «Revisa tu correo» (si Supabase pide confirmar). «Continuar con Microsoft» queda preparado y apagado (`config.js → microsoft`).
+- **Arrendar por chat (estudiante):** contacto → visita opcional («Simular: ya pasó la visita») → «¿Quieres arrendar?» → solo, con un amigo o buscando roomie → el agente envía el **acuerdo** (tarjeta en el chat) → se elige el plazo y se paga primer mes + garantía.
+- **Arrendar por chat (agente):** bandeja completa; propone visita, pregunta si arriendan y **envía el acuerdo** con fecha de inicio, plazo, precio, garantía y roomies.
+- **Arrendar con un amigo / cupo abierto:** ya no firma nada; solo invita al amigo o avisa al agente.
+- **Amigos:** buscar por nombre y enviar **solicitud** (aceptar o rechazar). Con cuenta real usa la migración `003_amigos.sql`.
+- **Teléfono:** uno por cuenta; cambiar o eliminar pide un **código enviado al correo** (Supabase + Brevo; en modo prueba se muestra en pantalla).
+- **Comparar:** un solo desplazamiento (antes había dos y la rueda no bajaba) y «Más detalles» lleva la vista a lo que abre. Aspectos de la opinión con botones 1–5 en vez de listas.
+
 ### Cambios de la v26.2
 - **Portada:** cada universidad muestra una foto real de su campus (Wikimedia Commons, con crédito en Créditos) y su logo en una placa pequeña; los paneles cerrados quedan en gris y los logos conservan su color.
 - **Comparar:** resumen con el más barato, el más cercano, el mejor valorado y el más seguro; encabezado y primera columna fijos; «×» para quitar cada arriendo; lo secundario dentro de «Más detalles»; en celular, tarjetas que se deslizan. «Lo mejor» se marca con color y con un visto. Ícono nuevo de dos columnas.
@@ -405,9 +428,11 @@ enrutador. Para una acción nueva, añade un `data-act` al botón y su caso en
 ## Puesta en marcha del servidor (Supabase)
 Ya hecho: proyecto creado, `001_base.sql` y `002_cuentas_pagos_push.sql` aplicadas, URL y clave publicable en `public/config.js`.
 
-**1. Correo (obligatorio para que los estudiantes confirmen su cuenta).** El correo de fábrica de Supabase solo llega a los miembros de tu organización.
-Crea una cuenta gratis en resend.com → API Keys → crea una → en Supabase: **Authentication → Emails → SMTP Settings** → activar:
-host `smtp.resend.com`, puerto `465`, usuario `resend`, contraseña = la API key, remitente `onboarding@resend.dev` (o tu dominio si lo verificas).
+**1. Correo con Brevo (gratis, 300 correos al día).** El correo de fábrica de Supabase solo llega a los miembros de tu organización, y Resend sin dominio propio solo te envía a ti.
+brevo.com → *Senders* → agrega y confirma tu Gmail → *SMTP & API* → genera una *SMTP key*. En Supabase: **Authentication → Emails → SMTP Settings** → host `smtp-relay.brevo.com`, puerto `587`, usuario = *Login* de Brevo, contraseña = *SMTP key*, remitente = tu Gmail, nombre `NidU`.
+En **Templates → Magic Link** agrega `<p>Tu código es: <b>{{ .Token }}</b></p>` (lo usa el cambio de teléfono). En **Rate Limits**, *Emails sent per hour* = 30.
+
+**1b. Migración de amigos:** pega `supabase/migrations/003_amigos.sql` en SQL Editor → Run.
 
 **2. Funciones del servidor** (en tu computadora, dentro de la carpeta del proyecto):
 ```bash
@@ -430,7 +455,31 @@ npx supabase functions deploy stripe-webhook --no-verify-jwt
 
 **6. Contraseñas:** Authentication → Sign In / Providers → Email → *Minimum password length* 8 y *Password requirements*: minúsculas, mayúsculas, números y símbolos.
 
+**7. Migración 004 y recordatorios por correo (v28):**
+1. Supabase → **Database → Extensions**: activa `pg_cron` y `pg_net`.
+2. SQL Editor → pega `supabase/migrations/004_fotos_google_recordatorios.sql` → Run.
+3. Inventa una frase larga (`openssl rand -hex 32`) y en SQL Editor corre una vez: `select vault.create_secret('<la frase>', 'nidu_cron_secret');`
+4. Brevo → **SMTP & API → API Keys** → *Generate a new API key* (es distinta de la SMTP key). Luego:
+   `npx supabase secrets set BREVO_API_KEY=... BREVO_SENDER=tu-gmail@gmail.com CRON_SECRET=<la misma frase>`
+5. `npx supabase functions deploy payment-reminders --no-verify-jwt`
+Corre todos los días a las 08:00 (Ecuador). Para probar sin esperar: Integrations → Cron → `nidu-payment-reminders` → *Run*. El reloj «Simular» del prototipo no afecta al servidor.
+Sobre Brevo: los avisos de «IP compartida», DKIM y DMARC son normales sin dominio propio; con un dominio se configuran sus registros DNS y llegan menos a Spam.
+
 **Nuevas migraciones:** cada cambio de la base de datos va en un archivo nuevo `supabase/migrations/00N_nombre.sql` que se pega en SQL Editor (no hace falta guardar las consultas ahí: el repositorio es la copia).
+
+## Iniciar sesión con Google (agentes, activo)
+1. console.cloud.google.com → proyecto nuevo `NidU` → **APIs & Services → OAuth consent screen**: *External*, nombre NidU, tu correo; alcances `email`, `profile`, `openid`; publícala (o agrega usuarios de prueba).
+2. **Credentials → Create credentials → OAuth client ID** → *Web application*. *Authorized JavaScript origins*: `https://juanarenas08.github.io`. *Authorized redirect URIs*: `https://aeaosdmwtszudsroxndd.supabase.co/auth/v1/callback`.
+3. Supabase → **Authentication → Sign In / Providers → Google**: activar y pegar *Client ID* y *Client secret* (el secret solo va aquí). En **URL Configuration** deja `https://juanarenas08.github.io/NidU/` en *Site URL* y en *Redirect URLs*.
+4. `public/config.js` → `google: true` (ya está). El botón aparece en «Soy agente» (entrar y crear cuenta). La cuenta nace como **agente** con el nombre y la foto de Google (migración 004). Si Google aún no está configurado, el botón muestra un error de Supabase.
+
+## Iniciar sesión con Microsoft (preparado, apagado)
+Lo ideal para estudiantes es entrar con la cuenta institucional (como en Canvas). Para activarlo:
+1. portal.azure.com → **Microsoft Entra ID → App registrations → New registration**: nombre `NidU`, *Accounts in any organizational directory* (multitenant), *Redirect URI* (Web) = `https://aeaosdmwtszudsroxndd.supabase.co/auth/v1/callback`.
+2. En la app: **Certificates & secrets → New client secret** (copia el *Value*) y anota el *Application (client) ID*.
+3. Supabase → **Authentication → Sign In / Providers → Azure**: activar, pegar Client ID y Secret, *Azure Tenant URL* `https://login.microsoftonline.com/organizations`.
+4. En `public/config.js`: `microsoft: true`. Aparece «Continuar con Microsoft» en el acceso de estudiantes.
+Ojo: muchas universidades exigen que un administrador apruebe apps externas; si ESPOL lo bloquea, verás «Need admin approval».
 
 ## Seguridad
 - Qué hay y cómo se probó: [`SEGURIDAD.md`](SEGURIDAD.md).

@@ -119,3 +119,27 @@ html[data-theme=dark] .btn.pri { background: #0469E6; }
 /* v26.1: tocar un ícono no lo «selecciona» (recuadro de selección o resaltado azul al tocar) */
 .ico, nidu-ic, svg { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 #detail .svc li, #detail .dsvc li, .conds li { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; cursor: default; }
+
+/* v28 · cupos que buscan roomie en Explorar */
+.rp-host:empty { display: none; }
+.rp-host { margin-bottom: 12px; }
+.rp-host .rt-h { margin: 4px 0 8px; display: flex; align-items: center; gap: 6px; }
+.rp-host .sx-card { padding: 10px 12px; }
+
+/* v28 · foto de perfil */
+.av-edit { position: relative; padding: 0; border: 0; background: none; border-radius: 22px; cursor: pointer; flex: none; }
+.av-edit:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.av-cam { position: absolute; right: -4px; bottom: -4px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--navy); box-shadow: 0 1px 4px rgb(0 0 0 / .18); }
+.sx-av img, .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
+.sx-av, .avatar { overflow: hidden; }
+.av-drop { display: grid; place-items: center; gap: 4px; padding: 32px 16px; margin-top: 12px; border: 2px dashed var(--line); border-radius: 16px; cursor: pointer; text-align: center; color: var(--ink2); }
+.av-drop.on, .av-drop:hover { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 6%, transparent); }
+.av-drop:focus-within { outline: 3px solid var(--blue); outline-offset: 2px; }
+.av-crop { display: grid; justify-items: center; gap: 10px; margin-top: 12px; }
+.av-crop canvas { width: min(260px, 70vw); aspect-ratio: 1; border-radius: 50%; touch-action: none; cursor: grab; background: var(--surface2, #eef2f7); box-shadow: 0 0 0 4px var(--surface), 0 0 0 5px var(--line); }
+.av-zoom { display: flex; align-items: center; gap: 8px; width: min(260px, 70vw); }
+.av-zoom input { flex: 1; accent-color: var(--blue); }
+.av-err { margin: 10px 0 0; color: var(--bad); font-size: 13.5px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.g-btn { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.g-or { text-align: center; margin: 8px 0 12px; }
