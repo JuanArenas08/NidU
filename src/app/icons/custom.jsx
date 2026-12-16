@@ -195,3 +195,24 @@ export const Building = makeIcon('Building', {
   <motion.path d="M9 22v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" {...v('door')} />
   {WINDOWS.map((d, k) => <motion.path key={d} d={d} {...v(`w${k}`)} />)}
 </>));
+
+/* v26.1: enlace (copiar el enlace de un arriendo): los eslabones se acercan */
+export const LinkIcon = makeIcon('Link', {
+  default: {
+    a: { initial: { x: 0, y: 0 }, animate: { x: [0, 1, 0], y: [0, -1, 0], transition: { duration: 0.5, ease } } },
+    b: { initial: { x: 0, y: 0 }, animate: { x: [0, -1, 0], y: [0, 1, 0], transition: { duration: 0.5, ease } } },
+  },
+}, (v) => (<>
+  <motion.path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" {...v('a')} />
+  <motion.path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" {...v('b')} />
+</>));
+
+/* v26.2: comparar (dos columnas): la línea del medio se desliza como al poner dos cosas lado a lado */
+export const Columns = makeIcon('Columns', {
+  default: {
+    mid: { initial: { x: 0 }, animate: { x: [0, -2, 2, 0], transition: { duration: 0.6, ease } } },
+  },
+}, (v) => (<>
+  <rect width="18" height="18" x="3" y="3" rx="2" />
+  <motion.path d="M12 3v18" {...v('mid')} />
+</>));

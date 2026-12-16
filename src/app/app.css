@@ -115,3 +115,7 @@ html[data-theme=dark] .btn.pri { background: #0469E6; }
 .about-art { margin: 6px 0 10px; }
 .about-art .lp-art { max-width: 620px; margin-inline: auto; }
 .about-art .lp-art-team svg { border-radius: 20px; box-shadow: none; border: 1px solid var(--line); }
+
+/* v26.1: tocar un ícono no lo «selecciona» (recuadro de selección o resaltado azul al tocar) */
+.ico, nidu-ic, svg { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+#detail .svc li, #detail .dsvc li, .conds li { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; cursor: default; }

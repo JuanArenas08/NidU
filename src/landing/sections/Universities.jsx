@@ -33,10 +33,14 @@ function useCompact() {
   return m;
 }
 
+/* v26.2: foto real del campus (Wikimedia Commons, con crédito en Créditos) y el logo en una placa pequeña.
+   El color de cada universidad tiñe la parte de abajo para que el texto blanco se lea. */
 function Media({ k }) {
-  const [a, b] = BRAND[k];
+  const [a] = BRAND[k];
   return (
-    <span className="lp-uni-media" style={{ background: `radial-gradient(120% 90% at 50% 20%, ${b}, ${a})` }}>
+    <span className="lp-uni-media" style={{ '--uni': a }}>
+      <SkeletonImg wrapClassName="lp-uni-photo" src={`resources/unis/foto-${k}.webp`} alt={`Campus de ${NAME[k]}`} loading="lazy" decoding="async" draggable="false" />
+      <span className="lp-uni-shade" aria-hidden="true" />
       <span className="lp-uni-plate"><SkeletonImg wrapClassName="lp-uni-skel" src={`resources/unis/${k}.png`} alt="" draggable="false" /></span>
     </span>
   );
@@ -46,6 +50,7 @@ function Content({ k }) {
   const st = uniStats(k);
   return (
     <span className="lp-uni-info">
+      <span className="lp-uni-plate lp-uni-plate-in" aria-hidden="true"><img src={`resources/unis/${k}.png`} alt="" draggable="false" /></span>
       <b className="lp-uni-name">{NAME[k]}</b>
       <span className="lp-uni-stats">
         <span><b>{st.count}</b> arriendos a menos de 4 km</span>
@@ -74,7 +79,7 @@ export default function Universities() {
         <motion.div {...rise(0.12)} className="mt-10">
           <AccordionGallery key={compact ? 'v' : 'h'} items={items} defaultIndex={0} orientation={compact ? 'vertical' : 'horizontal'}
             height={compact ? 380 : 440} gap={compact ? 8 : 12} radius={22} expandRatio={compact ? 0.56 : 0.55} tilt={compact ? 4 : 6}
-            parallax={0} grayscale accentColor="#FFB012" overlayColor="#071B3F" textColor="#ffffff" trigger="hover"
+            parallax={0} grayscale accentColor="#ffffff" overlayColor="#071B3F" textColor="#ffffff" trigger="hover"
             className="lp-unis" ariaLabel="Universidades" />
         </motion.div>
         <p className="lp-uni-note">Datos de ejemplo del prototipo. Toca o pasa el cursor sobre cada universidad.</p>

@@ -1,0 +1,53 @@
+/* Comparar arriendos (v26.2) */
+.cmpx { display: grid; gap: 14px; }
+.cmp-sum { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.cmp-sum li { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--good-50); border: 1px solid color-mix(in srgb, var(--good) 22%, transparent); }
+.cmp-sum-ic { flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--surface); color: var(--good); }
+.cmp-sum small { display: block; font-size: 11.5px; color: var(--ink3); font-weight: 600; }
+.cmp-sum b { display: block; font-size: 13.5px; color: var(--head); line-height: 1.25; }
+
+.cmp-scroll { overflow: auto; max-height: min(62vh, 640px); border: 1px solid var(--line); border-radius: 16px; overscroll-behavior: contain; }
+.cmp-tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; min-width: 560px; }
+.cmp-tbl th, .cmp-tbl td { padding: 11px 12px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; background: var(--surface); }
+.cmp-tbl tbody th { position: sticky; left: 0; z-index: 1; width: 132px; color: var(--ink3); font-weight: 600; font-size: 12.5px; }
+.cmp-tbl tbody th small { display: block; font-weight: 500; font-size: 11px; margin-top: 2px; }
+.cmp-tbl thead th, .cmp-tbl thead td { position: sticky; top: 0; z-index: 2; border-top: 0; box-shadow: 0 1px 0 var(--line); }
+.cmp-tbl thead .cmp-corner { left: 0; z-index: 3; }
+.cmp-tbl td.best { background: color-mix(in srgb, var(--good) 10%, var(--surface)); font-weight: 700; }
+.cmp-tbl td.best, .cmp-card .best dd { position: relative; padding-right: 30px; }
+.cmp-best { position: absolute; right: 10px; top: 11px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: var(--good); color: #fff; }
+.cmp-head { position: relative; display: grid; gap: 4px; font-weight: 400; }
+.cmp-head b { font-size: 13.5px; color: var(--head); line-height: 1.25; padding-right: 26px; }
+.cmp-head small, .cmp-card > small { color: var(--ink3); font-size: 12px; }
+.cmp-head .btn { justify-self: start; margin-top: 6px; }
+.cmp-th { height: 84px; border-radius: 12px; overflow: hidden; }
+.cmp-x { position: absolute; top: 4px; right: 4px; z-index: 1; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink2); border: 1px solid var(--line); box-shadow: 0 2px 8px rgba(7, 27, 63, .12); cursor: pointer; }
+.cmp-x:hover { color: var(--bad); border-color: var(--bad); }
+.cmp-x:focus-visible, .cmp-more:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.cmp-ver { color: var(--good); }
+
+.cmp-more { justify-self: center; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 650; font-size: 13.5px; cursor: pointer; }
+.cmp-more .ico { transform: rotate(90deg); transition: transform .2s; }
+.cmp-more[aria-expanded='true'] .ico { transform: rotate(-90deg); }
+.cmp-note { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: var(--ink3); margin: 0; }
+.cmp-note .ico { color: var(--good); }
+
+/* Celular: tarjetas que se deslizan */
+.cmp-cards { display: grid; grid-auto-flow: column; grid-auto-columns: 86%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 8px; overscroll-behavior-x: contain; }
+.cmp-card { position: relative; scroll-snap-align: start; display: grid; gap: 6px; align-content: start; padding: 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+.cmp-card .cmp-th { height: 120px; }
+.cmp-ct { font-size: 14.5px; color: var(--head); line-height: 1.25; padding-right: 30px; }
+.cmp-card .cmp-x { top: 18px; right: 18px; }
+.cmp-card dl { margin: 6px 0; display: grid; }
+.cmp-card dl > div { display: grid; grid-template-columns: 42% 1fr; gap: 8px; padding: 9px 4px; border-top: 1px solid var(--line); font-size: 13px; }
+.cmp-card dt { color: var(--ink3); font-weight: 600; font-size: 12px; }
+.cmp-card dd { margin: 0; }
+.cmp-card .best { background: color-mix(in srgb, var(--good) 10%, var(--surface)); border-radius: 8px; font-weight: 700; }
+.cmp-card .best .cmp-best { top: 0; right: 2px; }
+.cmp-swipe { text-align: center; font-size: 12px; color: var(--ink3); margin: -6px 0 0; }
+@media (prefers-reduced-motion: reduce) { .cmp-more .ico { transition: none; } }
+.cmpx [hidden] { display: none !important; }
+@media (max-width: 640px) {
+  .cmp-sum { grid-auto-flow: column; grid-auto-columns: 72%; grid-template-columns: none; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 2px; }
+  .cmp-sum li { scroll-snap-align: start; }
+}

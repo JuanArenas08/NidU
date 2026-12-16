@@ -41,7 +41,7 @@ import { Wifi } from './registry/wifi.tsx';
 import { X } from './registry/x.tsx';
 import { Zap } from './registry/zap.tsx';
 import {
-  ArrowLeftRight, Bath, BedDouble, Building, Bus, Car, Footprints, LayoutGrid, MapIcon, Ruler, Sofa, Target, WashingMachine,
+  ArrowLeftRight, Bath, BedDouble, Building, Bus, Car, Footprints, Columns, LayoutGrid, LinkIcon, MapIcon, Ruler, Sofa, Target, WashingMachine,
 } from './custom.jsx';
 
 export const ICONS = {
@@ -51,7 +51,7 @@ export const ICONS = {
   'i-wifi': Wifi, 'i-zap': Zap, 'i-drop': Droplet, 'i-sofa': Sofa, 'i-bed': BedDouble, 'i-bath': Bath,
   'i-ruler': Ruler, 'i-wash': WashingMachine, 'i-car': Car, 'i-snow': Snowflake, 'i-plus': Plus,
   'i-grid': LayoutGrid, 'i-msg': MessageSquare, 'i-eye': Eye, 'i-camera': Camera, 'i-star': Star,
-  'i-phone': Phone, 'i-map': MapIcon, 'i-tag': Tag, 'i-list': List, 'i-logout': LogOut,
+  'i-phone': Phone, 'i-map': MapIcon, 'i-link': LinkIcon, 'i-cmp': Columns, 'i-tag': Tag, 'i-list': List, 'i-logout': LogOut,
   'i-swap': ArrowLeftRight, 'i-clock': Clock, 'i-trend': TrendingUp, 'i-target': Target, 'i-users': Users,
   'i-building': Building, 'i-edit': Pencil, 'i-trash': Trash2, 'i-lock': Lock, 'i-mail': Mail,
   'i-sun': Sun, 'i-moon': Moon, 'i-wallet': Wallet, 'i-arrow': ArrowRight,

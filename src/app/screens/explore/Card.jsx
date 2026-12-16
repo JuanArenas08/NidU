@@ -51,8 +51,8 @@ export default function Card({ l, i }) {
       <button type="button" className={`fav ${fav ? 'on' : ''}`} data-act="fav" data-id={l.id} aria-label="Favorito" aria-pressed={fav}>
         <Icon name="i-heart" cls="sm" />
       </button>
-      <button type="button" className={`cmpb ${cmp ? 'on' : ''}`} data-act="cmp" data-id={l.id} aria-label="Comparar" title="Agregar a comparar" aria-pressed={cmp}>
-        <Icon name="i-list" cls="sm" />
+      <button type="button" className={`cmpb ${cmp ? 'on' : ''}`} data-act="cmp" data-id={l.id} aria-label={cmp ? "Quitar de comparar" : "Agregar a comparar"} title={cmp ? "Quitar de comparar" : "Agregar a comparar"} aria-pressed={cmp}>
+        <Icon name="i-cmp" cls="sm" />
       </button>
     </motion.div>
   );

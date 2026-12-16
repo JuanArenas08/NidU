@@ -137,6 +137,18 @@ NidU-web/
    └─ app.css              Transiciones, tonos de acento y contraste
 ```
 
+### Cambios de la v26.2
+- **Portada:** cada universidad muestra una foto real de su campus (Wikimedia Commons, con crédito en Créditos) y su logo en una placa pequeña; los paneles cerrados quedan en gris y los logos conservan su color.
+- **Comparar:** resumen con el más barato, el más cercano, el mejor valorado y el más seguro; encabezado y primera columna fijos; «×» para quitar cada arriendo; lo secundario dentro de «Más detalles»; en celular, tarjetas que se deslizan. «Lo mejor» se marca con color y con un visto. Ícono nuevo de dos columnas.
+- **Notificaciones:** pestañas «Avisos» y «Novedades», grupos «Hoy» y «Antes», punto en los no leídos y «Marcar todo como leído».
+- **Novedades:** versión y fecha, máximo 3 puntos con ícono de color y un botón para probar cada uno; contenido actualizado a la v26.
+
+### Cambios de la v26.1
+- Portada: sin la línea dorada junto al texto de cada universidad.
+- Encabezado: en pantallas de menos de 1200 px la búsqueda es una lupa que abre el campo debajo (el texto ya no se corta).
+- Detalle: el botón «Copiar enlace» ya muestra su ícono; tocar los íconos de servicios ya no los resalta ni selecciona.
+- Panel del agente: en tablet, precio, estado y botones alineados entre filas; las cifras de las tarjetas quedan a la misma altura.
+
 ### Cambios de la v26 (base de datos real y robustez)
 - **Cuentas reales con Supabase:** inicio de sesión de estudiantes y agentes con contraseña (hash bcrypt), registro con confirmación por correo, «¿Olvidaste tu contraseña?» con enlace que caduca, cierre automático tras 1 hora sin actividad. «Probar como…» sigue siendo local.
 - **Datos de la cuenta en el servidor** (`user_state`): favoritos, amigos, presupuesto… se sincronizan; en el dispositivo ya no quedan método de pago, teléfono ni aceptación legal. Si no hay internet, se suben al volver.

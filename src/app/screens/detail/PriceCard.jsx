@@ -40,7 +40,7 @@ export function PriceCard({ l }) {
             <button type="button" className="btn pri block" data-act="contact"><Icon name="i-msg" cls="sm" />Contactar al agente</button>
             <button type="button" className="btn sec block" data-act="visit"><Icon name="i-clock" cls="sm" />Agendar visita</button>
             {student && <button type="button" className="btn ghost block sm" data-act="shareRent" data-id={l.id}><Icon name="i-users" cls="sm" />Arrendar con un amigo</button>}
-            <button type="button" className="btn ghost block sm" data-act="cmp" data-id={l.id}><Icon name="i-list" cls="sm" />{S.cmp.has(l.id) ? 'Quitar de comparar' : 'Agregar a comparar'}</button>
+            <button type="button" className="btn ghost block sm" data-act="cmp" data-id={l.id}><Icon name="i-cmp" cls="sm" />{S.cmp.has(l.id) ? 'Quitar de comparar' : 'Agregar a comparar'}</button>
           </>)}
         </div>
         <div className="agent" role="button" tabIndex={0} data-act="agentProfile" data-ag={l.ag}>

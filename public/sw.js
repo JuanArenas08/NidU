@@ -5,7 +5,7 @@
       - Imágenes y fuentes: copia guardada y se actualiza en segundo plano.
       - Nunca se guardan respuestas de Supabase (datos de cuentas) ni nada que no sea GET.
    2. Notificaciones push: muestra el aviso y, al tocarlo, abre la pantalla indicada. */
-const VERSION = 'nidu-v26.0';
+const VERSION = 'nidu-v26.2';
 const SHELL = ['./', './index.html', './config.js', './boot/theme.js', './boot/skeleton.js', './boot/skeleton.css', './manifest.webmanifest', './favicon-32.png', './icon-192.png'];
 
 self.addEventListener('install', (e) => {

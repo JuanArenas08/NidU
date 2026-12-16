@@ -15,7 +15,7 @@ export default function CompareBar() {
         {n > 0 && (
           <motion.div key="bar" className="cmpbar" initial={hidden} exit={hidden}
             animate={{ opacity: 1, y: 0, x: '-50%', filter: 'blur(0px)' }} transition={{ duration: 0.35, ease: EASE }}>
-            <Icon name="i-list" cls="sm" />
+            <Icon name="i-cmp" cls="sm" />
             <span><CountingNumber number={n} /> para comparar</span>
             <button type="button" className="btn sm cmp-go" data-act="cmpOpen">Comparar</button>
             <button type="button" className="btn sm ghost cmp-clear" data-act="cmpClear">Limpiar</button>

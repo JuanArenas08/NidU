@@ -38,6 +38,9 @@ import { installDoubleClickGuard } from './cloud/once.js';
 import { installNetwork } from './net/network.js';
 import { installNearMe } from './geo/nearMe.js';
 import { installShare } from './share.js';
+import { installHeaderSearch } from './headerSearch.js';
+import { installCompare } from './compare/compare.js';
+import { installNotifPanel } from './feedback/notifPanel.js';
 import ErrorBoundary from './security/ErrorBoundary.jsx';
 import './security/security.css';
 import { transitionTo, installTabCrossfade, trackCards } from './transitions.js';
@@ -52,6 +55,9 @@ installDoubleClickGuard();
 installNetwork();
 installNearMe();
 installShare();
+installHeaderSearch();
+installCompare();
+installNotifPanel();
 installAnalytics();
 
 /* 1. Iconos animados y fondos para las pantallas que aún no están en React. */

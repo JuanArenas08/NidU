@@ -65,12 +65,14 @@
 .ag-subtext { margin: 12px 0; font-size: 13.5px; }
 
 @media (max-width: 1180px) {
-  .ag-rowi { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "l st acts" "l price int"; }
-  .ag-l { grid-area: l; } .ag-st { grid-area: st; } .ag-acts { grid-area: acts; } .ag-price { grid-area: price; display: flex; align-items: center; gap: 8px; } .ag-int { grid-area: int; }
+  /* v26.1: columnas de ancho fijo para que precio, estado y botones queden alineados entre filas */
+  .ag-rowi { grid-template-columns: minmax(0, 1fr) 150px 214px; grid-template-areas: "l price acts" "l int st"; row-gap: 8px; }
+  .ag-l { grid-area: l; } .ag-st { grid-area: st; justify-self: end; } .ag-acts { grid-area: acts; } .ag-price { grid-area: price; display: flex; align-items: center; gap: 8px; } .ag-int { grid-area: int; }
 }
 @media (max-width: 600px) {
   .amain .ahead .btn { width: 100%; justify-content: center; }
   .ag-rowi { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "l l" "price st" "int acts"; padding: 14px 0; gap: 10px; }
+  .ag-st { justify-self: end; }
   .ag-mini { grid-template-columns: repeat(2, 1fr); }
   .ag-chart .v, .ag-chart .d { font-size: 16px; }
 }
@@ -110,3 +112,8 @@
 }
 /* Encabezado compacto de las pestañas que no son el panel */
 .ahead.ahead-sm h1 { font-size: clamp(22px, 4vw, 28px); }
+
+/* v26.1: tarjetas de cifras con la etiqueta a 2 líneas como máximo: los números quedan a la misma altura */
+.stat .top2 { min-height: 2.7em; align-items: flex-start; gap: 8px; }
+.stat .top2 .ico { flex: none; margin-top: 1px; }
+.top .tag.blue { white-space: nowrap; }
