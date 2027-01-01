@@ -288,7 +288,18 @@ function approveJoin() {
   toast('¡Ya eres roomie! Paga tu parte de este mes desde tu perfil');
 }
 
+/* Para arrendar: tarjeta, teléfono y foto de perfil obligatorios */
+function requisitos(e) {
+  if (!e.target.closest?.('[data-act="linkWiz"],[data-act="flowSign"],[data-act="acceptInvite"],[data-rt="join"]') || !S.user) return;
+  const faltan = [[S.payMethod, 'una tarjeta'], [S.user.phone, 'un número de teléfono'], [S.user.avatar, 'una foto de perfil']].filter(([v]) => !v).map(([, t]) => t);
+  if (!faltan.length) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  modal(`${mhead('Completa tu perfil')}<div class="mb"><p>Para arrendar te falta agregar: <b>${faltan.join(', ')}</b>.</p></div>
+    <div class="mf"><button type="button" class="btn pri" data-act="go" data-v="perfil">Ir a mi perfil</button></div>`);
+}
+
 export function installRental() {
+  window.addEventListener('click', requisitos, true);
   window.niduSyncListing = syncListing;
   /* Mientras tengas un arriendo activo (como titular o roomie) no puedes arrendar otro */
   const origRenting = window.isRenting;

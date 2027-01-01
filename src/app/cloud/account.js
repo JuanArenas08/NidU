@@ -306,7 +306,8 @@ function addForgotLinks() {
   /* Botón de Google en el acceso y el registro de agentes */
   const ag = document.querySelector('form[data-form="login"], form[data-form="reg"]');
   if (window.NIDU_CONFIG?.google && ag && (ag.querySelector('#lgMail') || ag.querySelector('#rgMail')) && !ag.querySelector('.g-btn')) {
-    ag.querySelector('.fld')?.insertAdjacentHTML('beforebegin', `<button type="button" class="btn sec block g-btn" data-google-login>${GOOGLE_SVG}Continuar con Google</button><p class="mini g-or">Trae tu nombre y tu foto de Google · o usa tu correo y contraseña</p>`);
+    const main = [...ag.querySelectorAll('[type=submit], .btn.pri')].pop();
+    main?.insertAdjacentHTML('afterend', `<p class="mini g-or">o inicia sesión con:</p><button type="button" class="btn sec block g-btn" data-google-login>${GOOGLE_SVG}Google</button>`);
   }
   for (const id of ['#lgPass', '#ssoPass']) {
     const f = document.querySelector(id)?.closest('.fld');

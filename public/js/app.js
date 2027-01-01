@@ -18,6 +18,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
   case 'remind':closeModal();toast('Recordatorio de pago enviado al inquilino (demo)');break;
   case 'agentProfile':openAgentProfile(a.dataset.ag);break;
   case 'uniPick':authUni=a.dataset.u;sstep='sso';reAuth();break;
+  case 'authHome':sstep='pick';authUni=null;history.replaceState(null,'','#inicio');go('inicio');dispatchEvent(new HashChangeEvent('hashchange'));break;
   case 'ssoBack':sstep='pick';authUni=null;reAuth();break;
   case 'ssoGo':submitSso();break;
   case 'sw':S.notify=!S.notify;a.classList.toggle('on',S.notify);break;
@@ -31,7 +32,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
   case 'budget':e.preventDefault();$('#menu')?.classList.remove('on');modal(`${mhead(`Tu presupuesto mensual`)}<div class="mb"><div data-island="budget" class="bp-host" data-id="mb" data-value="${S.budget}"></div><p style="color:var(--ink2);font-size:13.5px;margin-top:12px">Usamos tu presupuesto para decirte si cada arriendo es justo, promedio o caro para ti.</p></div><div class="mf"><button class="btn pri" data-act="saveBudget">Guardar</button></div>`);break;
   case 'saveBudget':S.budget=+$('#mb').value;store();closeModal();toast(`Presupuesto actualizado a $${S.budget}`);render();break;
   case 'close':closeModal();break;
-  case 'openL':{const l=L.find(x=>x.id===id);if(!l)return;S.sel=l;S.dir='ida';l.views++;$('#menu')?.classList.remove('on');closeModal();go('arriendo');break;}
+  case 'openL':{const l=L.find(x=>x.id===id);if(!l)return;if(location.hash!=='#arriendo')S.backTo=location.hash==='#mensajes'?'mensajes':'explorar';S.sel=l;S.dir='ida';l.views++;$('#menu')?.classList.remove('on');closeModal();go('arriendo');break;}
   case 'fav':e.stopPropagation();S.fav.has(id)?S.fav.delete(id):S.fav.add(id);store();a.classList.toggle('on');toast(S.fav.has(id)?'Guardado en favoritos':'Quitado de favoritos');if(onlyFav)paintResults();break;
   case 'pin':showPop(id);break;
   case 'closePop':a.closest('.popup').remove();break;

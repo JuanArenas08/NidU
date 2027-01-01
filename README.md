@@ -12,6 +12,8 @@ estudiantes.
 > mapa real (OpenStreetMap) y arriendos reales publicados por agentes; los arriendos
 > marcados «Ejemplo», los chats, los SMS y los pagos siguen **simulados**.
 
+> **v32:** volver a mensajes, botón de Google reubicado, requisitos para arrendar, etiquetas sin cortes y mapa con menos detalle al alejar.
+>
 > **v31.2:** las opciones rápidas van en una fila deslizable con «Filtros» debajo.
 >
 > **v31.1:** corregido el espacio sobrante en móvil.

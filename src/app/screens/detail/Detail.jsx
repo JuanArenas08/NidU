@@ -37,7 +37,7 @@ function DetailView({ l }) {
   return (
     <>
       <div className="crumb">
-        <button type="button" data-act="go" data-v="explorar"><Icon name="i-back" cls="sm" />Volver a resultados</button>
+        <button type="button" data-act="go" data-v={G.S.backTo || 'explorar'}><Icon name="i-back" cls="sm" />{G.S.backTo === 'mensajes' ? 'Volver a mensajes' : 'Volver a resultados'}</button>
         <span className="crumb-here">/ {l.zone}</span>
       </div>
       <Gallery l={l} />

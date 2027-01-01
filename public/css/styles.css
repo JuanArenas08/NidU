@@ -852,3 +852,10 @@ html,body{overflow-x:clip;max-width:100%}
 @media (max-width:420px){#appTop [class*=uni]{flex:1 0 44px;min-width:44px!important}#appTop header,#appTop>*{gap:4px}}
 @media (max-width:420px){#appTop button,#appTop .nbell{width:40px!important;min-width:40px!important;flex:none;padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}#appTop img{max-width:40px}#appTop [class*=uni],#appTop [class*=uni] button{min-width:40px!important;width:40px!important}}
 @media (max-width:420px){#appTop .in{gap:4px!important}}
+
+/* v32: etiquetas de las fotos sin cortarse y títulos de ingreso más compactos */
+.card .th .tag{max-width:calc(100% - 12px);font-size:10.5px;padding:2px 7px}
+.card .th .tag.tnew{top:32px}
+.card .th .tag.vph{top:auto;bottom:6px}
+.card .th .vph-t{display:none}
+@media (max-width:480px){.sso h1,.auth-form h1{font-size:22px;line-height:1.2}}
