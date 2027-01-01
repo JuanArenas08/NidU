@@ -173,6 +173,7 @@ export default function Profile() {
           <div className="sx-rate"><Stars v={rt.v} cls="sm" /><b>{rt.v}</b><span>que te dan los arrendadores ({rt.n})</span></div>
         </div>
       </motion.header>
+      {!S.myRent && <button type="button" className="btn sec rm-all" data-rt="roomies"><Icon name="i-users" cls="sm" />Buscar roomie</button>}
 
       <div className="sx-kpis">
         <Kpi icon="i-home" value={ren.length} label="Arrendando ahora" i={1} />

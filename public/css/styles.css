@@ -837,3 +837,9 @@ html.js [data-reveal].rv-in{opacity:1;transform:none;
 .paid-ok span{display:inline-grid;place-items:center;width:72px;height:72px;border-radius:50%;background:#0f7a4a;color:#fff;font-size:38px;margin-bottom:12px;animation:paidpop .5s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes paidpop{from{transform:scale(0);opacity:0}}
 @media (prefers-reduced-motion:reduce){.paid-ok span{animation:none}}
+
+/* v31: sección «Buscan roomie» */
+.rm-list{display:grid;gap:8px}
+.rm-row{display:block;width:100%;text-align:left;min-height:48px;padding:12px;border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere}
+.rm-row small{display:block;color:var(--ink2)}
+.rm-all{width:100%;justify-content:center;margin:10px 0}

@@ -27,14 +27,17 @@ export default function RoomPosts({ title = 'Buscan roomie' }) {
           </div>
         );
       })()}
-      {!q && posts.map((p) => {
+      {!q && posts.map((p, n) => {
         const l = G.L.find((x) => x.id === p.lid);
         if (!l) return null;
         return (
-          <div className="sx-card sx-row" key={p.lid}>
+          <div key={p.lid}>
+          <div className="sx-card sx-row">
             <Thumb l={l} />
             <div className="sx-grow"><b>{l.t}</b><small>{l.zone} · {p.by} busca {p.spots === 1 ? '1 roomie' : `${p.spots} roomies`} · pagarías ${p.amount}/mes</small></div>
             <button type="button" className="btn sec sm" data-rt="join" data-id={p.lid}>Quiero unirme</button>
+          </div>
+          {n === 0 && <button type="button" className="btn sec sm rm-all" data-rt="roomies"><Icon name="i-users" cls="sm" />Ver todos los que buscan roomie</button>}
           </div>
         );
       })}

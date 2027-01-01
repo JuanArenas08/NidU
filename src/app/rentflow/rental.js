@@ -227,6 +227,37 @@ export function roomPosts() {
   const seed = [{ lid: 14, by: 'Ana Lucía R.', amount: 70, spots: 1 }];
   return [...seed, ...(S.roomPosts || [])].filter((p) => !p.mine && !(S.myRent && S.myRent.lid === p.lid));
 }
+/* Lista de cupos, detalle y perfil de cada estudiante */
+const find = (lid) => ({ p: roomPosts().find((x) => x.lid === lid), l: L.find((x) => x.id === lid) });
+const studentsOf = (p, l) => [...new Set([p.by, ...(l.tenants || []).map((t) => t.n)])];
+const row = (attrs, title, sub) => `<button type="button" class="rm-row" ${attrs}><b>${esc(title)}</b><small>${esc(sub)}</small></button>`;
+
+function roomiesModal() {
+  const items = roomPosts().map((p) => {
+    const l = L.find((x) => x.id === p.lid);
+    return l ? row(`data-rt="rmDetail" data-id="${l.id}"`, l.t, `${l.zone} · busca ${p.by} · $${p.amount} al mes · ${p.spots} cupo(s)`) : '';
+  }).join('');
+  modal(`${mhead('Buscan roomie')}<div class="mb rm-list">${items || '<p>Por ahora no hay cupos publicados.</p>'}</div>`);
+}
+function roomDetail(lid) {
+  const { p, l } = find(lid); if (!p || !l) return;
+  const people = studentsOf(p, l).map((n) => row(`data-rt="rmStudent" data-id="${lid}" data-n="${esc(n)}"`, n, n === p.by ? 'Titular · ver perfil' : 'Roomie · ver perfil')).join('');
+  modal(`${mhead(esc(l.t))}<div class="mb rm-list">
+    <p>Pagarías <b>$${p.amount}</b> cada mes. Cupos: <b>${p.spots}</b>. Zona: ${esc(l.zone)}.</p>
+    <h4>Estudiantes</h4>${people}
+    <h4>Arrendador</h4>${row(`data-act="agentProfile" data-ag="${l.ag}"`, agentOf(l).n, 'Ver perfil del arrendador')}
+    <h4>Arriendo</h4>${row(`data-rt="rmListing" data-id="${lid}"`, l.t, 'Ver el anuncio completo')}</div>
+    <div class="mf"><button type="button" class="btn ghost" data-rt="roomies">Volver a la lista</button><button type="button" class="btn pri" data-rt="join" data-id="${lid}">Quiero unirme</button></div>`);
+}
+function studentModal(lid, n) {
+  const { l } = find(lid); if (!l) return;
+  const f = Object.values(FR).find((x) => x.n === n);
+  modal(`${mhead('Perfil del estudiante')}<div class="mb rm-list"><p><b>${esc(n)}</b></p>
+    <p>${f ? 'Está en tu lista de estudiantes de NidU.' : 'Perfil de ejemplo: todavía no comparte más datos.'}</p>
+    ${row(`data-rt="rmListing" data-id="${lid}"`, l.t, 'Arriendo donde busca compartir')}</div>
+    <div class="mf"><button type="button" class="btn ghost" data-rt="rmDetail" data-id="${lid}">Volver</button></div>`);
+}
+
 function joinPost(lid) {
   const p = roomPosts().find((x) => x.lid === lid); const l = L.find((x) => x.id === lid);
   if (!p || !l) return;
@@ -273,6 +304,10 @@ export function installRental() {
     if (a === 'end') endModal();
     if (a === 'sim15') simAdvance('15');
     if (a === 'simDue') simAdvance('due');
+    if (a === 'roomies') roomiesModal();
+    if (a === 'rmDetail') roomDetail(+t.dataset.id);
+    if (a === 'rmStudent') studentModal(+t.dataset.id, t.dataset.n);
+    if (a === 'rmListing') { closeModal(); location.hash = 'explorar'; setTimeout(() => document.querySelector(`[data-act="openL"][data-id="${t.dataset.id}"], .card[data-id="${t.dataset.id}"]`)?.click(), 300); }
     if (a === 'join') joinPost(+t.dataset.id);
     if (a === 'joinOk') approveJoin();
     if (a === 'cancelJoin') { S.joinReq = null; store(); bump(); }
