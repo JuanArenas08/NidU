@@ -843,3 +843,12 @@ html.js [data-reveal].rv-in{opacity:1;transform:none;
 .rm-row{display:block;width:100%;text-align:left;min-height:48px;padding:12px;border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere}
 .rm-row small{display:block;color:var(--ink2)}
 .rm-all{width:100%;justify-content:center;margin:10px 0}
+/* v31.1: en móvil el mapa y los mensajes no ensanchan la página */
+html,body{overflow-x:clip;max-width:100%}
+.explore,.explore>*,.sx,.sx>*{min-width:0}
+.explore .map{overflow:hidden;max-width:100%;contain:paint}
+@media (max-width:860px){.explore{grid-template-columns:minmax(0,1fr);max-width:100vw}.cbar{max-width:100vw}}
+@media (max-width:420px){#appTop header,#appTop>*{gap:6px;padding-left:8px;padding-right:8px;min-width:0}#appTop header *{min-width:0}#appTop .bellslot,#appTop .nbell{flex:none}#appTop [class*=uni]{flex:1 1 0;overflow:hidden}}
+@media (max-width:420px){#appTop [class*=uni]{flex:1 0 44px;min-width:44px!important}#appTop header,#appTop>*{gap:4px}}
+@media (max-width:420px){#appTop button,#appTop .nbell{width:40px!important;min-width:40px!important;flex:none;padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}#appTop img{max-width:40px}#appTop [class*=uni],#appTop [class*=uni] button{min-width:40px!important;width:40px!important}}
+@media (max-width:420px){#appTop .in{gap:4px!important}}

@@ -12,6 +12,8 @@ estudiantes.
 > mapa real (OpenStreetMap) y arriendos reales publicados por agentes; los arriendos
 > marcados «Ejemplo», los chats, los SMS y los pagos siguen **simulados**.
 
+> **v31.1:** corregido el espacio sobrante en móvil.
+>
 > **v31:** sección «Buscan roomie» con lista, detalle y accesos desde el menú, el perfil y Explorar.
 >
 > **v30:** recargo del 5% tras 2 meses de atraso, aviso y confirmación de pago, y fechas en los avisos simulados.
