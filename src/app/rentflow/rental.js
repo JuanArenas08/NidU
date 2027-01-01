@@ -294,20 +294,25 @@ function requisitos(e) {
   const pub = S.user?.role === 'agente' && e.target.closest?.('[data-act="go"][data-v="publicar"]');
   if (!e.target.closest?.('[data-act="linkWiz"],[data-act="flowSign"],[data-act="acceptInvite"],[data-rt="join"],[data-act="go"][data-v="publicar"]') || !S.user) return;
   if (e.target.closest('[data-v="publicar"]') && !pub) return;
+  if (faltanRequisitos(pub)) { e.preventDefault(); e.stopImmediatePropagation(); }
+}
+function faltanRequisitos(pub) {
+  if (!S.user) return false;
   const req = [[S.payMethod, 'Tarjeta de pago'], [S.user.phone, 'Número de teléfono'], [S.user.avatar, 'Foto de perfil'], ...(pub ? [[S.subscribed, 'Suscripción activa']] : [])];
   const ok = req.filter(([v]) => v).length;
-  if (ok === req.length) return;
-  e.preventDefault(); e.stopImmediatePropagation();
+  if (ok === req.length) return false;
   modal(`${mhead('Completa tu perfil')}<div class="mb cp">
     <div class="cp-hero" aria-hidden="true">${ic('i-shield')}</div>
     <p>Te falta poco para poder ${pub ? 'publicar' : 'arrendar'}: <b>${ok} de ${req.length}</b> listos.</p>
     <div class="cp-bar"><i style="width:${(ok / req.length) * 100}%"></i></div>
     <ul>${req.map(([v, t]) => `<li class="${v ? 'ok' : ''}"><span aria-hidden="true">${v ? '✓' : '+'}</span>${t}<small>${v ? 'Listo' : 'Falta'}</small></li>`).join('')}</ul></div>
     <div class="mf"><button type="button" class="btn pri block" data-act="go" data-v="perfil">Completar ahora</button></div>`);
+  return true;
 }
 
 export function installRental() {
   window.addEventListener('click', requisitos, true);
+  window.faltanRequisitos = () => faltanRequisitos(false);
   window.niduSyncListing = syncListing;
   /* Mientras tengas un arriendo activo (como titular o roomie) no puedes arrendar otro */
   const origRenting = window.isRenting;

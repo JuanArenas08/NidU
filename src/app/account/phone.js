@@ -56,7 +56,7 @@ async function start(what, then) {
 function newNumberModal() {
   modal(`${mhead('Nuevo número')}<div class="mb"><div class="fld"><label for="npPhone">Número de teléfono</label>
     <input class="inp" id="npPhone" type="tel" inputmode="numeric" data-phone placeholder="0991234567" autocomplete="tel">
-    <div class="errtxt">El teléfono debe tener exactamente 10 dígitos (solo números).</div></div>
+    <div class="errtxt">El celular debe tener 10 dígitos y empezar con 09.</div></div>
     <p class="hint">Reemplaza al anterior: cada cuenta tiene un solo número.</p></div>
     <div class="mf"><button type="button" class="btn ghost" data-act="close">Cancelar</button><button type="button" class="btn pri" data-ph-save>Verificar por SMS</button></div>`);
   setTimeout(() => document.getElementById('npPhone')?.focus(), 60);
@@ -88,7 +88,7 @@ export function installPhone() {
     }
     if (t.hasAttribute('data-ph-save')) {
       const v = (document.getElementById('npPhone')?.value || '').trim();
-      if (!/^\d{10}$/.test(v)) { vfld('#npPhone', false); toast('El teléfono debe tener exactamente 10 dígitos'); return; }
+      if (!/^09\d{8}$/.test(v)) { vfld('#npPhone', false); toast('El celular debe tener 10 dígitos y empezar con 09'); return; }
       smsVerify(v, async () => { S.user.phone = v; store(); await saveRemote(v); bump(); toast('Número actualizado'); });
     }
   }, true);

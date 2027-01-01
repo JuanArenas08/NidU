@@ -24,7 +24,7 @@ export function ensureChat(lid) {
   let c = S.chats.find((x) => x.lid === lid);
   if (!c) {
     const l = L.find((x) => x.id === lid);
-    c = { id: ++CHATID, lid, agentKey: l?.ag, msgs: [], unread: 0, stage: 'inicio' };
+    c = { id: (CHATID = Math.max(CHATID, ...S.chats.map((k) => k.id)) + 1), lid, agentKey: l?.ag, msgs: [], unread: 0, stage: 'inicio' };
     S.chats.unshift(c);
   }
   c.stage ||= 'inicio';
@@ -54,7 +54,7 @@ export function makeAgreement({ lid, student, months, start, deposit, mates = []
   const p = price || l.price;
   const share = Math.round(p / (mates.length + 1));
   const lk = {
-    id: ++LINKSEQ, lid, student, status: 'pending', h: now(),
+    id: (LINKSEQ = Math.max(LINKSEQ, ...S.links.map((k) => k.id)) + 1), lid, student, status: 'pending', h: now(), // no repetir ids guardados
     months: months || termOf(l), start: (start || today0()).toISOString(), deposit: deposit ?? depOf(l),
     mates, price: p, share,
   };

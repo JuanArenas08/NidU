@@ -39,7 +39,7 @@ function ChatItem({ c, on, onOpen, i }) {
 
 /* Tarjeta del acuerdo que envía el agente: se toca para revisarlo y aceptarlo (v27) */
 function AgreementCard({ linkId }) {
-  const lk = G.S.links.find((x) => x.id === linkId);
+  const lk = G.S.links.findLast((x) => x.id === linkId);
   if (!lk) return null;
   const l = G.L.find((x) => x.id === lk.lid);
   const done = lk.status === 'done';

@@ -45,7 +45,7 @@ function scrubLocal() {
   try {
     const d = JSON.parse(localStorage.getItem('nidu') || 'null');
     if (d) {
-      delete d.payMethod; delete d.accept;
+      delete d.payMethod; delete d.payMethods; delete d.accept;
       if (d.user) d.user = { name: d.user.name, email: d.user.email, role: d.user.role, uni: d.user.uni };
       localStorage.setItem('nidu', JSON.stringify(d));
     }

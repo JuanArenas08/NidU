@@ -26,6 +26,8 @@ Supabase guarda las contraseñas con **bcrypt** (hash con sal); NidU nunca las v
 `https://login.microsoftonline.com/b7af8caf-83d8-4644-85ae-317c545223c1` (solo cuentas del directorio de ESPOL). Los
 *Client secret* van **solo** aquí. Pasos completos en el README principal («Entrar con ESPOL»).
 
+**Datos de prueba (opcional):** `seeds/agente_prueba.sql` completa la cuenta de prueba del agente (teléfono, foto, suscripción y una tarjeta ficticia). No usarlo con cuentas reales.
+
 **Migraciones:** `migrations/001` a `005`, en orden, en SQL Editor. La 005 (v29) agrega los arriendos compartidos
 (validación de textos, fotos y zonas en el servidor, tope de 30 por agente, `listing_agents` con datos mínimos) y la
 regla de cuentas de ESPOL en `handle_new_user`.

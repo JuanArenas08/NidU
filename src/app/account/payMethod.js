@@ -26,7 +26,9 @@ function form() {
     const chk = { '#pmNum': C.validNumber, '#pmExp': C.validExpiry, '#pmCvv': C.validCvv, '#pmName': C.validName };
     const ok = Object.entries(chk).map(([id, fn]) => vfld(id, fn(document.querySelector(id).value))).every(Boolean);
     if (!ok) { toast('Revisa los datos de la tarjeta marcados'); return; }
-    S.payMethod = payMethodFrom();
+    const card = payMethodFrom();
+    S.payMethods = [card, ...cards().filter((c) => key(c) !== key(card))];
+    S.payMethod = card;
     store();
     window.renderStudentProfile?.();
     saved();
@@ -34,6 +36,56 @@ function form() {
   document.getElementById('pmForm').addEventListener('submit', save);
   document.getElementById('pmSave').addEventListener('click', save);
 }
+
+/* Tarjetas guardadas: la principal es S.payMethod */
+const key = (c) => `${c.brand}-${c.last4}`;
+function cards() {
+  const all = S.payMethods || [];
+  return S.payMethod && !all.some((c) => key(c) === key(S.payMethod)) ? [S.payMethod, ...all] : all;
+}
+function commit(next, main) {
+  S.payMethods = next;
+  S.payMethod = next.find((c) => main && key(c) === key(main)) || next[0] || null;
+  store(); window.render?.();
+}
+function list() {
+  const rows = cards().map((c, i) => {
+    const main = S.payMethod && key(c) === key(S.payMethod);
+    return `<li><span class="pml-brand">${esc(c.brand)}</span>
+      <div><b>•••• ${esc(c.last4)}${main ? ' <em>Principal</em>' : ''}</b><small>${c.kind === 'debito' ? 'Débito' : 'Crédito'}, vence ${esc(c.exp)}</small></div>
+      <div class="pml-acts">${main ? '' : `<button type="button" class="btn ghost sm" data-pm="main" data-i="${i}">Hacer principal</button>`}<button type="button" class="btn sec sm" data-pm="edit" data-i="${i}">Editar</button><button type="button" class="btn ghost sm" data-pm="del" data-i="${i}">Eliminar</button></div></li>`;
+  }).join('');
+  modal(`${mhead('Métodos de pago')}<div class="mb"><button type="button" class="btn pri sm pml-add" data-pm="add">${ic('i-plus', 'sm')}Agregar método de pago</button>
+    <ul class="pml">${rows || '<li>No tienes tarjetas guardadas.</li>'}</ul></div>`);
+}
+function edit(i) {
+  const c = cards()[i];
+  modal(`${mhead(`Editar ${esc(c.brand)} •••• ${esc(c.last4)}`)}<div class="mb">
+    <div class="fld"><label for="pmeExp">Vencimiento</label><input class="inp" id="pmeExp" data-card="exp" inputmode="numeric" maxlength="5" value="${esc(c.exp)}"><div class="errtxt">Usa el formato MM/AA con una fecha vigente.</div></div>
+    <div class="fld"><label for="pmeKind">Tipo</label><select class="inp" id="pmeKind"><option value="credito">Crédito</option><option value="debito"${c.kind === 'debito' ? ' selected' : ''}>Débito</option></select></div></div>
+    <div class="mf"><button type="button" class="btn ghost" data-pm="list">Volver</button><button type="button" class="btn pri" data-pm="save" data-i="${i}">Guardar cambios</button></div>`);
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest?.('[data-pm]');
+  if (!t) return;
+  const a = t.dataset.pm; const i = +t.dataset.i; const all = [...cards()];
+  if (a === 'add') form();
+  if (a === 'list') list();
+  if (a === 'edit') edit(i);
+  if (a === 'main') { commit(all, all[i]); list(); }
+  if (a === 'del') {
+    if (!t.dataset.sure) { t.dataset.sure = '1'; t.textContent = '¿Seguro?'; return; }
+    const main = S.payMethod;
+    all.splice(i, 1); commit(all, main); list();
+  }
+  if (a === 'save') {
+    const exp = document.getElementById('pmeExp').value;
+    if (!vfld('#pmeExp', window.NiduCard.validExpiry(exp))) return;
+    const main = S.payMethod;
+    all[i] = { ...all[i], exp, kind: document.getElementById('pmeKind').value };
+    commit(all, main); list(); toast('Tarjeta actualizada');
+  }
+});
 
 function saved() {
   /* Al terminar, vuelve a donde se pidió el método: pago del arriendo, pago compartido o requisitos del compartido. */
@@ -60,7 +112,7 @@ export function payMethodModal(from) {
     setTimeout(form, 450);
     return;
   }
-  form();
+  if (!from && S.payMethod) list(); else form();
 }
 
 export function installPayMethod() { window.payMethodModal = payMethodModal; }

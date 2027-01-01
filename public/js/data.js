@@ -26,7 +26,7 @@ const tenantDates=(since,extra={})=>({since:fmtD(since),sinceISO:since.toISOStri
 const DEMO_HIST=[{lid:9,t:'Mini depa en Kennedy Norte',dur:'6 meses · terminó hace 2 semanas',ended:true,r:0},{lid:3,t:'Cuarto con baño privado',dur:'5 meses · 2025',ended:true,r:4,t2:'Buena zona, aunque el agua caliente a veces fallaba.'},{lid:0,t:'Residencia en Mapasingue',dur:'4 meses · 2024',ended:true,r:3}];
 
 /* Datos legales y de contacto (un solo lugar para no repetirlos) */
-const LEGAL_VERSION='2026-12-31';          // versión vigente de Términos y Política de privacidad
+const LEGAL_VERSION='2027-01-01';          // versión vigente de Términos y Política de privacidad
 const LEGAL_UPDATED=new Date(LEGAL_VERSION+'T12:00:00').toLocaleDateString('es-EC',{day:'numeric',month:'long',year:'numeric'}); // fecha visible, derivada de la versión
 const CONTACT_MAIL='jparenas@espol.edu.ec'; // correo de contacto del equipo
 const PLAN_PRICE=5;                        // Plan Agente: USD al mes

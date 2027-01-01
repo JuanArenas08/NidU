@@ -12,6 +12,8 @@ estudiantes.
 > mapa real (OpenStreetMap) y arriendos reales publicados por agentes; los arriendos
 > marcados «Ejemplo», los chats, los SMS y los pagos siguen **simulados**.
 
+> **v35:** varias tarjetas (principal, editar, eliminar), corrección al abrir el acuerdo, teléfono marcado como registrado, «Buscan roomie» como fila del menú y botón de simular centrado. También corrige el menú de la cuenta, que se deformaba en celular desde la v31.1.
+>
 > **v34:** tarjeta para agentes y requisitos para publicar, aviso de mayúsculas, ayudas en iconos, mapa y comparación mejorados. Datos de la cuenta de prueba: `supabase/seeds/agente_prueba.sql`.
 >
 > **v33:** ventanas animadas, botón de Google ordenado, comparación de viaje más clara y «Volver» regresa a la lista de universidades.
@@ -149,10 +151,11 @@ NidU-web/
    ├─ screens/student/     Perfil, amigos, zonas, visitas y mensajes del estudiante
    ├─ screens/agent/       Panel del agente, su perfil y publicar o editar un arriendo
    ├─ screens/legal/       Quiénes somos, Privacidad, Términos y Créditos
+   ├─ a11y/hints.js        Aviso de mayúsculas y texto de ayuda en botones de solo icono
    ├─ modal/               Entrada, salida y foco de las ventanas emergentes
    ├─ responsive.css       Ajustes de celular, tablet y pantallas táctiles (auditoría v18.1)
    ├─ mobileNav.js         Menú desplegable de la portada en celular y tablet
-   ├─ account/             Menú de la cuenta, reactivar la suscripción (resub.js) y método de pago del estudiante (payMethod.js)
+   ├─ account/             Menú de la cuenta, reactivar la suscripción (resub.js) y métodos de pago de estudiantes y agentes (payMethod.js)
    ├─ kit/                 Componentes de React Bits (reactbits/, incluye Accordion Gallery) y coss ui (coss/), estrellas (Rating.jsx) e islas para public/js
    ├─ feedback/            Avisos (Toast) y campana de notificaciones de Rare UI
    ├─ forms/               Tarjeta, vista previa animada, OTP, Delete Button y Rail TOC (StepRail) de Rare UI

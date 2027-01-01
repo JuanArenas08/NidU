@@ -28,7 +28,7 @@ export default function AgentAccount() {
       {phone ? (
         <div className="ph-box">
           <span className="ph-ic"><Icon name="i-phone" cls="sm" /></span>
-          <div className="sx-grow"><small>Teléfono (para llamadas)</small><b>{maskPhone(phone)}</b></div>
+          <div className="sx-grow"><small>Teléfono (para llamadas)</small><b>{maskPhone(phone)}</b><span className="ph-ok">✓ Registrado</span></div>
           <div className="ph-acts">
             <button type="button" className="btn ghost sm" data-ph-change>Cambiar</button>
             <button type="button" className="btn ghost sm ph-del" data-ph-del>Eliminar</button>

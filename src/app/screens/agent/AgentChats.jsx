@@ -140,7 +140,7 @@ function Thread({ m, onBack }) {
           <div key={i} className={`sx-msg ${x.me ? 'me' : ''} ${x.sys ? 'sys' : ''}`}>
             {x.sys ? <p className="sx-sys"><Icon name="i-clock" cls="xs" />{x.text}</p> : <>
               <p>{x.text}</p>
-              {x.card && (() => { const lk = G.S.links.find((k) => k.id === x.card.linkId); return lk ? (
+              {x.card && (() => { const lk = G.S.links.findLast((k) => k.id === x.card.linkId); return lk ? (
                 <div className={`sx-deal ${lk.status === 'done' ? 'done' : ''}`}><span className="sx-deal-ic"><Icon name={lk.status === 'done' ? 'i-check' : 'i-edit'} cls="sm" /></span>
                   <span className="sx-grow"><b>Acuerdo de arriendo</b><small>{lk.months === 1 ? 'Mes a mes' : `${lk.months} meses`} · ${lk.share}/mes por persona · desde {G.fmtD(new Date(lk.start))}</small></span>
                   <span className="sx-deal-go">{lk.status === 'done' ? 'Aceptado' : 'Enviado'}</span></div>) : null; })()}

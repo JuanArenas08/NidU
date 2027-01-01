@@ -45,7 +45,7 @@ function Account() {
         /* v27: con número guardado no se edita directo; cambiar o eliminar pide un código del correo */
         <div className="ph-box">
           <span className="ph-ic"><Icon name="i-phone" cls="sm" /></span>
-          <div className="sx-grow"><small>Teléfono (para llamadas)</small><b>{maskPhone(phone)}</b></div>
+          <div className="sx-grow"><small>Teléfono (para llamadas)</small><b>{maskPhone(phone)}</b><span className="ph-ok">✓ Registrado</span></div>
           <div className="ph-acts">
             <button type="button" className="btn ghost sm" data-ph-change>Cambiar</button>
             <button type="button" className="btn ghost sm ph-del" data-ph-del>Eliminar</button>
@@ -55,7 +55,7 @@ function Account() {
         <div className="fld">
           <label htmlFor="spPhone">Número de teléfono (para llamadas)</label>
           <input className="inp" id="spPhone" type="tel" inputMode="numeric" data-phone placeholder="0991234567" autoComplete="tel" />
-          <div className="errtxt">El teléfono debe tener exactamente 10 dígitos (solo números).</div>
+          <div className="errtxt">El celular debe tener 10 dígitos y empezar con 09.</div>
         </div>
         <button type="button" className="btn pri sm" data-act="savePhone">Guardar teléfono</button>
       </>)}
