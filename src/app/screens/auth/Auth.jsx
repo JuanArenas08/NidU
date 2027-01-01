@@ -200,7 +200,7 @@ export default function Auth({ mode }) {
     <div className="auth-form">
       <div className="head">
         <a className="brand" href="#inicio"><img className="i" src="resources/icon.png" alt="" height="34" /><img className="w" src="resources/word.png" alt="NidU" height="22" /></a>
-        <button type="button" className="btn ghost sm" data-act="go" data-v="inicio"><Icon name="i-back" cls="sm" />Volver</button>
+        <button type="button" className="btn ghost sm" data-act="authHome"><Icon name="i-back" cls="sm" />Volver</button>
       </div>
       <AnimatePresence mode="wait" initial={false}><Body key={stepKey()} mode={mode} regStep={regStep} setRegStep={setRegStep} /></AnimatePresence>
       <footer className="fl">

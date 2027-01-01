@@ -383,3 +383,16 @@ html[data-theme=dark] .lp-rot .lp-rot-box { background: var(--gold) !important; 
 /* El gris de los paneles cerrados va solo en la foto: los logos conservan su color */
 .lp-unis .ag-panel__media { filter: none !important; }
 .lp-unis .lp-uni-photo img { filter: grayscale(var(--ag-gray, 0)); transition: filter .4s ease; }
+
+/* v33: comparación de tiempo de viaje */
+.cm-q{font-weight:700;margin-bottom:10px}
+.cm-cities{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.cm-cities button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);font-weight:600}
+.cm-cities button[aria-pressed=true]{background:#0469E6;border-color:#0469E6;color:#fff}
+.cm-row{margin-bottom:18px}
+.cm-row>div:first-child{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-bottom:6px}
+.cm-track{height:18px;border-radius:99px;background:color-mix(in srgb,currentColor 10%,transparent);overflow:hidden}
+.cm-track i{display:block;height:100%;border-radius:99px;background:#8089a3}
+.cm-row.near i{background:#fdb011}
+.cm-gain{font-size:1.25rem;margin:22px 0 8px}
+.cm-note{display:block;opacity:.75}

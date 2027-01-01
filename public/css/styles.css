@@ -859,3 +859,22 @@ html,body{overflow-x:clip;max-width:100%}
 .card .th .tag.vph{top:auto;bottom:6px}
 .card .th .vph-t{display:none}
 @media (max-width:480px){.sso h1,.auth-form h1{font-size:22px;line-height:1.2}}
+
+/* v33: ventanas animadas, requisitos del perfil y botón de Google */
+.mb>*{animation:mbin .35s ease-out both}.mb>*:nth-child(2){animation-delay:.07s}.mb>*:nth-child(3){animation-delay:.14s}.mb>*:nth-child(n+4){animation-delay:.2s}
+@keyframes mbin{from{opacity:0;transform:translateY(10px)}}
+.cp{text-align:center}
+.cp-hero{display:inline-grid;place-items:center;width:68px;height:68px;border-radius:50%;background:#0469E6;color:#fff;margin-bottom:12px;box-shadow:0 0 0 0 rgba(4,105,230,.5);animation:mbin .35s both,cppulse 1.8s .4s infinite}
+.cp-hero .ico{width:32px;height:32px}
+@keyframes cppulse{to{box-shadow:0 0 0 16px rgba(4,105,230,0)}}
+.cp-bar{height:8px;border-radius:9px;background:var(--line);margin:12px 0;overflow:hidden}
+.cp-bar i{display:block;height:100%;background:#fdb011;animation:cpfill .8s ease-out both}
+@keyframes cpfill{from{width:0}}
+.cp ul{list-style:none;padding:0;margin:0;display:grid;gap:8px;text-align:left}
+.cp li{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.cp li span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px dashed #fdb011;font-weight:800}
+.cp li.ok span{border:0;background:#0f7a4a;color:#fff}
+.cp li small{margin-left:auto;color:var(--ink3)}
+:has(>.g-btn){flex-wrap:wrap}
+.g-or,.g-btn{flex:1 0 100%;width:100%;justify-content:center;text-align:center}
+@media (prefers-reduced-motion:reduce){.mb>*,.cp-hero,.cp-bar i{animation:none}}

@@ -18,7 +18,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
   case 'remind':closeModal();toast('Recordatorio de pago enviado al inquilino (demo)');break;
   case 'agentProfile':openAgentProfile(a.dataset.ag);break;
   case 'uniPick':authUni=a.dataset.u;sstep='sso';reAuth();break;
-  case 'authHome':sstep='pick';authUni=null;history.replaceState(null,'','#inicio');go('inicio');dispatchEvent(new HashChangeEvent('hashchange'));break;
+  case 'authHome':if(sstep==='sso'&&document.querySelector('form[data-form="sso"]')){sstep='pick';authUni=null;reAuth();break;}sstep='pick';authUni=null;history.replaceState(null,'','#inicio');go('inicio');dispatchEvent(new HashChangeEvent('hashchange'));break;
   case 'ssoBack':sstep='pick';authUni=null;reAuth();break;
   case 'ssoGo':submitSso();break;
   case 'sw':S.notify=!S.notify;a.classList.toggle('on',S.notify);break;
