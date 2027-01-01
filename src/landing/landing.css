@@ -396,3 +396,18 @@ html[data-theme=dark] .lp-rot .lp-rot-box { background: var(--gold) !important; 
 .cm-row.near i{background:#fdb011}
 .cm-gain{font-size:1.25rem;margin:22px 0 8px}
 .cm-note{display:block;opacity:.75}
+
+/* v34: tarjetas comparativas; solo se animan transform y opacity */
+.cm{grid-column:1/-1;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:16px;text-align:center}
+.cm>*{grid-column:1/-1;margin:0}
+.cm-cities{justify-content:center}
+.cm>.cm-row{grid-column:auto;padding:22px;border:1px solid var(--line);border-radius:18px}
+.cm>.cm-row.near{border:2px solid #fdb011}
+.cm-row>div:first-child{display:grid;gap:4px}
+.cm-row b{font-size:clamp(1.6rem,5vw,2.8rem);line-height:1.15;animation:cmin .4s both}
+.cm-track i{width:100%;transform-origin:left}
+.cm-gain{animation:cmin .4s both}
+.cm-gain b{color:#0469E6;font-size:1.35em}
+@keyframes cmin{from{opacity:0;transform:translateY(8px)}}
+@media (max-width:560px){.cm>.cm-row{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){.cm-row b,.cm-gain{animation:none}}

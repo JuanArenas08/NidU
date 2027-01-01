@@ -8,7 +8,7 @@
 
 function form() {
   modal(`${mhead('Método de pago')}<form class="mb pmform" id="pmForm" novalidate>
-    <p class="pm-lead">Lo usarás para pagar tu arriendo dentro de NidU. Puedes cambiarlo cuando quieras.</p>
+    <p class="pm-lead">${S.user?.role === 'agente' ? 'Se usará para tu Plan Agente.' : 'Lo usarás para pagar tu arriendo dentro de NidU.'} Puedes cambiarlo cuando quieras.</p>
     <div data-island="cardpreview" class="cardpv-host"></div>
     <div class="seg" style="margin:4px 0 0" role="group" aria-label="Tipo de tarjeta"><button type="button" class="on" aria-pressed="true" data-act="payKind" data-k="credito">Crédito</button><button type="button" aria-pressed="false" data-act="payKind" data-k="debito">Débito</button></div>
     <div class="payacct" id="payAcct" aria-hidden="true"><div><div class="slab"><span>Tipo de cuenta</span></div><div class="seg" role="group" aria-label="Tipo de cuenta"><button type="button" class="on" aria-pressed="true" tabindex="-1" data-act="payAcct" data-k="ahorros">Ahorros</button><button type="button" aria-pressed="false" tabindex="-1" data-act="payAcct" data-k="corriente">Corriente</button></div></div></div>

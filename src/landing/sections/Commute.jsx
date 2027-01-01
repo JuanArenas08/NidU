@@ -19,6 +19,7 @@ export default function Commute() {
         </motion.p>
 
         <motion.div {...rise(0.12)} className="lp-panel mt-12">
+          <div className="cm">
           <p className="cm-q">¿Desde dónde viajas?</p>
           <div className="cm-cities" role="group" aria-label="Ciudad de origen">
             {COMMUTE_ORIGINS.map((o) => (
@@ -27,12 +28,13 @@ export default function Commute() {
           </div>
           {[{ id: 'far', t: `Viajando desde ${city.name}`, min: city.min }, { id: 'near', t: 'Viviendo cerca de tu universidad', min: NEAR_AVG_MIN }].map((r) => (
             <div key={r.id} className={`cm-row ${r.id}`}>
-              <div><span>{r.t}</span><b>{hm(r.min)} en bus al día</b></div>
-              <div className="cm-track"><motion.i initial={{ width: 0 }} animate={{ width: `${(r.min / MAX) * 100}%` }} transition={{ duration: 0.8, ease: EASE }} /></div>
+              <div><span>{r.t}</span><b key={r.min}>{hm(r.min)}</b><small>en bus al día</small></div>
+              <div className="cm-track"><motion.i initial={{ scaleX: 0 }} animate={{ scaleX: r.min / MAX }} transition={{ duration: 0.8, ease: EASE }} /></div>
             </div>
           ))}
-          <p className="cm-gain" aria-live="polite">Recuperas <b>{hm(city.min - NEAR_AVG_MIN)}</b> cada día de clases.</p>
+          <p className="cm-gain" aria-live="polite" key={city.key}>Recuperas <b>{hm(city.min - NEAR_AVG_MIN)}</b> cada día de clases.</p>
           <small className="cm-note">Ida y vuelta, con tiempos de ejemplo del prototipo. «Cerca» significa a menos de 3 km.</small>
+          </div>
         </motion.div>
       </div>
     </section>

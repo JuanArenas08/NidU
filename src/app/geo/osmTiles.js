@@ -37,7 +37,8 @@ function draw(m) {
   /* Vista normal: un nivel menos (menos detalle). Al acercar, el mapa completo. */
   st.s0 ||= m.s;
   const detail = m.s > st.s0 * 1.4 ? 0 : 1;
-  const z = Math.max(ZMIN, Math.min(ZMAX, Math.round(z0 + Math.log2(m.s)) - detail));
+  const z = Math.max(ZMIN, Math.min(ZMAX, Math.round(z0 + Math.log2(m.s))));
+  document.querySelectorAll('.map').forEach((e) => e.classList.toggle('map-far', detail === 1));
   const T = K / 2 ** z; // lado de un mosaico, en px del plano
   // Parte visible del plano (+ medio mosaico de margen para que al arrastrar no aparezcan huecos)
   const pad = T / 2;

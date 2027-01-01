@@ -12,6 +12,8 @@ estudiantes.
 > mapa real (OpenStreetMap) y arriendos reales publicados por agentes; los arriendos
 > marcados «Ejemplo», los chats, los SMS y los pagos siguen **simulados**.
 
+> **v34:** tarjeta para agentes y requisitos para publicar, aviso de mayúsculas, ayudas en iconos, mapa y comparación mejorados. Datos de la cuenta de prueba: `supabase/seeds/agente_prueba.sql`.
+>
 > **v33:** ventanas animadas, botón de Google ordenado, comparación de viaje más clara y «Volver» regresa a la lista de universidades.
 >
 > **v32:** volver a mensajes, botón de Google reubicado, requisitos para arrendar, etiquetas sin cortes y mapa con menos detalle al alejar.
@@ -78,7 +80,7 @@ módulos de JavaScript desde `file://`. Usa `npm run preview` o súbela a un hos
 - Calificar la **seguridad de las zonas** con sus opiniones.
 - Perfil con su calificación, historial, reseñas y datos de contacto.
 - Regla: un estudiante solo puede tener **un arriendo activo** a la vez.
-- **Requisitos para arrendar:** tarjeta, teléfono y foto de perfil.
+- **Requisitos para arrendar:** tarjeta, teléfono y foto de perfil. Para publicar, los agentes necesitan además suscripción activa.
 - **Buscan roomie:** lista de cupos con detalle, estudiantes y arrendador, desde el menú, el perfil y Explorar.
 - **Atrasos:** con 2 meses sin pagar hay aviso al estudiante y al arrendador y un recargo del 5% (simulado; los correos de recordatorio no lo calculan).
 

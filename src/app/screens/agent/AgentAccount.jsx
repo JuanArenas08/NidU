@@ -45,6 +45,13 @@ export default function AgentAccount() {
         </div>
       )}
 
+      <div className="slab"><span>Método de pago</span></div>
+      <div className="ph-box">
+        <span className="ph-ic"><Icon name="i-lock" cls="sm" /></span>
+        <div className="sx-grow"><small>{S.payMethod ? 'Tarjeta guardada' : 'Obligatorio para publicar'}</small><b>{S.payMethod ? window.pmText(S.payMethod) : 'Sin tarjeta'}</b></div>
+        <button type="button" className="btn ghost sm" data-act="payMethodAdd">{S.payMethod ? 'Cambiar' : 'Agregar'}</button>
+      </div>
+
       <div className="slab"><span>Cédula o RUC</span></div>
       {d ? (
         <div className="doc-row">

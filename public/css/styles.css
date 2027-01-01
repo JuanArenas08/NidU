@@ -878,3 +878,10 @@ html,body{overflow-x:clip;max-width:100%}
 :has(>.g-btn){flex-wrap:wrap}
 .g-or,.g-btn{flex:1 0 100%;width:100%;justify-content:center;text-align:center}
 @media (prefers-reduced-motion:reduce){.mb>*,.cp-hero,.cp-bar i{animation:none}}
+
+/* v34: mapa suave de lejos, indicador de mayúsculas y Plan Agente bajo el menú */
+.map img[src*="openstreetmap"]{transition:opacity .25s,filter .25s}
+.map-far img[src*="openstreetmap"]{filter:saturate(.3) contrast(.75) brightness(1.08);opacity:.55}
+.caps{position:absolute;right:48px;transform:translateY(-50%);color:#b26b00;font-weight:800;font-size:18px;cursor:help}
+.caps[hidden]{display:none}
+.anav .plan{margin-top:14px!important;margin-bottom:auto!important}

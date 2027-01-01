@@ -1,3 +1,4 @@
+import '../a11y/hints.js';
 /* Arriendo activo (v28): titular, roomies, pagos por persona, recordatorios y terminación.
    ─────────────────────────────────────────────────────────────────────────────────────────
    MODELO (S.myRent, se guarda en la cuenta):
@@ -290,14 +291,16 @@ function approveJoin() {
 
 /* Para arrendar: tarjeta, teléfono y foto de perfil obligatorios */
 function requisitos(e) {
-  if (!e.target.closest?.('[data-act="linkWiz"],[data-act="flowSign"],[data-act="acceptInvite"],[data-rt="join"]') || !S.user) return;
-  const req = [[S.payMethod, 'Tarjeta de pago'], [S.user.phone, 'Número de teléfono'], [S.user.avatar, 'Foto de perfil']];
+  const pub = S.user?.role === 'agente' && e.target.closest?.('[data-act="go"][data-v="publicar"]');
+  if (!e.target.closest?.('[data-act="linkWiz"],[data-act="flowSign"],[data-act="acceptInvite"],[data-rt="join"],[data-act="go"][data-v="publicar"]') || !S.user) return;
+  if (e.target.closest('[data-v="publicar"]') && !pub) return;
+  const req = [[S.payMethod, 'Tarjeta de pago'], [S.user.phone, 'Número de teléfono'], [S.user.avatar, 'Foto de perfil'], ...(pub ? [[S.subscribed, 'Suscripción activa']] : [])];
   const ok = req.filter(([v]) => v).length;
   if (ok === req.length) return;
   e.preventDefault(); e.stopImmediatePropagation();
   modal(`${mhead('Completa tu perfil')}<div class="mb cp">
     <div class="cp-hero" aria-hidden="true">${ic('i-shield')}</div>
-    <p>Te falta poco para poder arrendar: <b>${ok} de ${req.length}</b> listos.</p>
+    <p>Te falta poco para poder ${pub ? 'publicar' : 'arrendar'}: <b>${ok} de ${req.length}</b> listos.</p>
     <div class="cp-bar"><i style="width:${(ok / req.length) * 100}%"></i></div>
     <ul>${req.map(([v, t]) => `<li class="${v ? 'ok' : ''}"><span aria-hidden="true">${v ? '✓' : '+'}</span>${t}<small>${v ? 'Listo' : 'Falta'}</small></li>`).join('')}</ul></div>
     <div class="mf"><button type="button" class="btn pri block" data-act="go" data-v="perfil">Completar ahora</button></div>`);
