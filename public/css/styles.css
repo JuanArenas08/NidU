@@ -830,7 +830,7 @@ html.js [data-reveal].rv-in{opacity:1;transform:none;
 
 /* v29.1: opciones rápidas deslizables y «Filtros» debajo */
 .fbar{flex-direction:column;align-items:flex-start;overflow:visible;-webkit-mask-image:none;mask-image:none;padding-right:0}
-.fbar .fscroll{display:flex;gap:8px;max-width:100%;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.fbar .fscroll{display:flex;width:100%;flex-wrap:nowrap;overscroll-behavior-x:contain;gap:8px;max-width:100%;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
 
 /* v30: confirmación de pago */
 .paid-ok{text-align:center}

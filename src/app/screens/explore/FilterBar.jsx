@@ -23,16 +23,21 @@ export default function FilterBar() {
     { act: 'qSv', data: { s: 'wifi' }, on: F.sv.has('wifi'), tone: 'blue', icon: 'i-wifi', label: 'Con wifi' },
     { act: 'qFav', on: G.onlyFav, tone: 'bad', icon: 'i-heart', label: 'Favoritos' },
   ];
-  return (
-    <div className="fbar">
-      {chips.map((c) => (
+  const renderChip = (c) => (
         <motion.button key={c.label.replace(/ · \d+$/, '')} type="button" className={`chip ${c.on ? 'on' : ''}`}
           data-tone={c.tone} data-act={c.act} aria-pressed={c.act === 'go' ? undefined : !!c.on}
           {...Object.fromEntries(Object.entries(c.data || {}).map(([k, v]) => [`data-${k}`, v]))}
           whileTap={{ scale: 0.95 }}>
           <Icon name={c.icon} cls="sm" />{c.label}
         </motion.button>
-      ))}
+      );
+  return (
+    <div className="fbar">
+      {/* Opciones rápidas en una fila deslizable; «Filtros» va debajo */}
+      <div className="fscroll" onWheel={(e) => { e.currentTarget.scrollLeft += e.deltaY; }}>
+        {chips.slice(1).map(renderChip)}
+      </div>
+      {renderChip(chips[0])}
     </div>
   );
 }
