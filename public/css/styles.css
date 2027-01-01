@@ -831,3 +831,9 @@ html.js [data-reveal].rv-in{opacity:1;transform:none;
 /* v29.1: opciones rápidas deslizables y «Filtros» debajo */
 .fbar{flex-direction:column;align-items:flex-start;overflow:visible;-webkit-mask-image:none;mask-image:none;padding-right:0}
 .fbar .fscroll{display:flex;gap:8px;max-width:100%;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+
+/* v30: confirmación de pago */
+.paid-ok{text-align:center}
+.paid-ok span{display:inline-grid;place-items:center;width:72px;height:72px;border-radius:50%;background:#0f7a4a;color:#fff;font-size:38px;margin-bottom:12px;animation:paidpop .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes paidpop{from{transform:scale(0);opacity:0}}
+@media (prefers-reduced-motion:reduce){.paid-ok span{animation:none}}

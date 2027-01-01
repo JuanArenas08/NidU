@@ -62,7 +62,7 @@ export default function RentPanel({ r, l, i }) {
       {isTit && r.members.length > 1 && <p className="mini">El agente recibe ${tot} al mes. Si alguien no paga su parte, el titular cubre la diferencia.</p>}
 
       <div className="rt-acts">
-        <button type="button" className="btn pri sm" data-rt="pay" disabled={!debt}>{debt ? `Pagar mi parte ($${mine.amount * debt})` : 'Estás al día'}</button>
+        <button type="button" className="btn pri sm" data-rt="pay" disabled={!debt}>{debt ? `Pagar mi parte ($${+(mine.amount * debt + (mine.fine || 0)).toFixed(2)})` : 'Ya pagaste'}</button>
         {canAdd && <button type="button" className="btn sec sm" data-rt="add"><Icon name="i-users" cls="sm" />Sumar roomie</button>}
         {!r.endISO && !mine.exitISO && (
           <button type="button" className="btn ghost sm rt-danger" data-rt="end" disabled={!isTit && debt > 0}

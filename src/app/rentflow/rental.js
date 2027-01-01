@@ -99,6 +99,21 @@ function applyEnds() {
   return false;
 }
 
+/* Con reloj simulado los avisos muestran la fecha, no «ahora» */
+const stamp = () => (S.simDays ? fmtD(now()) : 'ahora');
+
+/* Dos meses sin pagar: recargo único del 5% para el arrendador, que se cobra en el próximo pago */
+function applyFine(r, m, pend) {
+  const key = `fine:${pend[0]}`;
+  if (pend.length < 2 || r.sent[key]) return;
+  r.sent[key] = true;
+  const fine = Math.round(m.amount * 5) / 100;
+  m.fine = (m.fine || 0) + fine;
+  const s = `2 meses sin pagar: recargo del 5% ($${fine.toFixed(2)}) en el próximo pago`;
+  S.notifStudent.unshift({ t: 'Tienes una penalización por atraso', s, h: stamp(), k: 'pay' });
+  (S.notifAgent ||= []).unshift({ t: `${m.n} está atrasado`, s, h: stamp(), k: 'pay' });
+}
+
 /* ---------- recordatorios (15, 3 y 0 días) ---------- */
 export function checkReminders() {
   if (applyEnds()) return;
@@ -107,8 +122,9 @@ export function checkReminders() {
   r.sent ||= {};
   const i = periodIndex(r);
   const pend = owed(r, m);
+  applyFine(r, m, pend);
   const days = daysBetween(now(), nextDue(r));
-  const push = (key, t, s) => { if (r.sent[key]) return; r.sent[key] = true; S.notifStudent.unshift({ t, s, h: 'ahora', k: 'pay' }); toast(t, 'info'); };
+  const push = (key, t, s) => { if (r.sent[key]) return; r.sent[key] = true; S.notifStudent.unshift({ t, s, h: stamp(), k: 'pay' }); toast(t, 'info'); };
   if (days === 15) push(`${i + 1}:15`, 'Tu próximo pago es en 15 días', `${fmtD(nextDue(r))} · $${m.amount}`);
   if (days === 3) push(`${i + 1}:3`, 'Faltan 3 días para tu pago', `${fmtD(nextDue(r))} · $${m.amount}`);
   if (pend.length && daysBetween(dueOf(r, pend[0]), now()) === 0) push(`${pend[0]}:0`, 'Hoy vence tu pago', `$${m.amount} · paga desde tu perfil`);
@@ -120,16 +136,23 @@ function payMine() {
   const r = S.myRent; const m = me(r); const o = owed(r, m);
   if (!o.length) { toast('Estás al día'); return; }
   if (!S.payMethod) { toast('Agrega un método de pago en tu perfil'); window.payMethodModal?.('flow'); return; }
-  const amt = m.amount * o.length;
+  const fine = m.fine || 0;
+  const amt = +(m.amount * o.length + fine).toFixed(2);
   modal(`${mhead('Pagar mi parte')}<div class="mb"><div class="tenant"><div class="tgrid">
-      <div><small>Meses</small><b>${o.map((i) => fmtD(dueOf(r, i))).join(', ')}</b></div><div><small>Total</small><b>$${amt}.00</b></div>
+      <div><small>Meses</small><b>${o.map((i) => fmtD(dueOf(r, i))).join(', ')}</b></div><div><small>Total</small><b>$${amt.toFixed(2)}</b></div>${fine ? `<div><small>Incluye recargo 5%</small><b>$${fine.toFixed(2)}</b></div>` : ''}
       <div><small>Método de pago</small><b>${esc(pmText(S.payMethod))}</b></div><div><small>Va a</small><b>${esc(agentOf(L.find((x) => x.id === r.lid)).n)}</b></div></div></div>
     <div style="margin-top:14px" data-island="slide" data-act-target="rtPayGo" data-label="Desliza para pagar $${amt}" data-done="Pago realizado"></div><button type="button" hidden tabindex="-1" id="rtPayGo">Pagar</button>
     <div class="scam" style="margin-top:12px">${ic('i-shield', 'sm')}<div><b>Prototipo:</b> el pago es una simulación. Con Stripe activo se cobra en su página segura.</div></div></div>`);
   document.getElementById('rtPayGo').addEventListener('click', () => {
+    if (!owed(r, m).length) return; // evita el doble pago
     o.forEach((i) => { m.paid[i] = true; });
+    m.fine = 0;
+    const done = `Pago de $${amt.toFixed(2)} completado (${fmtD(now())}).`;
+    S.chats.find((c) => c.lid === r.lid)?.msgs.push({ sys: true, text: done, h: stamp() });
+    S.notifStudent.unshift({ t: 'Pago completado', s: done, h: stamp(), k: 'pay' });
+    (S.notifAgent ||= []).unshift({ t: `${m.n} pagó`, s: done, h: stamp(), k: 'pay' });
     syncListing(); store(); bump();
-    setTimeout(() => { closeModal(); toast(`Pago de $${amt} registrado`); }, 900);
+    setTimeout(() => { modal(`${mhead('Pago completado')}<div class="mb paid-ok"><span aria-hidden="true">✓</span><p>${done}</p></div>`); }, 900);
   });
 }
 function nudge(n) {
@@ -191,6 +214,8 @@ function endModal() {
 }
 function simAdvance(kind) {
   const r = S.myRent; if (!r) return;
+  /* lo que decía «ahora» u «hoy» queda con la fecha en que ocurrió */
+  [...(S.notifStudent || []), ...(S.notifAgent || [])].forEach((n) => { if (/^(ahora|hoy)/i.test(n.h)) n.h = fmtD(now()); });
   const target = kind === 'due' ? nextDue(r) : addDays(nextDue(r), -15);
   S.simDays = (S.simDays || 0) + Math.max(1, daysBetween(now(), target));
   syncListing(); checkReminders(); store(); bump();

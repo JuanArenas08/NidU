@@ -12,6 +12,8 @@ estudiantes.
 > mapa real (OpenStreetMap) y arriendos reales publicados por agentes; los arriendos
 > marcados «Ejemplo», los chats, los SMS y los pagos siguen **simulados**.
 
+> **v30:** recargo del 5% tras 2 meses de atraso, aviso y confirmación de pago, y fechas en los avisos simulados.
+>
 > **v29.1:** arreglos en móvil de la lista de mensajes, las sugerencias del chat y los filtros.
 
 ---
