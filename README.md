@@ -76,6 +76,9 @@ módulos de JavaScript desde `file://`. Usa `npm run preview` o súbela a un hos
 - Calificar la **seguridad de las zonas** con sus opiniones.
 - Perfil con su calificación, historial, reseñas y datos de contacto.
 - Regla: un estudiante solo puede tener **un arriendo activo** a la vez.
+- **Requisitos para arrendar:** tarjeta, teléfono y foto de perfil.
+- **Buscan roomie:** lista de cupos con detalle, estudiantes y arrendador, desde el menú, el perfil y Explorar.
+- **Atrasos:** con 2 meses sin pagar hay aviso al estudiante y al arrendador y un recargo del 5% (simulado; los correos de recordatorio no lo calculan).
 
 **Agente**
 - Panel con métricas (vistas, interesados, tasa de contacto).
