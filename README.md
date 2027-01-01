@@ -12,6 +12,8 @@ estudiantes.
 > mapa real (OpenStreetMap) y arriendos reales publicados por agentes; los arriendos
 > marcados «Ejemplo», los chats, los SMS y los pagos siguen **simulados**.
 
+> **v29.1:** arreglos en móvil de la lista de mensajes, las sugerencias del chat y los filtros.
+
 ---
 
 ## Cómo probarlo

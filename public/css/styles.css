@@ -827,3 +827,7 @@ html.js [data-reveal].rv-in{opacity:1;transform:none;
   .cm-body{padding:14px 18px 2px;gap:10px}.cm-opt{padding:12px 14px}.modal .cm-foot{padding:14px 18px 20px;flex-direction:column-reverse}.cm-foot .btn{width:100%}
   .cm-opt{flex-wrap:wrap}.cm-opt .t{flex:1 1 150px}
 }
+
+/* v29.1: opciones rápidas deslizables y «Filtros» debajo */
+.fbar{flex-direction:column;align-items:flex-start;overflow:visible;-webkit-mask-image:none;mask-image:none;padding-right:0}
+.fbar .fscroll{display:flex;gap:8px;max-width:100%;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}

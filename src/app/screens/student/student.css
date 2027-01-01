@@ -228,3 +228,11 @@
 .rt-sim .chip, .rt-m .chip, .rp-host .chip { justify-content: flex-start; text-align: left; max-width: 100%; height: auto; min-height: 36px; white-space: normal; }
 .rt-m .badge { white-space: nowrap; }
 @media (max-width: 560px) { .rt-m .sx-grow { min-width: 0; flex: 1 1 60%; } }
+
+/* v29.1: la lista de chats no desborda y las sugerencias (incl. «Simular») saltan de línea */
+.sx-chats,.sx-chats ul{min-width:0}
+.sx-chats ul{grid-template-columns:minmax(0,1fr);overflow-x:hidden}
+.sx-chat{min-width:0}
+.sx-chat>*:not(:first-child){min-width:0;flex:1}
+.sx-quick{flex-wrap:wrap;overflow:visible;mask-image:none;padding-right:18px}
+.sx-quick .chip{flex:0 1 auto;max-width:100%;height:auto;min-height:36px;white-space:normal;text-align:left}
